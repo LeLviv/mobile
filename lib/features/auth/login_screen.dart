@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/network/user_info_service.dart';
+import '../../core/profile/profile_controller.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/network/api_endpoints.dart';
@@ -11,9 +13,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/loading_dots.dart';
-import '../../core/widgets/app_message.dart';
 import '../../core/storage/token_storage.dart';
-import '../../core/profile/profile_controller.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -27,10 +27,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _tokenStorage = TokenStorage();
+  static const Duration _loginTimeout = Duration(seconds: 10);
 
   bool _isLoading = false;
-  static const Duration _loginTimeout = Duration(seconds: 10);
-  static const Duration _usernameRequestTimeout = Duration(seconds: 5);
 
   @override
   void dispose() {
@@ -39,14 +38,8 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _showMessage(String text, {bool isError = false}) {
-    showAppMessage(
-      context,
-      text,
-      variant: isError
-          ? AppMessageVariant.errorThreePaws
-          : AppMessageVariant.standard,
-    );
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   String? _validateRequired(String? value) {
@@ -54,26 +47,11 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  Future<void> _fetchUsername(String token, ProfileController profile) async {
-    try {
-      final response = await http
-          .get(
-            ApiEndpoints.username,
-            headers: {'Authorization': 'Bearer $token'},
-          )
-          .timeout(_usernameRequestTimeout);
+  Future<void> _fetchUsername(String token) async {
+    final result = await UserInfoService.fetchUsername(token);
 
-      if (response.statusCode == 200) {
-        final username = utf8.decode(response.bodyBytes).trim();
-
-        if (username.isNotEmpty) {
-          profile.setName(username);
-        }
-      } else {
-        debugPrint('Username request failed: ${response.statusCode}');
-      }
-    } catch (e) {
-      debugPrint('Username request error: $e');
+    if (result.username != null && result.username!.isNotEmpty) {
+      ProfileController.instance.setName(result.username!);
     }
   }
 
@@ -99,52 +77,52 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final profile = ProfileController.instance;
+        final data =
+            jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
 
         final token =
             (data['token'] ?? data['accessToken'] ?? data['access_token'])
                 as String?;
 
-        if (token == null) {
+        final refreshToken =
+            (data['refreshToken'] ?? data['refresh_token']) as String?;
+
+        if (token == null || token.isEmpty) {
           debugPrint('Login: токен не знайдено у відповіді');
-          _showMessage(AppStrings.loginError, isError: true);
+          _showMessage(AppStrings.loginError);
           return;
         }
 
-        await _tokenStorage.save(token);
+        await _tokenStorage.saveAuthTokens(
+          accessToken: token,
+          refreshToken: refreshToken,
+        );
+
         if (!mounted) return;
 
+        final profile = ProfileController.instance;
         profile.setToken(token);
         profile.setEmail(_emailController.text.trim());
 
-        unawaited(_fetchUsername(token, profile));
+        unawaited(_fetchUsername(token));
 
-        final navigator = Navigator.of(context, rootNavigator: true);
-        navigator.pushNamedAndRemoveUntil(
+        _showMessage(AppStrings.loginSuccess);
+
+        Navigator.pushNamedAndRemoveUntil(
+          context,
           AppRoutes.home,
           (route) => false,
         );
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (navigator.mounted) {
-            showAppMessage(navigator.context, AppStrings.loginSuccess);
-          }
-        });
       } else {
         debugPrint('Login failed: ${response.statusCode}');
-        final isUnauthorized =
-            response.statusCode == 401 || response.statusCode == 403;
-        _showMessage(
-          isUnauthorized
-              ? AppStrings.loginErrorCredentials
-              : AppStrings.loginError,
-          isError: true,
-        );
+        _showMessage(AppStrings.loginError);
       }
     } catch (e) {
       debugPrint('Login exception: $e');
+
       if (!mounted) return;
-      _showMessage(AppStrings.connectionError, isError: true);
+
+      _showMessage(AppStrings.connectionError);
     } finally {
       if (mounted) {
         setState(() {
@@ -329,15 +307,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           Align(
                             alignment: Alignment.centerLeft,
                             child: GestureDetector(
-                              onTap: () async {
-                                final registered = await Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.register,
-                                );
-                                if (registered == true && mounted) {
-                                  _showMessage(AppStrings.registerSuccess);
-                                }
-                              },
+                              onTap: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.register,
+                              ),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
