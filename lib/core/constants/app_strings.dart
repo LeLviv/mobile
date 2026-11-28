@@ -102,4 +102,8 @@ abstract final class AppStrings {
   static const String alertActiveLine1 = 'хвіст піджали';
   static const String alertActiveLine2 = 'в укриття \nшвиденько загнали';
   static const String alertLoadError = 'Не вдалося дізнатися статус тривоги. Торкніться, щоб спробувати ще раз';
+
+  static const chatTitle = 'Вітаю, я Лео!';
+  static const chatInputHint = 'Почніть вводити текст тут';
+  static const chatError = 'Щось пішло не так, спробуйте ще раз';
 }

@@ -1,7 +1,7 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
+import 'package:flutter_svg/flutter_svg.dart';
+import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/profile/profile_controller.dart';
@@ -15,6 +15,7 @@ import 'models/weather_info.dart';
 import 'widgets/alert_section.dart';
 import 'widgets/home_header.dart';
 import 'widgets/weather_card.dart';
+import '../chatbot/chatbot_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -180,7 +181,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             child: Material(
               color: Colors.transparent,
               shape: const CircleBorder(),
-              child: InkWell(customBorder: const CircleBorder(), onTap: () {}),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ChatbotPage()),
+                ),
+                child: Center(
+                  child: SvgPicture.asset(
+                    AppAssets.paw,
+                    width: AppDimens.homeFabSize * 0.85,
+                    height: AppDimens.homeFabSize * 0.85,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

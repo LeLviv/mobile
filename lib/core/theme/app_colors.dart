@@ -36,4 +36,8 @@ abstract final class AppColors {
 
   static const homeAlertActiveBackground = Color(0xFFD64027);
   static const homeAlertActiveTitle = Color(0xFFFDDDCD);
+
+  static const chatBackground = Color(0xFFFDDDCD);
+  static const bubble = Color(0xFFFEF1EA);
+  static const hint = Color(0xFFB9A8A0);
 }

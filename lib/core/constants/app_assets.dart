@@ -20,5 +20,7 @@ abstract final class AppAssets {
   static const weatherCloudy = '$_images/weather_cloudy.svg';
   static const weatherRain = '$_images/weather_rain.svg';
   static const weatherSnow = '$_images/weather_snow.svg';
+  static const leo = '$_images/leo.png';
+  static const chatPaw = '$_images/chat_paw.svg';
   static const paw = '$_images/paw.svg';
 }
