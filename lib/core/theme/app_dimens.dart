@@ -75,4 +75,14 @@ abstract final class AppDimens {
   static const int homeAlertImageFlex = 5;
   static const int homeAlertTextFlex = 6;
   static const double avatarImagePaddingFraction = 0.12;
+
+  static const double messageRadius = 22;
+  static const double messageBorderWidth = 2;
+  static const double messagePaddingH = 36;
+  static const double messagePaddingV = 22;
+  static const double messageMarginH = 16;
+  static const double messagePawSize = 28;
+  static const double messagePawInset = 10;
+  static const double messageFontSize = 20;
+  static const double messageMinHeight = 140;
 }

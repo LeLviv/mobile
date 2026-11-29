@@ -11,6 +11,7 @@ import '../../core/profile/profile_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/edit_sheets.dart';
+import '../../core/widgets/app_message.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/constants/app_routes.dart';
 
@@ -97,9 +98,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
 
   void _showAvatarError() {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text(AppStrings.avatarPickError)));
+    showAppMessage(context, AppStrings.avatarPickError);
   }
 
   Future<void> _editName() async {

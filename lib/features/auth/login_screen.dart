@@ -11,6 +11,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/loading_dots.dart';
+import '../../core/widgets/app_message.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/storage/token_storage.dart';
 import '../../core/profile/profile_controller.dart';
 
@@ -38,8 +40,8 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _showMessage(String text, {bool isError = false}) {
+    AppToast.show(context, text, isError: isError);
   }
 
   String? _validateRequired(String? value) {
@@ -113,7 +115,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
         unawaited(_fetchUsername(token, profile));
 
-        _showMessage(AppStrings.loginSuccess);
+        await showAppMessage(context, AppStrings.loginSuccess);
+        if (!mounted) return;
 
         Navigator.pushNamedAndRemoveUntil(
           context,
@@ -122,7 +125,14 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       } else {
         debugPrint('Login failed: ${response.statusCode}');
-        _showMessage(AppStrings.loginError);
+        final isUnauthorized =
+            response.statusCode == 401 || response.statusCode == 403;
+        _showMessage(
+          isUnauthorized
+              ? AppStrings.loginErrorCredentials
+              : AppStrings.loginError,
+          isError: true,
+        );
       }
     } catch (e) {
       debugPrint('Login exception: $e');

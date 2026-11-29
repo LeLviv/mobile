@@ -9,6 +9,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/loading_dots.dart';
+import '../../core/widgets/app_message.dart';
+import '../../core/widgets/app_toast.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -38,8 +40,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _showMessage(String text, {bool isError = false}) {
+    AppToast.show(context, text, isError: isError);
   }
 
   InputDecoration _decoration(String hint) {
@@ -75,7 +77,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      if (_passwordController.text.isNotEmpty &&
+          _confirmController.text.isNotEmpty &&
+          _passwordController.text != _confirmController.text) {
+        _showMessage(AppStrings.passwordsDontMatch, isError: true);
+      }
+      return;
+    }
 
     setState(() {
       _isLoading = true;
@@ -95,11 +104,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        _showMessage(AppStrings.registerSuccess);
+        await showAppMessage(context, AppStrings.registerSuccess);
+        if (!mounted) return;
         Navigator.pop(context);
       } else {
         debugPrint('Register failed: ${response.statusCode} ${response.body}');
-        _showMessage(AppStrings.registerError);
+        final isEmailExists =
+            response.statusCode == 403 || response.statusCode == 409;
+        _showMessage(
+          isEmailExists
+              ? AppStrings.registerEmailExists
+              : AppStrings.registerError,
+          isError: true,
+        );
       }
     } catch (e) {
       debugPrint('Register exception: $e');

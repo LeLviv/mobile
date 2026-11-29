@@ -20,6 +20,7 @@ abstract final class AppStrings {
   static const haveAccount = 'Вже є акаунт? Увійти';
   static const register = 'Немає акаунту? Зареєструватися';
   static const registerSuccess = 'Реєстрація успішна! Тепер увійдіть';
+  static const registerEmailExists = 'Користувач з таким email вже існує';
   static const registerError = 'Не вдалося зареєструватися. Спробуйте ще раз';
   static const connectionError = "Помилка з'єднання з сервером. Спробуйте пізніше";
   static const languageCode = 'UA';
@@ -35,6 +36,7 @@ abstract final class AppStrings {
   static const emailInvalid = 'Введіть коректну електронну пошту';
   static const passwordTooShort = 'Пароль має містити мінімум 8 символів';
   static const passwordsDontMatch = 'Паролі не співпадають';
+  static const loginErrorCredentials = 'Неправильний логін або пароль';
   static const loginError = 'Помилка авторизації';
 
   static const String greeting = 'вітаємо,';
