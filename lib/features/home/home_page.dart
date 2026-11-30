@@ -15,7 +15,6 @@ import 'models/weather_info.dart';
 import 'widgets/alert_section.dart';
 import 'widgets/home_header.dart';
 import 'widgets/weather_card.dart';
-import '../chatbot/chatbot_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -183,10 +182,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ChatbotPage()),
-                ),
+                onTap: () => Navigator.pushNamed(context, AppRoutes.chatbot),
                 child: Center(
                   child: SvgPicture.asset(
                     AppAssets.chatPaw,

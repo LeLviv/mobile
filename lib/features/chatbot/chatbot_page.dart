@@ -20,26 +20,34 @@ class ChatbotPage extends StatefulWidget {
 
 class _ChatbotPageState extends State<ChatbotPage> {
   late final ChatController _chat;
+  late final ChatRepository _repository;
+  late final bool _ownsRepository;
   final _textController = TextEditingController();
   final _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _chat = ChatController(widget.repository ?? createChatRepository())
+    _ownsRepository = widget.repository == null;
+    _repository = widget.repository ?? createChatRepository();
+    _chat = ChatController(_repository)
       ..addListener(_scrollToBottom)
       ..init();
   }
 
   @override
   void dispose() {
+    _chat.removeListener(_scrollToBottom);
     _chat.dispose();
+    if (_ownsRepository) _repository.dispose();
     _textController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _send(String text) {
+  void _send(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty || _chat.isTyping) return;
     _textController.clear();
     _chat.send(text);
   }

@@ -6,6 +6,7 @@ import '../models/quick_reply.dart';
 
 class ChatController extends ChangeNotifier {
   final ChatRepository _repository;
+  bool _disposed = false;
 
   ChatController(this._repository);
 
@@ -13,6 +14,11 @@ class ChatController extends ChangeNotifier {
   List<QuickReply> quickReplies = const [];
   final List<ChatMessage> messages = [];
   bool isTyping = false;
+
+  void _safeNotify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
 
   Future<void> init() async {
     try {
@@ -22,11 +28,12 @@ class ChatController extends ChangeNotifier {
       ]);
       greeting = results[0] as String;
       quickReplies = results[1] as List<QuickReply>;
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('ChatController.init failed: $e\n$st');
       greeting = null;
       quickReplies = const [];
     }
-    notifyListeners();
+    _safeNotify();
   }
 
   Future<void> send(String raw) async {
@@ -36,18 +43,27 @@ class ChatController extends ChangeNotifier {
     final history = List<ChatMessage>.from(messages);
     messages.add(ChatMessage(text: text, isUser: true));
     isTyping = true;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final reply = await _repository.sendMessage(text: text, history: history);
+      if (_disposed) return;
       messages.add(reply);
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('ChatController.send failed: $e\n$st');
+      if (_disposed) return;
       messages.add(
         const ChatMessage(text: AppStrings.chatError, isUser: false),
       );
     } finally {
       isTyping = false;
-      notifyListeners();
+      _safeNotify();
     }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

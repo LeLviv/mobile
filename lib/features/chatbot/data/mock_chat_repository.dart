@@ -15,6 +15,9 @@ class MockChatRepository implements ChatRepository {
   ];
 
   @override
+  void dispose() {}
+
+  @override
   Future<ChatMessage> sendMessage({
     required String text,
     required List<ChatMessage> history,
