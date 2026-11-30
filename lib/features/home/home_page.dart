@@ -1,7 +1,7 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
+import 'package:flutter_svg/flutter_svg.dart';
+import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/profile/profile_controller.dart';
@@ -180,7 +180,17 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             child: Material(
               color: Colors.transparent,
               shape: const CircleBorder(),
-              child: InkWell(customBorder: const CircleBorder(), onTap: () {}),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.pushNamed(context, AppRoutes.chatbot),
+                child: Center(
+                  child: SvgPicture.asset(
+                    AppAssets.chatPaw,
+                    width: AppDimens.homeFabSize * 0.85,
+                    height: AppDimens.homeFabSize * 0.85,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

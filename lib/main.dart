@@ -14,6 +14,7 @@ import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
 import 'features/home/main_screen.dart';
 import 'features/settings/user_settings_screen.dart';
+import 'features/chatbot/chatbot_page.dart';
 
 Future<void> routePushPayload(Map<String, dynamic> data) async {
   switch (data['type']?.toString()) {
@@ -72,6 +73,7 @@ void main() async {
         AppRoutes.register: (_) => const RegisterScreen(),
         AppRoutes.home: (_) => const MainScreen(),
         AppRoutes.usersettings: (_) => const UserSettingsScreen(),
+        AppRoutes.chatbot: (_) => const ChatbotPage(),
       },
     ),
   );
