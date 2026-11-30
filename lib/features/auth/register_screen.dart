@@ -10,7 +10,6 @@ import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/loading_dots.dart';
 import '../../core/widgets/app_message.dart';
-import '../../core/widgets/app_toast.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -41,7 +40,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _showMessage(String text, {bool isError = false}) {
-    AppToast.show(context, text, isError: isError);
+    showAppMessage(
+      context,
+      text,
+      variant: isError
+          ? AppMessageVariant.errorThreePaws
+          : AppMessageVariant.standard,
+    );
   }
 
   InputDecoration _decoration(String hint) {
@@ -77,14 +82,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) {
-      if (_passwordController.text.isNotEmpty &&
-          _confirmController.text.isNotEmpty &&
-          _passwordController.text != _confirmController.text) {
-        _showMessage(AppStrings.passwordsDontMatch, isError: true);
-      }
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
 
     setState(() {
       _isLoading = true;
@@ -104,9 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        await showAppMessage(context, AppStrings.registerSuccess);
-        if (!mounted) return;
-        Navigator.pop(context);
+        Navigator.pop(context, true);
       } else {
         debugPrint('Register failed: ${response.statusCode} ${response.body}');
         final isEmailExists =
@@ -121,7 +117,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } catch (e) {
       debugPrint('Register exception: $e');
       if (!mounted) return;
-      _showMessage(AppStrings.connectionError);
+      _showMessage(AppStrings.connectionError, isError: true);
     } finally {
       if (mounted) {
         setState(() {

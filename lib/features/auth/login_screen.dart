@@ -12,7 +12,6 @@ import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/loading_dots.dart';
 import '../../core/widgets/app_message.dart';
-import '../../core/widgets/app_toast.dart';
 import '../../core/storage/token_storage.dart';
 import '../../core/profile/profile_controller.dart';
 
@@ -41,7 +40,13 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _showMessage(String text, {bool isError = false}) {
-    AppToast.show(context, text, isError: isError);
+    showAppMessage(
+      context,
+      text,
+      variant: isError
+          ? AppMessageVariant.errorThreePaws
+          : AppMessageVariant.standard,
+    );
   }
 
   String? _validateRequired(String? value) {
@@ -103,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         if (token == null) {
           debugPrint('Login: токен не знайдено у відповіді');
-          _showMessage(AppStrings.loginError);
+          _showMessage(AppStrings.loginError, isError: true);
           return;
         }
 
@@ -115,14 +120,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
         unawaited(_fetchUsername(token, profile));
 
-        await showAppMessage(context, AppStrings.loginSuccess);
-        if (!mounted) return;
-
-        Navigator.pushNamedAndRemoveUntil(
-          context,
+        final navigator = Navigator.of(context, rootNavigator: true);
+        navigator.pushNamedAndRemoveUntil(
           AppRoutes.home,
           (route) => false,
         );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (navigator.mounted) {
+            showAppMessage(navigator.context, AppStrings.loginSuccess);
+          }
+        });
       } else {
         debugPrint('Login failed: ${response.statusCode}');
         final isUnauthorized =
@@ -137,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       debugPrint('Login exception: $e');
       if (!mounted) return;
-      _showMessage(AppStrings.connectionError);
+      _showMessage(AppStrings.connectionError, isError: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -322,10 +329,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           Align(
                             alignment: Alignment.centerLeft,
                             child: GestureDetector(
-                              onTap: () => Navigator.pushNamed(
-                                context,
-                                AppRoutes.register,
-                              ),
+                              onTap: () async {
+                                final registered = await Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.register,
+                                );
+                                if (registered == true && mounted) {
+                                  _showMessage(AppStrings.registerSuccess);
+                                }
+                              },
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,

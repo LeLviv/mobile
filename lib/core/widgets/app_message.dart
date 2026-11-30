@@ -17,7 +17,6 @@ Future<void> showAppMessage(
   AppMessageVariant variant = AppMessageVariant.standard,
   Duration duration = const Duration(seconds: 3),
 }) {
-  final navigator = Navigator.of(context, rootNavigator: true);
   Timer? timer;
 
   return showDialog<void>(
@@ -26,8 +25,9 @@ Future<void> showAppMessage(
     barrierDismissible: true,
     builder: (dialogContext) {
       timer ??= Timer(duration, () {
-        if (navigator.canPop()) {
-          navigator.pop();
+        if (!dialogContext.mounted) return;
+        if (ModalRoute.of(dialogContext)?.isCurrent == true) {
+          Navigator.of(dialogContext).pop();
         }
       });
 
@@ -38,7 +38,15 @@ Future<void> showAppMessage(
           ),
           child: Material(
             color: Colors.transparent,
-            child: AppMessageCard(message: message, variant: variant),
+            child: GestureDetector(
+              onTap: () {
+                if (!dialogContext.mounted) return;
+                if (ModalRoute.of(dialogContext)?.isCurrent == true) {
+                  Navigator.of(dialogContext).pop();
+                }
+              },
+              child: AppMessageCard(message: message, variant: variant),
+            ),
           ),
         ),
       );
@@ -118,37 +126,42 @@ class AppMessageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(minHeight: AppDimens.messageMinHeight),
-      decoration: BoxDecoration(
-        color: AppColors.homeCard,
-        borderRadius: BorderRadius.circular(AppDimens.messageRadius),
-        border: Border.all(
-          color: AppColors.homePrimary,
-          width: AppDimens.messageBorderWidth,
-        ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxWidth: AppDimens.messageMaxWidth,
+        minHeight: AppDimens.messageMinHeight,
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          ..._buildPaws(),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimens.messagePaddingH,
-              vertical: AppDimens.messagePaddingV,
-            ),
-            child: Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.homePrimary,
-                fontSize: AppDimens.messageFontSize,
-                fontWeight: FontWeight.w500,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: AppColors.homeCard,
+          borderRadius: BorderRadius.circular(AppDimens.messageRadius),
+          border: Border.all(
+            color: AppColors.homePrimary,
+            width: AppDimens.messageBorderWidth,
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ..._buildPaws(),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimens.messagePaddingH + AppDimens.messagePawSize,
+                vertical: AppDimens.messagePaddingV + AppDimens.messagePawSize * 0.5,
+              ),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.homePrimary,
+                  fontSize: AppDimens.messageFontSize,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

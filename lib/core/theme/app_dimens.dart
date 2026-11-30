@@ -85,4 +85,5 @@ abstract final class AppDimens {
   static const double messagePawInset = 10;
   static const double messageFontSize = 20;
   static const double messageMinHeight = 140;
+  static const double messageMaxWidth = 480;
 }

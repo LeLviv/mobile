@@ -98,7 +98,11 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
 
   void _showAvatarError() {
     if (!mounted) return;
-    showAppMessage(context, AppStrings.avatarPickError);
+    showAppMessage(
+      context,
+      AppStrings.avatarPickError,
+      variant: AppMessageVariant.errorThreePaws,
+    );
   }
 
   Future<void> _editName() async {
