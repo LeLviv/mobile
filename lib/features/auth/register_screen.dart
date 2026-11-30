@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/loading_dots.dart';
+import '../../core/widgets/app_message.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -38,8 +39,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _showMessage(String text, {bool isError = false}) {
+    showAppMessage(
+      context,
+      text,
+      variant: isError
+          ? AppMessageVariant.errorThreePaws
+          : AppMessageVariant.standard,
+    );
   }
 
   InputDecoration _decoration(String hint) {
@@ -95,16 +102,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        _showMessage(AppStrings.registerSuccess);
-        Navigator.pop(context);
+        Navigator.pop(context, true);
       } else {
         debugPrint('Register failed: ${response.statusCode} ${response.body}');
-        _showMessage(AppStrings.registerError);
+        final isEmailExists =
+            response.statusCode == 403 || response.statusCode == 409;
+        _showMessage(
+          isEmailExists
+              ? AppStrings.registerEmailExists
+              : AppStrings.registerError,
+          isError: true,
+        );
       }
     } catch (e) {
       debugPrint('Register exception: $e');
       if (!mounted) return;
-      _showMessage(AppStrings.connectionError);
+      _showMessage(AppStrings.connectionError, isError: true);
     } finally {
       if (mounted) {
         setState(() {
