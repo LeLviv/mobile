@@ -189,7 +189,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 ),
                 child: Center(
                   child: SvgPicture.asset(
-                    AppAssets.paw,
+                    AppAssets.chatPaw,
                     width: AppDimens.homeFabSize * 0.85,
                     height: AppDimens.homeFabSize * 0.85,
                   ),
