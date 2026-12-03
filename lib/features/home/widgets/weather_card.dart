@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -140,11 +141,10 @@ class _DetailsButtonState extends State<_DetailsButton> {
         height: AppDimens.buttonHeightCompact,
         padding: const EdgeInsets.symmetric(horizontal: 24),
         decoration: BoxDecoration(
-          color: highlighted
-              ? AppColors.homeBackground
-              : AppColors.homePrimary,
-          borderRadius:
-          BorderRadius.circular(AppDimens.homeDetailsButtonRadius),
+          color: highlighted ? AppColors.homeBackground : AppColors.homePrimary,
+          borderRadius: BorderRadius.circular(
+            AppDimens.homeDetailsButtonRadius,
+          ),
           border: Border.all(
             color: AppColors.homePrimary,
             width: AppDimens.homeDetailsBorderWidth,

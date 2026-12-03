@@ -121,10 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
         unawaited(_fetchUsername(token, profile));
 
         final navigator = Navigator.of(context, rootNavigator: true);
-        navigator.pushNamedAndRemoveUntil(
-          AppRoutes.home,
-          (route) => false,
-        );
+        navigator.pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (navigator.mounted) {
             showAppMessage(navigator.context, AppStrings.loginSuccess);

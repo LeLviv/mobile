@@ -49,11 +49,7 @@ class ProfileAvatar extends StatelessWidget {
           Padding(
             padding: EdgeInsets.all(size * imagePadding),
             child: avatar == null
-                ? SvgPicture.asset(
-                    AppAssets.avatar,
-                    width: size,
-                    height: size,
-                  )
+                ? SvgPicture.asset(AppAssets.avatar, width: size, height: size)
                 : ClipOval(
                     child: Image.file(
                       avatar!,

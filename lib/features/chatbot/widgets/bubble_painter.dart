@@ -53,7 +53,7 @@ class BubblePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant BubblePainter old) =>
       old.color != color ||
-          old.isUser != isUser ||
-          old.radius != radius ||
-          old.tailHeight != tailHeight;
+      old.isUser != isUser ||
+      old.radius != radius ||
+      old.tailHeight != tailHeight;
 }

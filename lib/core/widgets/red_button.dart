@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_dimens.dart';
 import '../theme/app_colors.dart';
 
@@ -18,8 +19,7 @@ class RedButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: compact ? null : double.infinity,
-      height:
-      compact ? AppDimens.buttonHeightCompact : AppDimens.buttonHeight,
+      height: compact ? AppDimens.buttonHeightCompact : AppDimens.buttonHeight,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(

@@ -147,8 +147,10 @@ class AppMessageCard extends StatelessWidget {
             ..._buildPaws(),
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppDimens.messagePaddingH + AppDimens.messagePawSize,
-                vertical: AppDimens.messagePaddingV + AppDimens.messagePawSize * 0.5,
+                horizontal:
+                    AppDimens.messagePaddingH + AppDimens.messagePawSize,
+                vertical:
+                    AppDimens.messagePaddingV + AppDimens.messagePawSize * 0.5,
               ),
               child: Text(
                 message,

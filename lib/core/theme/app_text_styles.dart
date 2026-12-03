@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 
 abstract final class AppTextStyles {
@@ -58,10 +59,7 @@ abstract final class AppTextStyles {
     color: AppColors.homeOnPrimary,
   );
 
-  static const homeNavLabel = TextStyle(
-    fontFamily: _font,
-    fontSize: 10,
-  );
+  static const homeNavLabel = TextStyle(fontFamily: _font, fontSize: 10);
 
   static const homeAlertTitle = TextStyle(height: 1);
   static const homeAlertBody = TextStyle(height: 1.2);

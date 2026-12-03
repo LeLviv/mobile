@@ -7,7 +7,7 @@ enum AlertStatus {
   static AlertStatus parse(String raw) {
     final value = raw.trim().replaceAll('"', '').toUpperCase();
     return AlertStatus.values.firstWhere(
-          (status) => status.name.toUpperCase() == value,
+      (status) => status.name.toUpperCase() == value,
       orElse: () => AlertStatus.unknown,
     );
   }

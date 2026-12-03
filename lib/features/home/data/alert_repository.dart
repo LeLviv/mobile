@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/storage/token_storage.dart';
 import '../models/alert_status.dart';
@@ -12,22 +14,20 @@ class AlertRepository {
 
   final bool _ownsClient;
 
-  AlertRepository({
-    http.Client? client,
-    TokenStorage? tokenStorage,
-  })  : _client = client ?? http.Client(),
-        _ownsClient = client == null,
-        _tokenStorage = tokenStorage ?? TokenStorage();
+  AlertRepository({http.Client? client, TokenStorage? tokenStorage})
+    : _client = client ?? http.Client(),
+      _ownsClient = client == null,
+      _tokenStorage = tokenStorage ?? TokenStorage();
 
   Future<AlertStatus> fetchStatus() async {
     final token = await _tokenStorage.read();
 
-    final response = await _client.get(
-      ApiEndpoints.airRaidStatus,
-      headers: {
-        if (token != null) 'Authorization': 'Bearer $token',
-      },
-    ).timeout(_timeout);
+    final response = await _client
+        .get(
+          ApiEndpoints.airRaidStatus,
+          headers: {if (token != null) 'Authorization': 'Bearer $token'},
+        )
+        .timeout(_timeout);
 
     if (response.statusCode != 200) {
       throw Exception('Alert request failed: ${response.statusCode}');
