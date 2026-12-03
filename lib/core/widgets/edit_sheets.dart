@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/app_strings.dart';
@@ -113,12 +113,12 @@ class _EditSheetState extends State<_EditSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _save,
-                child: const Text(AppStrings.save),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.loginAccent,
                   foregroundColor: Colors.white,
                   shape: const StadiumBorder(),
                 ),
+                child: const Text(AppStrings.save),
               ),
             ),
           ],
