@@ -12,6 +12,7 @@ import '../../../core/widgets/profile_avatar.dart';
 class HomeHeader extends StatelessWidget {
   final String userName;
   final File? avatar;
+  final String? avatarUrl;
   final VoidCallback onAvatarTap;
   final VoidCallback onNotificationsTap;
 
@@ -19,6 +20,7 @@ class HomeHeader extends StatelessWidget {
     super.key,
     required this.userName,
     required this.avatar,
+    this.avatarUrl,
     required this.onAvatarTap,
     required this.onNotificationsTap,
   });
@@ -27,15 +29,21 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onAvatarTap,
-          child: ProfileAvatar(
-            size: AppDimens.avatarRadius * 2,
-            avatar: avatar,
-            shadow: true,
-            shadowFraction: AppDimens.homeShadowCircleFraction,
-            imagePadding: AppDimens.avatarImagePaddingFraction,
+        Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onAvatarTap,
+            child: ProfileAvatar(
+              size: AppDimens.avatarRadius * 2,
+              avatar: avatar,
+              avatarUrl: avatarUrl,
+              shadow: true,
+              shadowFraction: AppDimens.homeShadowCircleFraction,
+              imagePadding: AppDimens.avatarImagePaddingFraction,
+            ),
           ),
         ),
         const SizedBox(width: AppDimens.homeHeaderGap),

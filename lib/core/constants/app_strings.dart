@@ -19,7 +19,7 @@ abstract final class AppStrings {
   static const registerWithGoogle = 'реєстрація через Гугл-акаунт';
   static const haveAccount = 'Вже є акаунт? Увійти';
   static const register = 'Немає акаунту? Зареєструватися';
-  static const registerSuccess = 'Реєстрація успішна! Тепер увійдіть';
+  static const registerSuccess = 'Реєстрація успішна!';
   static const registerEmailExists = 'Користувач з таким email вже існує';
   static const registerError = 'Не вдалося зареєструватися. Спробуйте ще раз';
   static const connectionError = "Помилка з'єднання з сервером. Спробуйте пізніше";
