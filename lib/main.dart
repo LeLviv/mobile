@@ -7,7 +7,7 @@ import 'package:mobile/features/air_raid/air_raid_notifications.dart';
 import 'package:mobile/firebase_options.dart';
 
 import 'core/constants/app_routes.dart';
-import 'core/network/user_info_service.dart';
+import 'core/network/profile_photo_service.dart';
 import 'core/profile/profile_controller.dart';
 import 'core/storage/token_storage.dart';
 import 'core/theme/app_theme.dart';
@@ -61,17 +61,14 @@ Future<String> _resolveInitialRoute() async {
     await ProfileController.instance.restoreProfile();
     ProfileController.instance.setToken(token);
 
-    final usernameResult = await UserInfoService.fetchUsername(token);
-    if (usernameResult.status == UsernameFetchStatus.unauthorized) {
-      await tokenStorage.clearAll();
-      await ProfileController.instance.clear();
-      return AppRoutes.login;
-    }
-
+    final userInfo = await ProfilePhotoService.fetchUserInfo(token);
     if (ProfileController.instance.name.isEmpty &&
-        usernameResult.username != null &&
-        usernameResult.username!.isNotEmpty) {
-      ProfileController.instance.setName(usernameResult.username!);
+        userInfo.username != null &&
+        userInfo.username!.isNotEmpty) {
+      ProfileController.instance.setName(userInfo.username!);
+    }
+    if (userInfo.photoUrl != null && userInfo.photoUrl!.isNotEmpty) {
+      ProfileController.instance.setAvatarUrl(userInfo.photoUrl);
     }
 
     return AppRoutes.home;

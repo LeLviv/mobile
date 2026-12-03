@@ -11,6 +11,7 @@ class ProfileAvatar extends StatelessWidget {
     super.key,
     required this.size,
     this.avatar,
+    this.avatarUrl,
     this.shadow = false,
     this.imagePadding = 0,
     this.shadowFraction = 1.0,
@@ -18,9 +19,44 @@ class ProfileAvatar extends StatelessWidget {
 
   final double size;
   final File? avatar;
+  final String? avatarUrl;
   final bool shadow;
   final double imagePadding;
   final double shadowFraction;
+
+  Widget _buildAvatarImage() {
+    Widget fallback() => SvgPicture.asset(
+          AppAssets.avatar,
+          width: size,
+          height: size,
+        );
+
+    if (avatar != null) {
+      return ClipOval(
+        child: Image.file(
+          avatar!,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => fallback(),
+        ),
+      );
+    }
+
+    if (avatarUrl != null && avatarUrl!.isNotEmpty) {
+      return ClipOval(
+        child: Image.network(
+          avatarUrl!,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => fallback(),
+        ),
+      );
+    }
+
+    return fallback();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,23 +84,7 @@ class ProfileAvatar extends StatelessWidget {
             ),
           Padding(
             padding: EdgeInsets.all(size * imagePadding),
-            child: avatar == null
-                ? SvgPicture.asset(AppAssets.avatar, width: size, height: size)
-                : ClipOval(
-                    child: Image.file(
-                      avatar!,
-                      width: size,
-                      height: size,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return SvgPicture.asset(
-                          AppAssets.avatar,
-                          width: size,
-                          height: size,
-                        );
-                      },
-                    ),
-                  ),
+            child: _buildAvatarImage(),
           ),
         ],
       ),
