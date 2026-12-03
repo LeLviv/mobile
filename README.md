@@ -155,6 +155,30 @@ You don't need to use the terminal every time - you can configure the environmen
 
 ---
 
+## Git Hooks & Code Quality
+
+### Enable Git Hooks (One-Time Setup)
+After cloning the repository, enable the shared Git hooks so branch names, commit messages, formatting, and static analysis are checked automatically:
+```bash
+git config core.hooksPath .githooks
+```
+*(On Linux/macOS, if hook scripts are not executable yet, run `chmod +x .githooks/*`.)*
+
+### Formatting & Static Analysis
+Before pushing your changes, make sure your code passes formatting and static analysis checks:
+```bash
+# Auto-format all Dart files in lib/
+dart format lib
+
+# Verify formatting without modifying files (same check as CI / pre-push)
+dart format --output=none --set-exit-if-changed lib
+
+# Run static analysis
+flutter analyze
+```
+
+---
+
 ## High-Level Project Architecture
 
 To keep the project clean as new features are added each week, the codebase follows a **Feature-First** structure. Instead of memorizing every file, you only need to know two main areas:
