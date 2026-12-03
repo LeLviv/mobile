@@ -138,10 +138,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 builder: (context, _) {
                   final name = ProfileController.instance.name;
                   final avatar = ProfileController.instance.avatar;
+                  final avatarUrl = ProfileController.instance.avatarUrl;
 
                   return HomeHeader(
                     userName: name.isEmpty ? _userName : name,
                     avatar: avatar,
+                    avatarUrl: avatarUrl,
                     onNotificationsTap: () {},
                     onAvatarTap: () =>
                         Navigator.pushNamed(context, AppRoutes.usersettings),

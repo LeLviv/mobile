@@ -9,6 +9,7 @@ import '../../core/profile/profile_controller.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/profile_photo_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
@@ -47,11 +48,18 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  Future<void> _fetchUsername(String token) async {
-    final result = await UserInfoService.fetchUsername(token);
-
-    if (result.username != null && result.username!.isNotEmpty) {
-      ProfileController.instance.setName(result.username!);
+  Future<void> _fetchProfilePhoto(String token, ProfileController profile) async {
+    final info = await ProfilePhotoService.fetchUserInfo(token);
+    if (info.username != null && info.username!.isNotEmpty) {
+      profile.setName(info.username!);
+    }
+    if (info.photoUrl != null && info.photoUrl!.isNotEmpty) {
+      profile.setAvatarUrl(info.photoUrl);
+    } else {
+      final photoUrl = await ProfilePhotoService.fetchPhotoUrl(token);
+      if (photoUrl != null && photoUrl.isNotEmpty) {
+        profile.setAvatarUrl(photoUrl);
+      }
     }
   }
 
@@ -104,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
         profile.setToken(token);
         profile.setEmail(_emailController.text.trim());
 
-        unawaited(_fetchUsername(token));
+        unawaited(_fetchProfilePhoto(token, profile));
 
         _showMessage(AppStrings.loginSuccess);
 
