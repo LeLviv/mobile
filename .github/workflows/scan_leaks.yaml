@@ -13,18 +13,18 @@ jobs:
       contents: read
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Scan repository for leaks
-        uses: dortort/betterleaks-action@v0.1.0
+        uses: dortort/betterleaks-action@v0.3.0
         id: betterleaks
         with:
-          version: "latest"
+          version: "v1.10.1"
           config: ".betterleaks.toml"
           redact: "true"
-          github-token: ""
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v6

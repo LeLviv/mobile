@@ -26,7 +26,7 @@ jobs:
             .github/scripts
 
       - name: Check naming and comment PR
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           HEAD_REF: ${{ github.head_ref }}
           PR_TITLE: ${{ github.event.pull_request.title }}
