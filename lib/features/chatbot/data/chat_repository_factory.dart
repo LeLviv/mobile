@@ -6,7 +6,5 @@ const bool _useMockChat = true;
 
 ChatRepository createChatRepository() {
   if (_useMockChat) return MockChatRepository();
-  return ApiChatRepository(
-    baseUrl: 'https://your-backend',
-  );
+  return ApiChatRepository(baseUrl: 'https://your-backend');
 }

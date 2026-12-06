@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+"$script_dir/check-branch.sh"
+
+repo_root="$(git rev-parse --show-toplevel)"
+(
+    cd "$repo_root"
+    dart format --output=none --set-exit-if-changed lib
+    flutter analyze
+)

@@ -22,7 +22,8 @@ abstract final class AppStrings {
   static const registerSuccess = 'Реєстрація успішна! Тепер увійдіть';
   static const registerEmailExists = 'Користувач з таким email вже існує';
   static const registerError = 'Не вдалося зареєструватися. Спробуйте ще раз';
-  static const connectionError = "Помилка з'єднання з сервером. Спробуйте пізніше";
+  static const connectionError =
+      "Помилка з'єднання з сервером. Спробуйте пізніше";
   static const languageCode = 'UA';
   static const haveAccountQuestion = 'Уже маєш акаунт?';
   static const haveAccountTap = 'Натисни';
@@ -63,14 +64,16 @@ abstract final class AppStrings {
   static const String weatherUnknown = 'ПОГОДА';
 
   static const String adviceFallback = 'гарного вам дня';
-  static const String weatherLoadError = 'Не вдалося завантажити погоду. Торкніться, щоб спробувати ще раз';
+  static const String weatherLoadError =
+      'Не вдалося завантажити погоду. Торкніться, щоб спробувати ще раз';
 
   static const save = 'зберегти';
   static const settingsAddPhone = 'додати номер (необов\'язково)';
   static const settingsAddEmail = 'додати емейл';
   static const settingsChooseGroup = 'обрати групу';
   static const settingsEditName = 'Прізвище та ім\'я';
-  static const phoneOptionalInvalid = 'Номер має містити 12 цифр або бути порожнім';
+  static const phoneOptionalInvalid =
+      'Номер має містити 12 цифр або бути порожнім';
 
   static const settingsDefaultName = 'Прізвище ім\'я';
   static const settingsPhone = 'номер телефону';
@@ -87,7 +90,8 @@ abstract final class AppStrings {
       'Усі ваші дані буде видалено без можливості відновлення.';
   static const cancel = 'скасувати';
   static const confirm = 'так';
-  static const avatarPickError = 'Не вдалося обрати фото. Перевірте доступ до галереї';
+  static const avatarPickError =
+      'Не вдалося обрати фото. Перевірте доступ до галереї';
 
   static const String alertActive = 'Повітряна тривога!';
   static const String alertNone = 'Тривоги немає';
@@ -101,7 +105,8 @@ abstract final class AppStrings {
   static const String alertActiveTitle = 'тривога';
   static const String alertActiveLine1 = 'хвіст піджали';
   static const String alertActiveLine2 = 'в укриття \nшвиденько загнали';
-  static const String alertLoadError = 'Не вдалося дізнатися статус тривоги. Торкніться, щоб спробувати ще раз';
+  static const String alertLoadError =
+      'Не вдалося дізнатися статус тривоги. Торкніться, щоб спробувати ще раз';
 
   static const chatTitle = 'Вітаю, я Лео!';
   static const chatInputHint = 'Почніть вводити текст тут';

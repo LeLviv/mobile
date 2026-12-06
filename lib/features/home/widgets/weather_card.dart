@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../core/constants/app_assets.dart';
+
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -105,6 +105,7 @@ class _DetailsButton extends StatefulWidget {
 
   final bool toggle;
 
+  // ignore: unused_element_parameter
   const _DetailsButton({required this.onPressed, this.toggle = true});
 
   @override
@@ -140,11 +141,10 @@ class _DetailsButtonState extends State<_DetailsButton> {
         height: AppDimens.buttonHeightCompact,
         padding: const EdgeInsets.symmetric(horizontal: 24),
         decoration: BoxDecoration(
-          color: highlighted
-              ? AppColors.homeBackground
-              : AppColors.homePrimary,
-          borderRadius:
-          BorderRadius.circular(AppDimens.homeDetailsButtonRadius),
+          color: highlighted ? AppColors.homeBackground : AppColors.homePrimary,
+          borderRadius: BorderRadius.circular(
+            AppDimens.homeDetailsButtonRadius,
+          ),
           border: Border.all(
             color: AppColors.homePrimary,
             width: AppDimens.homeDetailsBorderWidth,

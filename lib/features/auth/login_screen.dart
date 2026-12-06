@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/constants/app_routes.dart';
@@ -121,10 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
         unawaited(_fetchUsername(token, profile));
 
         final navigator = Navigator.of(context, rootNavigator: true);
-        navigator.pushNamedAndRemoveUntil(
-          AppRoutes.home,
-          (route) => false,
-        );
+        navigator.pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (navigator.mounted) {
             showAppMessage(navigator.context, AppStrings.loginSuccess);

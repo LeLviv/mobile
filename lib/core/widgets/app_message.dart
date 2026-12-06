@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../constants/app_assets.dart';
@@ -147,8 +147,10 @@ class AppMessageCard extends StatelessWidget {
             ..._buildPaws(),
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppDimens.messagePaddingH + AppDimens.messagePawSize,
-                vertical: AppDimens.messagePaddingV + AppDimens.messagePawSize * 0.5,
+                horizontal:
+                    AppDimens.messagePaddingH + AppDimens.messagePawSize,
+                vertical:
+                    AppDimens.messagePaddingV + AppDimens.messagePawSize * 0.5,
               ),
               child: Text(
                 message,

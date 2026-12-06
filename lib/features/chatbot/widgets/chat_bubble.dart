@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_colors.dart';
 import 'bubble_painter.dart';
 
@@ -28,10 +29,7 @@ class ChatBubble extends StatelessWidget {
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: 110,
-          maxWidth: maxWidth,
-        ),
+        constraints: BoxConstraints(minWidth: 110, maxWidth: maxWidth),
         child: CustomPaint(
           painter: BubblePainter(
             color: AppColors.bubble,

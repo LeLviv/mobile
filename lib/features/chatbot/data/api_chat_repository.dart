@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../models/chat_message.dart';
 import '../models/quick_reply.dart';
 import 'chat_repository.dart';
@@ -16,8 +18,8 @@ class ApiChatRepository implements ChatRepository {
     required this.baseUrl,
     http.Client? client,
     this.tokenProvider,
-  })  : _client = client ?? http.Client(),
-        _ownsClient = client == null;
+  }) : _client = client ?? http.Client(),
+       _ownsClient = client == null;
 
   Future<Map<String, String>> _headers() async {
     final token = await tokenProvider?.call();
@@ -39,7 +41,10 @@ class ApiChatRepository implements ChatRepository {
   @override
   Future<List<QuickReply>> getQuickReplies() async {
     final res = await _client
-        .get(Uri.parse('$baseUrl/chat/quick-replies'), headers: await _headers())
+        .get(
+          Uri.parse('$baseUrl/chat/quick-replies'),
+          headers: await _headers(),
+        )
         .timeout(_timeout);
     _check(res);
     final list = jsonDecode(utf8.decode(res.bodyBytes)) as List;
@@ -55,13 +60,13 @@ class ApiChatRepository implements ChatRepository {
   }) async {
     final res = await _client
         .post(
-      Uri.parse('$baseUrl/chat/message'),
-      headers: await _headers(),
-      body: jsonEncode({
-        'text': text,
-        'history': history.map((m) => m.toJson()).toList(),
-      }),
-    )
+          Uri.parse('$baseUrl/chat/message'),
+          headers: await _headers(),
+          body: jsonEncode({
+            'text': text,
+            'history': history.map((m) => m.toJson()).toList(),
+          }),
+        )
         .timeout(_timeout);
     _check(res);
     return ChatMessage.fromJson(

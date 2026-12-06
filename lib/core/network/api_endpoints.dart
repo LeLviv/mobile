@@ -10,10 +10,12 @@ class ApiEndpoints {
 
   static Uri get username => Uri.parse('$_baseUrl/userInfo/username');
 
-  static Uri weatherDaily(String region) => Uri.parse('$_baseUrl/weather/daily')
+  static Uri weatherDaily(String region) =>
+      Uri.parse('$_baseUrl/weather/daily')
           .replace(queryParameters: {'region': region});
 
-  static Uri weatherHourly(String region) => Uri.parse('$_baseUrl/weather/hourly')
+  static Uri weatherHourly(String region) =>
+      Uri.parse('$_baseUrl/weather/hourly')
           .replace(queryParameters: {'region': region});
 
   static Uri get airRaidStatus => Uri.parse('$_baseUrl/air-raid');

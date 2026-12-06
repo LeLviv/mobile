@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/app_strings.dart';
@@ -18,13 +18,13 @@ const outageGroups = [
 ];
 
 Future<String?> showEditSheet(
-    BuildContext context, {
-      required String title,
-      required String initial,
-      TextInputType keyboard = TextInputType.text,
-      String? Function(String?)? validator,
-      List<TextInputFormatter>? inputFormatters,
-    }) {
+  BuildContext context, {
+  required String title,
+  required String initial,
+  TextInputType keyboard = TextInputType.text,
+  String? Function(String?)? validator,
+  List<TextInputFormatter>? inputFormatters,
+}) {
   return showDialog<String>(
     context: context,
     builder: (dialogContext) => Dialog(
@@ -32,10 +32,7 @@ Future<String?> showEditSheet(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
-        side: const BorderSide(
-          color: AppColors.homePrimary,
-          width: 1.5,
-        ),
+        side: const BorderSide(color: AppColors.homePrimary, width: 1.5),
       ),
       child: _EditSheet(
         title: title,
@@ -70,8 +67,9 @@ class _EditSheet extends StatefulWidget {
 class _EditSheetState extends State<_EditSheet> {
   final _formKey = GlobalKey<FormState>();
 
-  late final TextEditingController _controller =
-  TextEditingController(text: widget.initial);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
 
   @override
   void dispose() {
@@ -115,12 +113,12 @@ class _EditSheetState extends State<_EditSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _save,
-                child: const Text(AppStrings.save),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.loginAccent,
                   foregroundColor: Colors.white,
                   shape: const StadiumBorder(),
                 ),
+                child: const Text(AppStrings.save),
               ),
             ),
           ],
@@ -131,9 +129,9 @@ class _EditSheetState extends State<_EditSheet> {
 }
 
 Future<List<String>?> showGroupSheet(
-    BuildContext context,
-    List<String> initial,
-    ) {
+  BuildContext context,
+  List<String> initial,
+) {
   final selectedGroups = initial.toSet();
 
   return showDialog<List<String>>(
@@ -146,10 +144,7 @@ Future<List<String>?> showGroupSheet(
             insetPadding: const EdgeInsets.symmetric(horizontal: 24),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(28),
-              side: const BorderSide(
-                color: AppColors.homePrimary,
-                width: 1.5,
-              ),
+              side: const BorderSide(color: AppColors.homePrimary, width: 1.5),
             ),
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -194,9 +189,7 @@ Future<List<String>?> showGroupSheet(
                         backgroundColor: AppColors.homeCard,
                         selectedColor: AppColors.homePrimary,
                         shape: const StadiumBorder(),
-                        side: const BorderSide(
-                          color: AppColors.homePrimary,
-                        ),
+                        side: const BorderSide(color: AppColors.homePrimary),
                       );
                     }).toList(),
                   ),
@@ -214,9 +207,7 @@ Future<List<String>?> showGroupSheet(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.loginAccent,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: const StadiumBorder(),
                       ),
                       child: const Text(AppStrings.save),
@@ -233,39 +224,25 @@ Future<List<String>?> showGroupSheet(
 }
 
 Future<bool> showConfirmDialog(
-    BuildContext context, {
-      required String title,
-      String? text,
-    }) async {
+  BuildContext context, {
+  required String title,
+  String? text,
+}) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       backgroundColor: AppColors.homeCard,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          color: AppColors.loginAccent,
-        ),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      title: Text(title, style: const TextStyle(color: AppColors.loginAccent)),
       content: text == null
           ? null
-          : Text(
-        text,
-        style: const TextStyle(
-          color: Colors.black,
-        ),
-      ),
+          : Text(text, style: const TextStyle(color: Colors.black)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
           child: const Text(
             AppStrings.cancel,
-            style: TextStyle(
-              color: AppColors.loginAccent,
-            ),
+            style: TextStyle(color: AppColors.loginAccent),
           ),
         ),
         TextButton(

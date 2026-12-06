@@ -6,7 +6,7 @@ class MockChatRepository implements ChatRepository {
   @override
   Future<String> getGreeting() async =>
       'допоможу вам скласти план на день, заповнити форму, '
-          'чи розібратися у додатку';
+      'чи розібратися у додатку';
 
   @override
   Future<List<QuickReply>> getQuickReplies() async => const [
@@ -23,9 +23,6 @@ class MockChatRepository implements ChatRepository {
     required List<ChatMessage> history,
   }) async {
     await Future.delayed(const Duration(seconds: 2));
-    return const ChatMessage(
-      text: 'Це тестова відповідь Лео',
-      isUser: false,
-    );
+    return const ChatMessage(text: 'Це тестова відповідь Лео', isUser: false);
   }
 }

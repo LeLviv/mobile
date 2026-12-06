@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../constants/app_assets.dart';
@@ -49,11 +49,7 @@ class ProfileAvatar extends StatelessWidget {
           Padding(
             padding: EdgeInsets.all(size * imagePadding),
             child: avatar == null
-                ? SvgPicture.asset(
-                    AppAssets.avatar,
-                    width: size,
-                    height: size,
-                  )
+                ? SvgPicture.asset(AppAssets.avatar, width: size, height: size)
                 : ClipOval(
                     child: Image.file(
                       avatar!,

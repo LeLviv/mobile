@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -24,14 +25,19 @@ class AppBottomNav extends StatelessWidget {
   });
 
   static const List<_NavItem> _items = [
-    _NavItem(AppAssets.navTransport, AppAssets.navTransportActive,
-        AppStrings.navTransport),
+    _NavItem(
+      AppAssets.navTransport,
+      AppAssets.navTransportActive,
+      AppStrings.navTransport,
+    ),
     _NavItem(AppAssets.navNews, AppAssets.navNewsActive, AppStrings.navNews),
     _NavItem(AppAssets.navHome, AppAssets.navHomeActive, AppStrings.navHome),
-    _NavItem(AppAssets.navEvents, AppAssets.navEventsActive,
-        AppStrings.navEvents),
-    _NavItem(AppAssets.navForms, AppAssets.navFormsActive,
-        AppStrings.navForms),
+    _NavItem(
+      AppAssets.navEvents,
+      AppAssets.navEventsActive,
+      AppStrings.navEvents,
+    ),
+    _NavItem(AppAssets.navForms, AppAssets.navFormsActive, AppStrings.navForms),
   ];
 
   @override
@@ -125,8 +131,11 @@ class _NavItemView extends StatelessWidget {
       duration: const Duration(milliseconds: AppDimens.homeNavAnimationMs),
       curve: Curves.easeOutCubic,
       builder: (context, t, _) {
-        final color =
-        Color.lerp(AppColors.homeBodyText, AppColors.homePrimary, t)!;
+        final color = Color.lerp(
+          AppColors.homeBodyText,
+          AppColors.homePrimary,
+          t,
+        )!;
 
         return Transform.translate(
           offset: Offset(0, -AppDimens.homeNavActiveLift * t),

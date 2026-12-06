@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppScale {
   AppScale(BuildContext context)
-      : width = MediaQuery.sizeOf(context).width.clamp(320.0, 480.0),
-        height = MediaQuery.sizeOf(context).height;
+    : width = MediaQuery.sizeOf(context).width.clamp(320.0, 480.0),
+      height = MediaQuery.sizeOf(context).height;
 
   final double width;
   final double height;

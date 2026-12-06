@@ -1,4 +1,5 @@
 import 'package:timezone/timezone.dart' as tz;
+
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/lviv_time.dart';
@@ -77,7 +78,7 @@ enum WeatherCondition {
 
   static WeatherCondition fromCode(int code) {
     return WeatherCondition.values.firstWhere(
-          (condition) => condition.codes.contains(code),
+      (condition) => condition.codes.contains(code),
       orElse: () => WeatherCondition.unknown,
     );
   }
@@ -123,7 +124,7 @@ class WeatherInfo {
 
     final now = LvivTime.now();
     final current = reports.firstWhere(
-          (r) => _isSameHour(r['time'].toString(), now),
+      (r) => _isSameHour(r['time'].toString(), now),
       orElse: () => reports.first,
     );
 
@@ -148,12 +149,12 @@ class WeatherInfo {
       final lviv = parsed.isUtc || _hasOffset(time)
           ? tz.TZDateTime.from(parsed, now.location)
           : tz.TZDateTime(
-        now.location,
-        parsed.year,
-        parsed.month,
-        parsed.day,
-        parsed.hour,
-      );
+              now.location,
+              parsed.year,
+              parsed.month,
+              parsed.day,
+              parsed.hour,
+            );
       return lviv.year == now.year &&
           lviv.month == now.month &&
           lviv.day == now.day &&

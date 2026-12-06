@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../core/theme/app_colors.dart';
 import 'controller/chat_controller.dart';
 import 'data/chat_repository.dart';
@@ -74,10 +75,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.primary,
-          ),
+          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.primary),
         ),
       ),
       body: SafeArea(

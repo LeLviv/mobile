@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../../../core/constants/app_location.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/storage/token_storage.dart';
@@ -12,12 +14,10 @@ class WeatherRepository {
   final TokenStorage _tokenStorage;
   final bool _ownsClient;
 
-  WeatherRepository({
-    http.Client? client,
-    TokenStorage? tokenStorage,
-  })  : _client = client ?? http.Client(),
-        _ownsClient = client == null,
-        _tokenStorage = tokenStorage ?? TokenStorage();
+  WeatherRepository({http.Client? client, TokenStorage? tokenStorage})
+    : _client = client ?? http.Client(),
+      _ownsClient = client == null,
+      _tokenStorage = tokenStorage ?? TokenStorage();
 
   void dispose() {
     if (_ownsClient) _client.close();
@@ -27,19 +27,19 @@ class WeatherRepository {
     final uri = ApiEndpoints.weatherHourly(AppLocation.lvivRegion);
     final token = await _tokenStorage.read();
 
-    final response = await _client.get(
-      uri,
-      headers: {
-        if (token != null) 'Authorization': 'Bearer $token',
-      },
-    ).timeout(_timeout);
+    final response = await _client
+        .get(
+          uri,
+          headers: {if (token != null) 'Authorization': 'Bearer $token'},
+        )
+        .timeout(_timeout);
 
     if (response.statusCode != 200) {
       throw Exception('Weather request failed: ${response.statusCode}');
     }
 
     final json =
-    jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     return WeatherInfo.fromHourlyJson(json);
   }
 }
