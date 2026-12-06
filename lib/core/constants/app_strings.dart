@@ -50,6 +50,21 @@ abstract final class AppStrings {
   static const String navHome = 'дім';
   static const String navEvents = 'події';
   static const String navForms = 'форми';
+  static const String formsHistoryButton = 'переглянути історію форм';
+  static const String formsComplaintsTitle = 'скарги';
+  static const String formsComplaintsDescription =
+      'Помітили проблему в місті? Розкажіть нам. Ми передамо звернення відповідним службам і допоможемо швидше її вирішити';
+  static const String formsCnapTitle = 'запис до ЦНАП';
+  static const String formsCnapDescription =
+      'Оберіть послугу, зручний день і час, і ми забронюємо для вас місце в черзі';
+  static const String formsSurveysTitle = 'Опитування';
+  static const String formsSurveysDescription =
+      'Що має змінитися у вашому місті? Беріть участь в опитуваннях, і результати вплинуть на реальні рішення';
+  static const String complaintTopicLabel =
+      'тема (напр.: яма на вулиці Франка)*';
+  static const String complaintDescriptionLabel = 'опис проблеми*';
+  static const String complaintHint = 'Почніть вводити текст тут';
+  static const String complaintSubmitButton = 'надіслати скаргу';
   static const String loadError = 'Не вдалося завантажити дані';
   static const String retry = 'Спробувати ще раз';
 

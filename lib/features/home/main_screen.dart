@@ -4,6 +4,7 @@ import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/widgets/placeholder_page.dart';
+import '../forms/forms_page.dart';
 import 'home_page.dart';
 import 'widgets/app_bottom_nav.dart';
 
@@ -22,7 +23,7 @@ class _MainScreenState extends State<MainScreen> {
     PlaceholderPage(title: AppStrings.navNews),
     HomePage(),
     PlaceholderPage(title: AppStrings.navEvents),
-    PlaceholderPage(title: AppStrings.navForms),
+    const FormsPage(),
   ];
 
   @override
