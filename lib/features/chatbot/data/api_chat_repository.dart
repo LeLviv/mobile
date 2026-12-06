@@ -24,7 +24,7 @@ class ApiChatRepository implements ChatRepository {
     final token = await tokenProvider?.call();
     return {
       'Content-Type': 'application/json; charset=utf-8',
-      if (token != null) 'Authorization': 'Bearer $token',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
     };
   }
 
