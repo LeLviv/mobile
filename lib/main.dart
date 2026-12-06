@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -8,7 +9,7 @@ import 'package:mobile/features/air_raid/air_raid_notifications.dart';
 import 'package:mobile/firebase_options.dart';
 
 import 'core/constants/app_routes.dart';
-import 'core/network/profile_photo_service.dart';
+import 'core/network/user_info_service.dart';
 import 'core/profile/profile_controller.dart';
 import 'core/storage/token_storage.dart';
 import 'core/theme/app_theme.dart';
@@ -46,7 +47,7 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 }
 
 Future<void> _refreshUserInfo(String token) async {
-  final userInfo = await ProfilePhotoService.fetchUserInfo(token);
+  final userInfo = await UserInfoService.fetchUserInfo(token);
   if (ProfileController.instance.name.isEmpty &&
       userInfo.username != null &&
       userInfo.username!.isNotEmpty) {

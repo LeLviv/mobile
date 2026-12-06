@@ -4,10 +4,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TokenStorage {
   static const _authTokenKey = 'auth_token';
-  static const _refreshTokenKey = 'refresh_token';
-  static const _weatherTokenKey = 'weather_api_token';
-  static const _airRaidTokenKey = 'air_raid_api_token';
-  static const _newsTokenKey = 'news_api_token';
 
   final FlutterSecureStorage _storage;
 
@@ -31,57 +27,6 @@ class TokenStorage {
     final token = await read();
     return token != null && token.isNotEmpty;
   }
-
-  /// Saves both access and refresh tokens.
-  Future<void> saveAuthTokens({
-    required String accessToken,
-    String? refreshToken,
-  }) async {
-    await save(accessToken);
-    if (refreshToken != null && refreshToken.isNotEmpty) {
-      await saveRefreshToken(refreshToken);
-    } else {
-      await clearRefreshToken();
-    }
-  }
-
-  // --- Refresh Token ---
-
-  Future<void> saveRefreshToken(String token) =>
-      _storage.write(key: _refreshTokenKey, value: token);
-
-  Future<String?> readRefreshToken() => _storage.read(key: _refreshTokenKey);
-
-  Future<void> clearRefreshToken() => _storage.delete(key: _refreshTokenKey);
-
-  // --- Weather API Token ---
-
-  Future<void> saveWeatherToken(String token) =>
-      _storage.write(key: _weatherTokenKey, value: token);
-
-  Future<String?> readWeatherToken() => _storage.read(key: _weatherTokenKey);
-
-  Future<void> clearWeatherToken() => _storage.delete(key: _weatherTokenKey);
-
-  // --- Air Raid API Token ---
-
-  Future<void> saveAirRaidToken(String token) =>
-      _storage.write(key: _airRaidTokenKey, value: token);
-
-  Future<String?> readAirRaidToken() => _storage.read(key: _airRaidTokenKey);
-
-  Future<void> clearAirRaidToken() => _storage.delete(key: _airRaidTokenKey);
-
-  // --- News API Token ---
-
-  Future<void> saveNewsToken(String token) =>
-      _storage.write(key: _newsTokenKey, value: token);
-
-  Future<String?> readNewsToken() => _storage.read(key: _newsTokenKey);
-
-  Future<void> clearNewsToken() => _storage.delete(key: _newsTokenKey);
-
-  // --- General cleanup ---
 
   /// Clears all stored tokens.
   Future<void> clearAll() async {

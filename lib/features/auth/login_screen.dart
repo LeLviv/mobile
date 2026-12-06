@@ -8,10 +8,11 @@ import '../../core/profile/profile_controller.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/network/api_endpoints.dart';
-import '../../core/network/profile_photo_service.dart';
+import '../../core/network/user_info_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
+import '../../core/widgets/app_message.dart';
 import '../../core/widgets/loading_dots.dart';
 import '../../core/storage/token_storage.dart';
 
@@ -38,8 +39,14 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _showMessage(String text, {bool isError = false}) {
+    showAppMessage(
+      context,
+      text,
+      variant: isError
+          ? AppMessageVariant.errorThreePaws
+          : AppMessageVariant.standard,
+    );
   }
 
   String? _validateRequired(String? value) {
@@ -47,15 +54,18 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  Future<void> _fetchProfilePhoto(String token, ProfileController profile) async {
-    final info = await ProfilePhotoService.fetchUserInfo(token);
+  Future<void> _fetchProfilePhoto(
+    String token,
+    ProfileController profile,
+  ) async {
+    final info = await UserInfoService.fetchUserInfo(token);
     if (info.username != null && info.username!.isNotEmpty) {
       profile.setName(info.username!);
     }
     if (info.photoUrl != null && info.photoUrl!.isNotEmpty) {
       profile.setAvatarUrl(info.photoUrl);
     } else {
-      final photoUrl = await ProfilePhotoService.fetchPhotoUrl(token);
+      final photoUrl = await UserInfoService.fetchPhotoUrl(token);
       if (photoUrl != null && photoUrl.isNotEmpty) {
         profile.setAvatarUrl(photoUrl);
       }
@@ -91,19 +101,13 @@ class _LoginScreenState extends State<LoginScreen> {
             (data['token'] ?? data['accessToken'] ?? data['access_token'])
                 as String?;
 
-        final refreshToken =
-            (data['refreshToken'] ?? data['refresh_token']) as String?;
-
         if (token == null || token.isEmpty) {
           debugPrint('Login: токен не знайдено у відповіді');
-          _showMessage(AppStrings.loginError);
+          _showMessage(AppStrings.loginError, isError: true);
           return;
         }
 
-        await _tokenStorage.saveAuthTokens(
-          accessToken: token,
-          refreshToken: refreshToken,
-        );
+        await _tokenStorage.save(token);
 
         if (!mounted) return;
 
@@ -120,17 +124,22 @@ class _LoginScreenState extends State<LoginScreen> {
             showAppMessage(navigator.context, AppStrings.loginSuccess);
           }
         });
-
       } else {
         debugPrint('Login failed: ${response.statusCode}');
-        _showMessage(AppStrings.loginError);
+        final isUnauthorized =
+            response.statusCode == 401 || response.statusCode == 403;
+        _showMessage(
+          isUnauthorized
+              ? AppStrings.loginErrorCredentials
+              : AppStrings.loginError,
+          isError: true,
+        );
       }
     } catch (e) {
       debugPrint('Login exception: $e');
 
       if (!mounted) return;
-
-      _showMessage(AppStrings.connectionError);
+      _showMessage(AppStrings.connectionError, isError: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -315,10 +324,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           Align(
                             alignment: Alignment.centerLeft,
                             child: GestureDetector(
-                              onTap: () => Navigator.pushNamed(
-                                context,
-                                AppRoutes.register,
-                              ),
+                              onTap: () async {
+                                final registered = await Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.register,
+                                );
+                                if (registered == true && mounted) {
+                                  _showMessage(AppStrings.registerSuccess);
+                                }
+                              },
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,

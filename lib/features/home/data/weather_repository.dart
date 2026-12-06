@@ -26,19 +26,20 @@ class WeatherRepository {
 
   Future<WeatherInfo> fetchCurrent() async {
     final uri = ApiEndpoints.weatherHourly(AppLocation.lvivRegion);
-    final weatherToken = await _tokenStorage.readWeatherToken();
+    final weatherToken = await _tokenStorage.read();
     final authToken = await _tokenStorage.read();
     final token = (weatherToken != null && weatherToken.isNotEmpty)
         ? weatherToken
         : authToken;
-    final response = await _client.get(
-      uri,
-      headers: {
-        if (token != null && token.isNotEmpty)
-          'Authorization': 'Bearer $token',
-      },
-    ).timeout(_timeout);
-    
+    final response = await _client
+        .get(
+          uri,
+          headers: {
+            if (token != null && token.isNotEmpty)
+              'Authorization': 'Bearer $token',
+          },
+        )
+        .timeout(_timeout);
     if (response.statusCode != 200) {
       debugPrint(
         'Weather request failed: ${response.statusCode} ${response.body}',

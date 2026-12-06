@@ -12,7 +12,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/edit_sheets.dart';
 import '../../core/widgets/app_message.dart';
-import '../../core/network/profile_photo_service.dart';
+import '../../core/network/user_info_service.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/storage/token_storage.dart';
@@ -93,7 +93,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
 
       final token = _profile.token;
       if (token != null && token.isNotEmpty) {
-        final photoUrl = await ProfilePhotoService.uploadPhoto(token, file);
+        final photoUrl = await UserInfoService.uploadPhoto(token, file);
         if (photoUrl != null && photoUrl.isNotEmpty) {
           _profile.setAvatarUrl(photoUrl);
         } else {

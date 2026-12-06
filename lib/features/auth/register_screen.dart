@@ -122,10 +122,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           profile.setName(_usernameController.text.trim());
 
           final navigator = Navigator.of(context, rootNavigator: true);
-          navigator.pushNamedAndRemoveUntil(
-            AppRoutes.home,
-            (route) => false,
-          );
+          navigator.pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (navigator.mounted) {
               ScaffoldMessenger.of(navigator.context).showSnackBar(

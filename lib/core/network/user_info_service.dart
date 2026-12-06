@@ -1,81 +1,109 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'api_endpoints.dart';
 
-enum UsernameFetchStatus { ok, unauthorized, error }
-
-class UsernameFetchResult {
-  final UsernameFetchStatus status;
-  final String? username;
-
-  const UsernameFetchResult(this.status, [this.username]);
-}
-
 class UserInfoService {
   UserInfoService._();
 
-  static const Duration _timeout = Duration(seconds: 5);
+  static const Duration _timeout = Duration(seconds: 10);
 
-  /// Fetches the current user's display name using the given JWT [token].
-  static Future<UsernameFetchResult> fetchUsername(
+  static Future<({String? username, String? photoUrl})> fetchUserInfo(
     String token, {
     http.Client? client,
   }) async {
     final ownsClient = client == null;
     final httpClient = client ?? http.Client();
-
     try {
       final response = await httpClient
           .get(
-            ApiEndpoints.username,
+            ApiEndpoints.userInfo,
             headers: {'Authorization': 'Bearer $token'},
           )
           .timeout(_timeout);
-
-      if (response.statusCode == 200) {
-        final raw = utf8.decode(response.bodyBytes).trim();
-        return UsernameFetchResult(
-          UsernameFetchStatus.ok,
-          _parseUsername(raw),
-        );
+      if (response.statusCode == 200 && response.body.isNotEmpty) {
+        final data = jsonDecode(response.body);
+        if (data is Map<String, dynamic>) {
+          return (
+            username: data['username'] as String?,
+            photoUrl: data['photoUrl'] as String?,
+          );
+        }
+      } else {
+        debugPrint('Fetch userinfo failed: ${response.statusCode}');
       }
-
-      if (response.statusCode == 401 || response.statusCode == 403) {
-        debugPrint('Username fetch unauthorized: ${response.statusCode}');
-        return const UsernameFetchResult(UsernameFetchStatus.unauthorized);
-      }
-
-      debugPrint('Username fetch failed: ${response.statusCode}');
-      return const UsernameFetchResult(UsernameFetchStatus.error);
     } catch (e) {
-      debugPrint('Username fetch error: $e');
-      return const UsernameFetchResult(UsernameFetchStatus.error);
+      debugPrint('Fetch userinfo exception: $e');
     } finally {
       if (ownsClient) httpClient.close();
     }
+    return (username: null, photoUrl: null);
   }
 
-  static String? _parseUsername(String raw) {
-    if (raw.isEmpty) return null;
-    if (raw.startsWith('{') || raw.startsWith('"')) {
-      try {
-        final decoded = jsonDecode(raw);
-        if (decoded is String) {
-          final trimmed = decoded.trim();
-          return trimmed.isEmpty ? null : trimmed;
+  static Future<String?> fetchPhotoUrl(
+    String token, {
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final httpClient = client ?? http.Client();
+    try {
+      final response = await httpClient
+          .get(
+            ApiEndpoints.userPhoto,
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(_timeout);
+      if (response.statusCode == 200 && response.body.isNotEmpty) {
+        final data = jsonDecode(response.body);
+        if (data is Map<String, dynamic>) {
+          return data['photoUrl'] as String?;
         }
-        if (decoded is Map<String, dynamic>) {
-          final value =
-              (decoded['username'] ?? decoded['name'])?.toString().trim();
-          return (value != null && value.isNotEmpty) ? value : null;
-        }
-      } catch (_) {
-        // Fall back to raw text if the body is not valid JSON.
       }
+      if (response.statusCode != 204) {
+        debugPrint('Fetch photo failed: ${response.statusCode}');
+      }
+    } catch (e) {
+      debugPrint('Fetch photo exception: $e');
+    } finally {
+      if (ownsClient) httpClient.close();
     }
-    return raw;
+    return null;
+  }
+
+  static Future<String?> uploadPhoto(
+    String token,
+    File photo, {
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final httpClient = client ?? http.Client();
+    try {
+      final request = http.MultipartRequest('PUT', ApiEndpoints.userPhoto)
+        ..headers['Authorization'] = 'Bearer $token'
+        ..files.add(await http.MultipartFile.fromPath('photo', photo.path));
+
+      final streamedResponse = await httpClient.send(request).timeout(_timeout);
+      final response = await http.Response.fromStream(streamedResponse)
+          .timeout(_timeout);
+
+      if (response.statusCode == 200 && response.body.isNotEmpty) {
+        final data = jsonDecode(response.body);
+        if (data is Map<String, dynamic>) {
+          return data['photoUrl'] as String?;
+        }
+      } else {
+        debugPrint(
+          'Upload photo failed: ${response.statusCode} ${response.body}',
+        );
+      }
+    } catch (e) {
+      debugPrint('Upload photo exception: $e');
+    } finally {
+      if (ownsClient) httpClient.close();
+    }
+    return null;
   }
 }
