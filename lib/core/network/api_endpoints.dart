@@ -19,4 +19,7 @@ class ApiEndpoints {
           .replace(queryParameters: {'region': region});
 
   static Uri get airRaidStatus => Uri.parse('$_baseUrl/air-raid');
+
+  static Uri get aiChat => Uri.parse('$_baseUrl/ai/chat');
+  static Uri get aiPlan => Uri.parse('$_baseUrl/ai/plan');
 }
