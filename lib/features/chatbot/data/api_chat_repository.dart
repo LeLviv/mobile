@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+
 import '../../../core/network/api_endpoints.dart';
 import '../models/chat_message.dart';
 import '../models/quick_reply.dart';
@@ -15,11 +16,9 @@ class ApiChatRepository implements ChatRepository {
   final bool _ownsClient;
   final Future<String?> Function()? tokenProvider;
 
-  ApiChatRepository({
-    http.Client? client,
-    this.tokenProvider,
-  })  : _client = client ?? http.Client(),
-        _ownsClient = client == null;
+  ApiChatRepository({http.Client? client, this.tokenProvider})
+    : _client = client ?? http.Client(),
+      _ownsClient = client == null;
 
   Future<Map<String, String>> _headers() async {
     final token = await tokenProvider?.call();
@@ -46,14 +45,16 @@ class ApiChatRepository implements ChatRepository {
 
     final res = await _client
         .post(
-      ApiEndpoints.aiChat,
-      headers: await _headers(),
-      body: jsonEncode({'query': query}),
-    )
+          ApiEndpoints.aiChat,
+          headers: await _headers(),
+          body: jsonEncode({'query': query}),
+        )
         .timeout(_timeout);
 
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('Chat API error: ${res.statusCode} ${utf8.decode(res.bodyBytes)}');
+      throw Exception(
+        'Chat API error: ${res.statusCode} ${utf8.decode(res.bodyBytes)}',
+      );
     }
 
     final json = jsonDecode(utf8.decode(res.bodyBytes));
