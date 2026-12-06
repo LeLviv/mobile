@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_strings.dart';
@@ -29,6 +31,7 @@ class ChatInput extends StatelessWidget {
       ),
       child: TextField(
         controller: controller,
+        inputFormatters: [LengthLimitingTextInputFormatter(500)],
         textInputAction: TextInputAction.send,
         onSubmitted: onSubmitted,
         style: const TextStyle(fontSize: 15, color: Colors.black),
