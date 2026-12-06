@@ -11,7 +11,6 @@ class ProfileController extends ChangeNotifier {
 
   static const String _nameKey = 'profile_name';
   static const String _emailKey = 'profile_email';
-  static const String _tokenKey = 'profile_token';
   static const String _phoneKey = 'profile_phone';
   static const String _outageGroupsKey = 'profile_outage_groups';
 
@@ -36,16 +35,11 @@ class ProfileController extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final savedName = prefs.getString(_nameKey);
       final savedEmail = prefs.getString(_emailKey);
-      final savedToken = prefs.getString(_tokenKey);
       final savedPhone = prefs.getString(_phoneKey);
       final savedGroups = prefs.getStringList(_outageGroupsKey);
 
       if (savedEmail != null && savedEmail.isNotEmpty) {
         _email = savedEmail;
-      }
-
-      if (savedToken != null && savedToken.isNotEmpty) {
-        _token = savedToken;
       }
 
       if (savedPhone != null && savedPhone.isNotEmpty) {
@@ -58,7 +52,6 @@ class ProfileController extends ChangeNotifier {
 
       if ((savedName != null && savedName.isNotEmpty) ||
           (savedEmail != null && savedEmail.isNotEmpty) ||
-          (savedToken != null && savedToken.isNotEmpty) ||
           (savedPhone != null && savedPhone.isNotEmpty) ||
           (savedGroups != null && savedGroups.isNotEmpty)) {
         if (savedName != null) _name = savedName;
@@ -106,20 +99,10 @@ class ProfileController extends ChangeNotifier {
     unawaited(_saveName(value));
   }
 
-  Future<void> _saveToken(String value) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_tokenKey, value);
-    } catch (e) {
-      debugPrint('Token save error: $e');
-    }
-  }
-
   void setToken(String value) {
     if (_token == value) return;
     _token = value;
     notifyListeners();
-    unawaited(_saveToken(value));
   }
 
   Future<void> _savePhone(String value) async {
@@ -178,7 +161,6 @@ class ProfileController extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_nameKey);
       await prefs.remove(_emailKey);
-      await prefs.remove(_tokenKey);
       await prefs.remove(_phoneKey);
       await prefs.remove(_outageGroupsKey);
     } catch (e) {

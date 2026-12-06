@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../core/constants/app_strings.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/profile/profile_controller.dart';
+import '../../core/storage/token_storage.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
@@ -113,6 +114,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         }
 
         if (token != null && token.isNotEmpty) {
+          await TokenStorage().save(token);
+          if (!mounted) return;
           final profile = ProfileController.instance;
           profile.setToken(token);
           profile.setEmail(_emailController.text.trim());

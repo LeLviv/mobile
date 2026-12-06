@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:mobile/core/notifications/notification_service.dart';
@@ -44,6 +45,18 @@ class AppScrollBehavior extends MaterialScrollBehavior {
   };
 }
 
+Future<void> _refreshUserInfo(String token) async {
+  final userInfo = await ProfilePhotoService.fetchUserInfo(token);
+  if (ProfileController.instance.name.isEmpty &&
+      userInfo.username != null &&
+      userInfo.username!.isNotEmpty) {
+    ProfileController.instance.setName(userInfo.username!);
+  }
+  if (userInfo.photoUrl != null && userInfo.photoUrl!.isNotEmpty) {
+    ProfileController.instance.setAvatarUrl(userInfo.photoUrl);
+  }
+}
+
 Future<String> _resolveInitialRoute() async {
   final tokenStorage = TokenStorage();
   try {
@@ -61,15 +74,7 @@ Future<String> _resolveInitialRoute() async {
     await ProfileController.instance.restoreProfile();
     ProfileController.instance.setToken(token);
 
-    final userInfo = await ProfilePhotoService.fetchUserInfo(token);
-    if (ProfileController.instance.name.isEmpty &&
-        userInfo.username != null &&
-        userInfo.username!.isNotEmpty) {
-      ProfileController.instance.setName(userInfo.username!);
-    }
-    if (userInfo.photoUrl != null && userInfo.photoUrl!.isNotEmpty) {
-      ProfileController.instance.setAvatarUrl(userInfo.photoUrl);
-    }
+    unawaited(_refreshUserInfo(token));
 
     return AppRoutes.home;
   } catch (e) {

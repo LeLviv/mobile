@@ -9,14 +9,21 @@ import 'api_endpoints.dart';
 class ProfilePhotoService {
   ProfilePhotoService._();
 
+  static const Duration _timeout = Duration(seconds: 10);
+
   static Future<({String? username, String? photoUrl})> fetchUserInfo(
-    String token,
-  ) async {
+    String token, {
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final httpClient = client ?? http.Client();
     try {
-      final response = await http.get(
-        ApiEndpoints.userInfo,
-        headers: {'Authorization': 'Bearer $token'},
-      );
+      final response = await httpClient
+          .get(
+            ApiEndpoints.userInfo,
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(_timeout);
       if (response.statusCode == 200 && response.body.isNotEmpty) {
         final data = jsonDecode(response.body);
         if (data is Map<String, dynamic>) {
@@ -30,16 +37,25 @@ class ProfilePhotoService {
       }
     } catch (e) {
       debugPrint('Fetch userinfo exception: $e');
+    } finally {
+      if (ownsClient) httpClient.close();
     }
     return (username: null, photoUrl: null);
   }
 
-  static Future<String?> fetchPhotoUrl(String token) async {
+  static Future<String?> fetchPhotoUrl(
+    String token, {
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final httpClient = client ?? http.Client();
     try {
-      final response = await http.get(
-        ApiEndpoints.userPhoto,
-        headers: {'Authorization': 'Bearer $token'},
-      );
+      final response = await httpClient
+          .get(
+            ApiEndpoints.userPhoto,
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(_timeout);
       if (response.statusCode == 200 && response.body.isNotEmpty) {
         final data = jsonDecode(response.body);
         if (data is Map<String, dynamic>) {
@@ -51,18 +67,27 @@ class ProfilePhotoService {
       }
     } catch (e) {
       debugPrint('Fetch photo exception: $e');
+    } finally {
+      if (ownsClient) httpClient.close();
     }
     return null;
   }
 
-  static Future<String?> uploadPhoto(String token, File photo) async {
+  static Future<String?> uploadPhoto(
+    String token,
+    File photo, {
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final httpClient = client ?? http.Client();
     try {
       final request = http.MultipartRequest('PUT', ApiEndpoints.userPhoto)
         ..headers['Authorization'] = 'Bearer $token'
         ..files.add(await http.MultipartFile.fromPath('photo', photo.path));
 
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
+      final streamedResponse = await httpClient.send(request).timeout(_timeout);
+      final response = await http.Response.fromStream(streamedResponse)
+          .timeout(_timeout);
 
       if (response.statusCode == 200 && response.body.isNotEmpty) {
         final data = jsonDecode(response.body);
@@ -74,6 +99,8 @@ class ProfilePhotoService {
       }
     } catch (e) {
       debugPrint('Upload photo exception: $e');
+    } finally {
+      if (ownsClient) httpClient.close();
     }
     return null;
   }

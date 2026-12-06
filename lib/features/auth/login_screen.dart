@@ -3,8 +3,6 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
-
-import '../../core/network/user_info_service.dart';
 import '../../core/widgets/app_message.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/constants/app_routes.dart';
