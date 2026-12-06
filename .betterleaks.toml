@@ -1,0 +1,19 @@
+title = "LeLviv Mobile betterleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow public Firebase client key in google-services.json"
+paths = ['''^android/app/google-services\.json$''']
+regexes = ['''"current_key":\s*"[^"]+"''']
+
+[[allowlists]]
+description = "Allow public Firebase client apiKey in firebase_options.dart"
+paths = ['''^lib/firebase_options\.dart$''']
+regexes = ["apiKey:\\s*'[^']+'"]
+
+[[allowlists]]
+description = "Allow UI string constant forgotPassword in app_strings.dart"
+paths = ['''^lib/core/constants/app_strings\.dart$''']
+regexes = ['''forgotPassword\s*=''']
