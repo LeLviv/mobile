@@ -26,11 +26,7 @@ class WeatherRepository {
 
   Future<WeatherInfo> fetchCurrent() async {
     final uri = ApiEndpoints.weatherHourly(AppLocation.lvivRegion);
-    final weatherToken = await _tokenStorage.read();
-    final authToken = await _tokenStorage.read();
-    final token = (weatherToken != null && weatherToken.isNotEmpty)
-        ? weatherToken
-        : authToken;
+    final token = await _tokenStorage.read();
     final response = await _client
         .get(
           uri,

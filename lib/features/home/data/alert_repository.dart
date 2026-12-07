@@ -20,11 +20,7 @@ class AlertRepository {
       _tokenStorage = tokenStorage ?? TokenStorage();
 
   Future<AlertStatus> fetchStatus() async {
-    final airRaidToken = await _tokenStorage.read();
-    final authToken = await _tokenStorage.read();
-    final token = (airRaidToken != null && airRaidToken.isNotEmpty)
-        ? airRaidToken
-        : authToken;
+    final token = await _tokenStorage.read();
 
     final response = await _client
         .get(

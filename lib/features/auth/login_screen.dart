@@ -12,7 +12,6 @@ import '../../core/network/user_info_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
-import '../../core/widgets/app_message.dart';
 import '../../core/widgets/loading_dots.dart';
 import '../../core/storage/token_storage.dart';
 
