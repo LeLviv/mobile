@@ -25,11 +25,8 @@ class ProfileAvatar extends StatelessWidget {
   final double shadowFraction;
 
   Widget _buildAvatarImage() {
-    Widget fallback() => SvgPicture.asset(
-          AppAssets.avatar,
-          width: size,
-          height: size,
-        );
+    Widget fallback() =>
+        SvgPicture.asset(AppAssets.avatar, width: size, height: size);
 
     if (avatar != null) {
       return ClipOval(
