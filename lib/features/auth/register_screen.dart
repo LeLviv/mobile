@@ -5,6 +5,9 @@ import 'package:http/http.dart' as http;
 
 import '../../core/constants/app_strings.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/profile/profile_controller.dart';
+import '../../core/storage/token_storage.dart';
+import '../../core/constants/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
@@ -102,7 +105,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        Navigator.pop(context, true);
+        String? token;
+        if (response.body.isNotEmpty) {
+          final data = jsonDecode(response.body);
+          if (data is Map<String, dynamic>) {
+            token = data['token'] as String?;
+          }
+        }
+
+        if (token != null && token.isNotEmpty) {
+          await TokenStorage().save(token);
+          if (!mounted) return;
+          final profile = ProfileController.instance;
+          profile.setToken(token);
+          profile.setEmail(_emailController.text.trim());
+          profile.setName(_usernameController.text.trim());
+
+          final navigator = Navigator.of(context, rootNavigator: true);
+          navigator.pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (navigator.mounted) {
+              ScaffoldMessenger.of(navigator.context).showSnackBar(
+                const SnackBar(content: Text(AppStrings.registerSuccess)),
+              );
+            }
+          });
+        } else {
+          Navigator.pop(context, true);
+        }
       } else {
         debugPrint('Register failed: ${response.statusCode} ${response.body}');
         final isEmailExists =

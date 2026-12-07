@@ -9,6 +9,8 @@ class ApiEndpoints {
   static Uri get register => Uri.parse('$_baseUrl/auth/register');
 
   static Uri get username => Uri.parse('$_baseUrl/userInfo/username');
+  static Uri get userInfo => Uri.parse('$_baseUrl/userinfo');
+  static Uri get userPhoto => Uri.parse('$_baseUrl/userinfo/photo');
 
   static Uri weatherDaily(String region) =>
       Uri.parse('$_baseUrl/weather/daily')

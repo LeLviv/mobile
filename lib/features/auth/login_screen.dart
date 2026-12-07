@@ -4,16 +4,17 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/widgets/app_message.dart';
+import '../../core/profile/profile_controller.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/network/api_endpoints.dart';
+import '../../core/network/user_info_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/loading_dots.dart';
-import '../../core/widgets/app_message.dart';
 import '../../core/storage/token_storage.dart';
-import '../../core/profile/profile_controller.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -27,10 +28,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _tokenStorage = TokenStorage();
+  static const Duration _loginTimeout = Duration(seconds: 10);
 
   bool _isLoading = false;
-  static const Duration _loginTimeout = Duration(seconds: 10);
-  static const Duration _usernameRequestTimeout = Duration(seconds: 5);
 
   @override
   void dispose() {
@@ -54,26 +54,21 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  Future<void> _fetchUsername(String token, ProfileController profile) async {
-    try {
-      final response = await http
-          .get(
-            ApiEndpoints.username,
-            headers: {'Authorization': 'Bearer $token'},
-          )
-          .timeout(_usernameRequestTimeout);
-
-      if (response.statusCode == 200) {
-        final username = utf8.decode(response.bodyBytes).trim();
-
-        if (username.isNotEmpty) {
-          profile.setName(username);
-        }
-      } else {
-        debugPrint('Username request failed: ${response.statusCode}');
+  Future<void> _fetchProfilePhoto(
+    String token,
+    ProfileController profile,
+  ) async {
+    final info = await UserInfoService.fetchUserInfo(token);
+    if (info.username != null && info.username!.isNotEmpty) {
+      profile.setName(info.username!);
+    }
+    if (info.photoUrl != null && info.photoUrl!.isNotEmpty) {
+      profile.setAvatarUrl(info.photoUrl);
+    } else {
+      final photoUrl = await UserInfoService.fetchPhotoUrl(token);
+      if (photoUrl != null && photoUrl.isNotEmpty) {
+        profile.setAvatarUrl(photoUrl);
       }
-    } catch (e) {
-      debugPrint('Username request error: $e');
     }
   }
 
@@ -99,26 +94,28 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final profile = ProfileController.instance;
+        final data =
+            jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
 
         final token =
             (data['token'] ?? data['accessToken'] ?? data['access_token'])
                 as String?;
 
-        if (token == null) {
+        if (token == null || token.isEmpty) {
           debugPrint('Login: токен не знайдено у відповіді');
           _showMessage(AppStrings.loginError, isError: true);
           return;
         }
 
         await _tokenStorage.save(token);
+
         if (!mounted) return;
 
+        final profile = ProfileController.instance;
         profile.setToken(token);
         profile.setEmail(_emailController.text.trim());
 
-        unawaited(_fetchUsername(token, profile));
+        unawaited(_fetchProfilePhoto(token, profile));
 
         final navigator = Navigator.of(context, rootNavigator: true);
         navigator.pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
@@ -140,6 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (e) {
       debugPrint('Login exception: $e');
+
       if (!mounted) return;
       _showMessage(AppStrings.connectionError, isError: true);
     } finally {

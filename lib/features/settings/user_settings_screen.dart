@@ -12,8 +12,10 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/edit_sheets.dart';
 import '../../core/widgets/app_message.dart';
+import '../../core/network/user_info_service.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/constants/app_routes.dart';
+import '../../core/storage/token_storage.dart';
 
 class UserSettingsScreen extends StatefulWidget {
   const UserSettingsScreen({super.key});
@@ -86,7 +88,18 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
       );
 
       if (picked == null) return;
-      _profile.setAvatar(File(picked.path));
+      final file = File(picked.path);
+      _profile.setAvatar(file);
+
+      final token = _profile.token;
+      if (token != null && token.isNotEmpty) {
+        final photoUrl = await UserInfoService.uploadPhoto(token, file);
+        if (photoUrl != null && photoUrl.isNotEmpty) {
+          _profile.setAvatarUrl(photoUrl);
+        } else {
+          _showAvatarError();
+        }
+      }
     } on PlatformException catch (e) {
       debugPrint('Pick avatar failed: ${e.code} ${e.message}');
       _showAvatarError();
@@ -161,6 +174,19 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
     if (result != null) _profile.setEmail(result);
   }
 
+  Future<void> _clearSessionAndNavigateToLogin() async {
+    await TokenStorage().clearAll();
+    await _profile.clear();
+
+    if (!mounted) return;
+
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.login,
+      (route) => false,
+    );
+  }
+
   Future<void> _logout() async {
     final ok = await showConfirmDialog(
       context,
@@ -168,14 +194,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
     );
 
     if (!ok || !mounted) return;
-
-    _profile.clear();
-
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.login,
-      (route) => false,
-    );
+    await _clearSessionAndNavigateToLogin();
   }
 
   Future<void> _deleteAccount() async {
@@ -186,14 +205,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
     );
 
     if (!ok || !mounted) return;
-
-    _profile.clear();
-
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.login,
-      (route) => false,
-    );
+    await _clearSessionAndNavigateToLogin();
   }
 
   Future<void> _editGroup() async {
@@ -243,6 +255,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                             ProfileAvatar(
                               size: avatarSize,
                               avatar: _profile.avatar,
+                              avatarUrl: _profile.avatarUrl,
                               shadow: true,
                             ),
                             Positioned(

@@ -25,7 +25,10 @@ class AlertRepository {
     final response = await _client
         .get(
           ApiEndpoints.airRaidStatus,
-          headers: {if (token != null) 'Authorization': 'Bearer $token'},
+          headers: {
+            if (token != null && token.isNotEmpty)
+              'Authorization': 'Bearer $token',
+          },
         )
         .timeout(_timeout);
 
