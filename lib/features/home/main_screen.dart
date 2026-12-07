@@ -23,7 +23,7 @@ class _MainScreenState extends State<MainScreen> {
     PlaceholderPage(title: AppStrings.navNews),
     HomePage(),
     PlaceholderPage(title: AppStrings.navEvents),
-    const FormsPage(),
+    FormsPage(),
   ];
 
   @override

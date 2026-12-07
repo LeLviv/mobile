@@ -46,11 +46,7 @@ class FormOptionCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(
               children: [
-                SvgPicture.asset(
-                  iconAsset,
-                  width: 96,
-                  height: 96,
-                ),
+                SvgPicture.asset(iconAsset, width: 96, height: 96),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

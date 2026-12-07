@@ -73,8 +73,7 @@ class _FormsPageState extends State<FormsPage> {
                 title: AppStrings.formsCnapTitle,
                 description: AppStrings.formsCnapDescription,
                 isSelected: _isCnapSelected,
-                onTap: () =>
-                    setState(() => _isCnapSelected = !_isCnapSelected),
+                onTap: () => setState(() => _isCnapSelected = !_isCnapSelected),
               ),
               const SizedBox(height: 16),
               FormOptionCard(
@@ -94,10 +93,7 @@ class _FormsPageState extends State<FormsPage> {
 }
 
 class _HistoryButton extends StatelessWidget {
-  const _HistoryButton({
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _HistoryButton({required this.isSelected, required this.onTap});
 
   final bool isSelected;
   final VoidCallback onTap;

@@ -102,10 +102,7 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                 padding: EdgeInsets.only(left: 20, bottom: 6),
                 child: Text(
                   AppStrings.complaintTopicLabel,
-                  style: TextStyle(
-                    color: AppColors.homePrimary,
-                    fontSize: 15,
-                  ),
+                  style: TextStyle(color: AppColors.homePrimary, fontSize: 15),
                 ),
               ),
               Container(
@@ -135,10 +132,7 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                 padding: EdgeInsets.only(left: 20, bottom: 6),
                 child: Text(
                   AppStrings.complaintDescriptionLabel,
-                  style: TextStyle(
-                    color: AppColors.homePrimary,
-                    fontSize: 15,
-                  ),
+                  style: TextStyle(color: AppColors.homePrimary, fontSize: 15),
                 ),
               ),
               Expanded(
@@ -230,7 +224,9 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
               const SizedBox(height: 32),
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppDimens.fieldRadiusPill),
+                  borderRadius: BorderRadius.circular(
+                    AppDimens.fieldRadiusPill,
+                  ),
                   boxShadow: const [
                     BoxShadow(
                       color: AppColors.homeShadow,
@@ -241,7 +237,9 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                 ),
                 child: Material(
                   color: AppColors.homePrimary,
-                  borderRadius: BorderRadius.circular(AppDimens.fieldRadiusPill),
+                  borderRadius: BorderRadius.circular(
+                    AppDimens.fieldRadiusPill,
+                  ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () => Navigator.pop(context),
