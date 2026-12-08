@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../air_raid/air_raid_notifications.dart';
 import '../data/alert_repository.dart';
 import '../models/alert_status.dart';
 import 'alert_card.dart';
@@ -27,6 +28,7 @@ class _AlertSectionState extends State<AlertSection>
   late final AlertRepository _repository;
   late final bool _ownsRepository;
   Timer? _timer;
+  StreamSubscription<AlertStatus>? _notificationSub;
   AlertStatus? _status;
   bool _failed = false;
 
@@ -36,6 +38,15 @@ class _AlertSectionState extends State<AlertSection>
     _ownsRepository = widget.repository == null;
     _repository = widget.repository ?? AlertRepository();
     WidgetsBinding.instance.addObserver(this);
+    _notificationSub = AirRaidNotificationService.instance.statusStream.listen((
+      status,
+    ) {
+      if (!mounted) return;
+      setState(() {
+        _status = status;
+        _failed = false;
+      });
+    });
     _load();
     _startTimer();
   }
@@ -43,6 +54,7 @@ class _AlertSectionState extends State<AlertSection>
   @override
   void dispose() {
     _stopTimer();
+    _notificationSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     if (_ownsRepository) _repository.dispose();
     super.dispose();

@@ -32,6 +32,9 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
   bool _airAlert = true;
   bool _isLoadingAirAlert = true;
   bool _isUpdatingAirAlert = false;
+  bool _sirenSound = true;
+  bool _isLoadingSiren = true;
+  bool _isUpdatingSiren = false;
   bool _outages = true;
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -45,15 +48,21 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
   Future<void> _loadNotificationSettings() async {
     try {
       final enabled = await _airRaidService.isAirAlertEnabled();
+      final sirenEnabled = await _airRaidService.isSirenEnabled();
       if (!mounted) return;
       setState(() {
         _airAlert = enabled;
+        _sirenSound = sirenEnabled;
         _isLoadingAirAlert = false;
+        _isLoadingSiren = false;
       });
     } catch (e) {
       debugPrint('Failed to load air alert setting: $e');
       if (!mounted) return;
-      setState(() => _isLoadingAirAlert = false);
+      setState(() {
+        _isLoadingAirAlert = false;
+        _isLoadingSiren = false;
+      });
     }
   }
 
@@ -75,6 +84,28 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
     } finally {
       if (mounted) {
         setState(() => _isUpdatingAirAlert = false);
+      }
+    }
+  }
+
+  Future<void> _toggleSirenSound(bool value) async {
+    if (_isLoadingSiren || _isUpdatingSiren) return;
+
+    final previous = _sirenSound;
+    setState(() {
+      _sirenSound = value;
+      _isUpdatingSiren = true;
+    });
+
+    try {
+      await _airRaidService.setSirenEnabled(value);
+    } catch (e) {
+      debugPrint('Failed to update siren sound setting: $e');
+      if (!mounted) return;
+      setState(() => _sirenSound = previous);
+    } finally {
+      if (mounted) {
+        setState(() => _isUpdatingSiren = false);
       }
     }
   }
@@ -368,6 +399,14 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                                   (_isLoadingAirAlert || _isUpdatingAirAlert)
                                   ? null
                                   : _toggleAirAlert,
+                            ),
+                            _SwitchRow(
+                              label: AppStrings.settingsSiren,
+                              value: _sirenSound,
+                              fontScale: s,
+                              onChanged: (_isLoadingSiren || _isUpdatingSiren)
+                                  ? null
+                                  : _toggleSirenSound,
                             ),
                             _SwitchRow(
                               label: AppStrings.settingsOutages,

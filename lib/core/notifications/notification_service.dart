@@ -11,6 +11,8 @@ class NotificationChannelConfig {
     this.description = "",
     this.importance = Importance.max,
     this.priority = Priority.high,
+    this.sound,
+    this.iosSound,
   });
 
   final String id;
@@ -18,6 +20,8 @@ class NotificationChannelConfig {
   final String description;
   final Importance importance;
   final Priority priority;
+  final String? sound;
+  final String? iosSound;
 }
 
 typedef PushDataHandler = Future<void> Function(Map<String, dynamic> data);
@@ -66,6 +70,9 @@ class NotificationService {
       channel.name,
       description: channel.description,
       importance: channel.importance,
+      sound: channel.sound != null
+          ? RawResourceAndroidNotificationSound(channel.sound!)
+          : null,
     );
 
     await _localNotifications
@@ -118,7 +125,7 @@ class NotificationService {
     // Cancel existing subscriptions before attaching new ones.
     await _onMessageSub?.cancel();
     _onMessageSub = FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      if (message.notification == null) {
+      if (message.data.isNotEmpty) {
         onDataReceived(message.data);
       }
     });
@@ -155,11 +162,20 @@ class NotificationService {
       importance: channel.importance,
       priority: channel.priority,
       icon: '@mipmap/ic_launcher',
+      sound: channel.sound != null
+          ? RawResourceAndroidNotificationSound(channel.sound!)
+          : null,
     );
+
+    final iosSound =
+        channel.iosSound ?? (channel.sound != null ? '${channel.sound}.wav' : null);
 
     final notificationDetails = NotificationDetails(
       android: androidDetails,
-      iOS: const DarwinNotificationDetails(),
+      iOS: DarwinNotificationDetails(
+        presentSound: true,
+        sound: iosSound,
+      ),
     );
 
     await _localNotifications.show(
