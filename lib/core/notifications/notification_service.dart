@@ -168,14 +168,12 @@ class NotificationService {
     );
 
     final iosSound =
-        channel.iosSound ?? (channel.sound != null ? '${channel.sound}.wav' : null);
+        channel.iosSound ??
+        (channel.sound != null ? '${channel.sound}.wav' : null);
 
     final notificationDetails = NotificationDetails(
       android: androidDetails,
-      iOS: DarwinNotificationDetails(
-        presentSound: true,
-        sound: iosSound,
-      ),
+      iOS: DarwinNotificationDetails(presentSound: true, sound: iosSound),
     );
 
     await _localNotifications.show(
