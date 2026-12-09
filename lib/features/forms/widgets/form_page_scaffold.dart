@@ -4,10 +4,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 
 class FormPageScaffold extends StatelessWidget {
-  final String title;
+  final String? title;
   final Widget child;
 
-  const FormPageScaffold({super.key, required this.title, required this.child});
+  const FormPageScaffold({super.key, this.title, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -31,15 +31,17 @@ class FormPageScaffold extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'Neucha',
-                  fontSize: 32,
-                  color: AppColors.homePrimary,
+              if (title != null) ...[
+                Text(
+                  title!,
+                  style: const TextStyle(
+                    fontFamily: 'Neucha',
+                    fontSize: 32,
+                    color: AppColors.homePrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
+              ],
               Expanded(child: child),
             ],
           ),
