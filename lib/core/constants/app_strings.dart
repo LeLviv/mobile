@@ -81,6 +81,7 @@ abstract final class AppStrings {
   static const settingsOutageGroup = 'група відключення';
   static const settingsNotifications = 'Сповіщення';
   static const settingsAirAlert = 'повітряна тривога';
+  static const settingsSiren = 'звук сирени';
   static const settingsOutages = 'відключення світла';
   static const settingsLogout = 'вийти з акаунту';
   static const settingsDeleteAccount = 'видалити акаунт';
