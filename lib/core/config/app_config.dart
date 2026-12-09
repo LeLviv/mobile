@@ -14,5 +14,9 @@ class AppConfig {
       '--dart-define-from-file=.env.dev',
     );
     return _baseUrl;
-  }
+    static const double defaultLatitude = 49.8397;
+  static const double defaultLongitude = 24.0297;
+}
+  static const double defaultLatitude = 49.8397;
+  static const double defaultLongitude = 24.0297;
 }

@@ -24,4 +24,13 @@ class ApiEndpoints {
 
   static Uri get aiChat => Uri.parse('$_baseUrl/ai/chat');
   static Uri get aiPlan => Uri.parse('$_baseUrl/ai/plan');
+
+  static Uri get complaints => Uri.parse('$_baseUrl/complaints');
+
+  static Uri surveys({int page = 0, int size = 20}) =>
+      Uri.parse('$_baseUrl/surveys')
+          .replace(queryParameters: {'page': '$page', 'size': '$size'});
+
+  static Uri surveyVote(int surveyId) =>
+      Uri.parse('$_baseUrl/surveys/$surveyId/vote');
 }

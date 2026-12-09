@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_routes.dart';
@@ -8,6 +8,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../home/widgets/home_header.dart';
 import 'complaint_screen.dart';
+import 'forms_history_screen.dart';
+import 'surveys_screen.dart';
 import 'widgets/form_option_card.dart';
 
 class FormsPage extends StatefulWidget {
@@ -18,9 +20,8 @@ class FormsPage extends StatefulWidget {
 }
 
 class _FormsPageState extends State<FormsPage> {
-  bool _isHistorySelected = false;
+  final bool _isHistorySelected = false;
   bool _isCnapSelected = false;
-  bool _isSurveysSelected = false;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +46,7 @@ class _FormsPageState extends State<FormsPage> {
                   return HomeHeader(
                     userName: profile.name,
                     avatar: profile.avatar,
+                    avatarUrl: profile.avatarUrl,
                     onNotificationsTap: () {},
                     onAvatarTap: () =>
                         Navigator.pushNamed(context, AppRoutes.usersettings),
@@ -54,8 +56,10 @@ class _FormsPageState extends State<FormsPage> {
               const SizedBox(height: 20),
               _HistoryButton(
                 isSelected: _isHistorySelected,
-                onTap: () =>
-                    setState(() => _isHistorySelected = !_isHistorySelected),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const FormsHistoryScreen()),
+                ),
               ),
               const SizedBox(height: 20),
               FormOptionCard(
@@ -80,9 +84,10 @@ class _FormsPageState extends State<FormsPage> {
                 iconAsset: AppAssets.formSurveys,
                 title: AppStrings.formsSurveysTitle,
                 description: AppStrings.formsSurveysDescription,
-                isSelected: _isSurveysSelected,
-                onTap: () =>
-                    setState(() => _isSurveysSelected = !_isSurveysSelected),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SurveysScreen()),
+                ),
               ),
             ],
           ),

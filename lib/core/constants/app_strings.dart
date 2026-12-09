@@ -57,7 +57,7 @@ abstract final class AppStrings {
   static const String formsCnapTitle = 'запис до ЦНАП';
   static const String formsCnapDescription =
       'Оберіть послугу, зручний день і час, і ми забронюємо для вас місце в черзі';
-  static const String formsSurveysTitle = 'Опитування';
+  static const String formsSurveysTitle = 'опитування';
   static const String formsSurveysDescription =
       'Що має змінитися у вашому місті? Беріть участь в опитуваннях, і результати вплинуть на реальні рішення';
   static const String complaintTopicLabel =

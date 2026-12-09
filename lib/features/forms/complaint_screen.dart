@@ -1,11 +1,14 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/network/complaints_service.dart';
+import '../../core/storage/token_storage.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 
@@ -23,6 +26,7 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
 
   final List<File> _attachments = [];
   String? _location;
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -73,6 +77,54 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
     controller.dispose();
     if (result != null && result.isNotEmpty && mounted) {
       setState(() => _location = result);
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
+
+    final topic = _topicController.text.trim();
+    final description = _descriptionController.text.trim();
+    if (topic.isEmpty && description.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Будь ласка, опишіть скаргу')),
+      );
+      return;
+    }
+
+    final token = await TokenStorage().read();
+    if (!mounted) return;
+    if (token == null || token.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Потрібна авторизація')));
+      return;
+    }
+
+    final parts = <String>[
+      if (topic.isNotEmpty) topic,
+      if (description.isNotEmpty) description,
+      if (_location != null && _location!.isNotEmpty) 'Локація: $_location',
+    ];
+
+    setState(() => _isSubmitting = true);
+    final result = await ComplaintsService.submitComplaint(
+      token: token,
+      complain: parts.join('\n'),
+      latitude: AppConfig.defaultLatitude,
+      longitude: AppConfig.defaultLongitude,
+      photo: _attachments.isNotEmpty ? _attachments.first : null,
+    );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
+    if (result.success) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Скаргу надіслано')));
+      Navigator.pop(context, true);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.error ?? 'Не вдалося надіслати скаргу')),
+      );
     }
   }
 
@@ -242,21 +294,32 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: () => Navigator.pop(context),
+                    onTap: _isSubmitting ? null : _submit,
                     borderRadius: BorderRadius.circular(
                       AppDimens.fieldRadiusPill,
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      child: Text(
-                        AppStrings.complaintSubmitButton,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppColors.homeOnPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: _isSubmitting
+                          ? const Center(
+                              child: SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.homeOnPrimary,
+                                ),
+                              ),
+                            )
+                          : const Text(
+                              AppStrings.complaintSubmitButton,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.homeOnPrimary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                     ),
                   ),
                 ),
