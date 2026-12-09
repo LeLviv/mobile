@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_dimens.dart';
+import 'widgets/form_page_scaffold.dart';
 
 enum FormHistoryStatus { inReview, completed, returned }
 
@@ -50,46 +49,12 @@ class FormsHistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.homeBackground,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
-                    color: AppColors.homePrimary,
-                    size: 28,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Історія форм',
-                style: TextStyle(
-                  fontFamily: 'Neucha',
-                  fontSize: 32,
-                  color: AppColors.homePrimary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView.separated(
-                  itemCount: _mockItems.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 14),
-                  itemBuilder: (context, index) =>
-                      _HistoryCard(item: _mockItems[index]),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return FormPageScaffold(
+      title: 'Історія форм',
+      child: ListView.separated(
+        itemCount: _mockItems.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 14),
+        itemBuilder: (context, index) => _HistoryCard(item: _mockItems[index]),
       ),
     );
   }
@@ -102,19 +67,7 @@ class _HistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.homeCard,
-        borderRadius: BorderRadius.circular(AppDimens.cardRadius),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.homeShadow,
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
+    return FormCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

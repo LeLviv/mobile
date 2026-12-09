@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/network/surveys_service.dart';
 import '../../core/storage/token_storage.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_dimens.dart';
+import 'widgets/form_page_scaffold.dart';
 
 class SurveysScreen extends StatefulWidget {
   const SurveysScreen({super.key});
@@ -81,41 +81,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.homeBackground,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
-                    color: AppColors.homePrimary,
-                    size: 28,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Опитування',
-                style: TextStyle(
-                  fontFamily: 'Neucha',
-                  fontSize: 32,
-                  color: AppColors.homePrimary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Expanded(child: _buildBody()),
-            ],
-          ),
-        ),
-      ),
-    );
+    return FormPageScaffold(title: 'Опитування', child: _buildBody());
   }
 
   Widget _buildBody() {
@@ -195,19 +161,7 @@ class _SurveyCard extends StatelessWidget {
       (sum, o) => sum + o.votesCount,
     );
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.homeCard,
-        borderRadius: BorderRadius.circular(AppDimens.cardRadius),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.homeShadow,
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
+    return FormCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
