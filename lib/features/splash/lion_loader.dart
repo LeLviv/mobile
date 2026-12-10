@@ -79,10 +79,10 @@ class _LionLoaderState extends State<LionLoader>
         w / 2 + (f.shake == 0 ? 0 : math.sin(f.u * 90) * 6 * f.shake * k);
 
     final m = Matrix4.identity()
-      ..translate(px, py)
+      ..translateByDouble(px, py, 0.0, 1.0)
       ..rotateZ(f.rot * math.pi / 180)
-      ..scale(f.s * k * f.sx, f.s * k * f.sy, 1.0)
-      ..translate(-lionW / 2, -lionH * 1.02);
+      ..scaleByDouble(f.s * k * f.sx, f.s * k * f.sy, 1.0, 1.0)
+      ..translateByDouble(-lionW / 2, -lionH * 1.02, 0.0, 1.0);
 
     // Тінь під левом.
     final shw = lionW * 0.8 * f.s * k * (1 - 0.35 * f.air);
