@@ -15,4 +15,7 @@ class AppConfig {
     );
     return _baseUrl;
   }
+
+  static const double defaultLatitude = 49.8397;
+  static const double defaultLongitude = 24.0297;
 }
