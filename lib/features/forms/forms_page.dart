@@ -39,8 +39,8 @@ class _FormsPageState extends State<FormsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AnimatedBuilder(
-                animation: ProfileController.instance,
+              ListenableBuilder(
+                listenable: ProfileController.instance,
                 builder: (context, _) {
                   final profile = ProfileController.instance;
                   return HomeHeader(

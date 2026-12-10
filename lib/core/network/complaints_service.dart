@@ -17,7 +17,10 @@ class ComplaintsService {
     required double latitude,
     required double longitude,
     File? photo,
+    http.Client? client,
   }) async {
+    final ownsClient = client == null;
+    final httpClient = client ?? http.Client();
     try {
       final request = http.MultipartRequest('POST', ApiEndpoints.complaints)
         ..headers['Authorization'] = 'Bearer $token'
@@ -31,7 +34,7 @@ class ComplaintsService {
         );
       }
 
-      final streamed = await request.send().timeout(_timeout);
+      final streamed = await httpClient.send(request).timeout(_timeout);
       final response = await http.Response.fromStream(streamed);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -48,6 +51,8 @@ class ComplaintsService {
     } catch (e) {
       debugPrint('Submit complaint exception: $e');
       return (success: false, error: 'Не вдалося з\'єднатися з сервером');
+    } finally {
+      if (ownsClient) httpClient.close();
     }
   }
 }

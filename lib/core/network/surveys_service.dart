@@ -64,9 +64,12 @@ class SurveysService {
     String token, {
     int page = 0,
     int size = 20,
+    http.Client? client,
   }) async {
+    final ownsClient = client == null;
+    final httpClient = client ?? http.Client();
     try {
-      final response = await http
+      final response = await httpClient
           .get(
             ApiEndpoints.surveys(page: page, size: size),
             headers: {'Authorization': 'Bearer $token'},
@@ -95,6 +98,8 @@ class SurveysService {
         items: const <SurveyModel>[],
         error: 'Не вдалося завантажити опитування',
       );
+    } finally {
+      if (ownsClient) httpClient.close();
     }
   }
 
@@ -102,9 +107,12 @@ class SurveysService {
     required String token,
     required int surveyId,
     required int choice,
+    http.Client? client,
   }) async {
+    final ownsClient = client == null;
+    final httpClient = client ?? http.Client();
     try {
-      final response = await http
+      final response = await httpClient
           .post(
             ApiEndpoints.surveyVote(surveyId),
             headers: {
@@ -126,6 +134,8 @@ class SurveysService {
     } catch (e) {
       debugPrint('Vote exception: $e');
       return (success: false, error: 'Не вдалося з\'єднатися з сервером');
+    } finally {
+      if (ownsClient) httpClient.close();
     }
   }
 }

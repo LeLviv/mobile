@@ -65,8 +65,10 @@ class FormOptionCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         description,
-                        style: const TextStyle(
-                          color: AppColors.homeBodyText,
+                        style: TextStyle(
+                          color: isSelected
+                              ? AppColors.homeOnPrimary.withValues(alpha: 0.85)
+                              : AppColors.homeBodyText,
                           fontSize: 13,
                           height: 1.3,
                         ),

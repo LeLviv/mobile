@@ -37,13 +37,20 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
   }
 
   Future<void> _pickPhoto() async {
-    final picked = await _picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1200,
-      imageQuality: 85,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => _attachments.add(File(picked.path)));
+    try {
+      final picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1200,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+      setState(() => _attachments.add(File(picked.path)));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Не вдалося вибрати фото')));
+    }
   }
 
   Future<void> _pickLocation() async {
@@ -86,9 +93,11 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
 
     final topic = _topicController.text.trim();
     final description = _descriptionController.text.trim();
-    if (topic.isEmpty && description.isEmpty) {
+    if (topic.isEmpty || description.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Будь ласка, опишіть скаргу')),
+        const SnackBar(
+          content: Text('Будь ласка, заповніть тему та опис скарги'),
+        ),
       );
       return;
     }

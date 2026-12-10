@@ -128,6 +128,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
       color: AppColors.homePrimary,
       onRefresh: _loadSurveys,
       child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         itemCount: _surveys.length,
         separatorBuilder: (_, _) => const SizedBox(height: 14),
         itemBuilder: (context, index) {
@@ -188,43 +189,47 @@ class _SurveyCard extends StatelessWidget {
           for (final opt in survey.options) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: InkWell(
-                onTap: isVoting ? null : () => onVote(opt.position),
+              child: Material(
+                color: AppColors.homeBackground,
                 borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.homeBackground,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.homePrimary.withValues(alpha: 0.25),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: isVoting ? null : () => onVote(opt.position),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          opt.option,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.black87,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.homePrimary.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            opt.option,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.black87,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        totalVotes > 0
-                            ? '${opt.votesCount} (${((opt.votesCount / totalVotes) * 100).round()}%)'
-                            : '${opt.votesCount}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.black54,
+                        const SizedBox(width: 8),
+                        Text(
+                          totalVotes > 0
+                              ? '${opt.votesCount} (${((opt.votesCount / totalVotes) * 100).round()}%)'
+                              : '${opt.votesCount}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
