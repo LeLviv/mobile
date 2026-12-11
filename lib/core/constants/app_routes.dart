@@ -6,4 +6,5 @@ class AppRoutes {
   static const home = '/home';
   static const usersettings = '/usersettings';
   static const chatbot = '/chatbot';
+  static const map = '/map';
 }

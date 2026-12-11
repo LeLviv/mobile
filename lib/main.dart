@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:mobile/core/notifications/notification_service.dart';
 import 'package:mobile/features/air_raid/air_raid_notifications.dart';
+import 'package:mobile/features/map/map_screen.dart';
 import 'package:mobile/firebase_options.dart';
 
 import 'core/constants/app_routes.dart';
@@ -116,6 +117,7 @@ void main() async {
         AppRoutes.register: (_) => const RegisterScreen(),
         AppRoutes.home: (_) => const MainScreen(),
         AppRoutes.usersettings: (_) => const UserSettingsScreen(),
+        AppRoutes.map: (_) => const MapPage(),
         AppRoutes.chatbot: (_) => const ChatbotPage(),
       },
     ),

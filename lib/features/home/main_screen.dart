@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/features/map/map_screen.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
@@ -19,7 +20,7 @@ class _MainScreenState extends State<MainScreen> {
   int _navIndex = 2;
 
   static const List<Widget> _pages = [
-    PlaceholderPage(title: AppStrings.navTransport),
+    MapPage(),
     PlaceholderPage(title: AppStrings.navNews),
     HomePage(),
     PlaceholderPage(title: AppStrings.navEvents),
