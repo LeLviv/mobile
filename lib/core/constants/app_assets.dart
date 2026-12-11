@@ -30,4 +30,6 @@ abstract final class AppAssets {
   static const formSurveys = '$_images/leo_survey.svg';
   static const complaintPhoto = '$_images/photo.svg';
   static const complaintLocation = '$_images/location.svg';
+
+  static const searchIcon = 'assets/images/search.svg';
 }

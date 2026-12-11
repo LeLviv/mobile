@@ -127,4 +127,9 @@ abstract final class AppStrings {
   static const chatTitle = 'Вітаю, я Лео!';
   static const chatInputHint = 'Почніть вводити текст тут';
   static const chatError = 'Щось пішло не так, спробуйте ще раз';
+
+  static const eventsSearchHint = 'натисніть тут для пошуку';
+  static const eventsFilterDate = 'дата';
+  static const eventsFilterTime = 'час';
+  static const eventsFilterTopic = 'тема';
 }

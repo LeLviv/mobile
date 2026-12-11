@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/profile/profile_controller.dart';
@@ -121,84 +119,43 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        RefreshIndicator(
-          color: AppColors.homePrimary,
-          onRefresh: _onRefresh,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppDimens.homeScreenPadding,
-              AppDimens.homeScreenPadding,
-              AppDimens.homeScreenPadding,
-              AppDimens.homeListBottomPadding,
-            ),
-            children: [
-              ListenableBuilder(
-                listenable: ProfileController.instance,
-                builder: (context, _) {
-                  final name = ProfileController.instance.name;
-                  final avatar = ProfileController.instance.avatar;
-                  final avatarUrl = ProfileController.instance.avatarUrl;
+    return RefreshIndicator(
+      color: AppColors.homePrimary,
+      onRefresh: _onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppDimens.homeScreenPadding,
+          AppDimens.homeScreenPadding,
+          AppDimens.homeScreenPadding,
+          AppDimens.homeListBottomPadding,
+        ),
+        children: [
+          ListenableBuilder(
+            listenable: ProfileController.instance,
+            builder: (context, _) {
+              final name = ProfileController.instance.name;
+              final avatar = ProfileController.instance.avatar;
+              final avatarUrl = ProfileController.instance.avatarUrl;
 
-                  return HomeHeader(
-                    userName: name.isEmpty ? _userName : name,
-                    avatar: avatar,
-                    avatarUrl: avatarUrl,
-                    onNotificationsTap: () {},
-                    onAvatarTap: () =>
-                        Navigator.pushNamed(context, AppRoutes.usersettings),
-                  );
-                },
-              ),
-              const SizedBox(height: AppDimens.homeHeaderToAlertGap),
-              const AlertSection(),
-              const SizedBox(height: AppDimens.homeAlertToWeatherGap),
-              _buildWeather(),
-              const SizedBox(height: AppDimens.homeWeatherToOutagesGap),
-              const AppCard(
-                solid: true,
-                height: AppDimens.homeOutagesCardHeight,
-              ),
-            ],
+              return HomeHeader(
+                userName: name.isEmpty ? _userName : name,
+                avatar: avatar,
+                avatarUrl: avatarUrl,
+                onNotificationsTap: () {},
+                onAvatarTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.usersettings),
+              );
+            },
           ),
-        ),
-        Positioned(
-          right: AppDimens.homeFabRight,
-          bottom: AppDimens.navHeight + AppDimens.navMargin + AppDimens.spaceM,
-          child: Container(
-            width: AppDimens.homeFabSize,
-            height: AppDimens.homeFabSize,
-            decoration: const BoxDecoration(
-              color: AppColors.homePrimary,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.homeShadow,
-                  blurRadius: 10,
-                  offset: Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => Navigator.pushNamed(context, AppRoutes.chatbot),
-                child: Center(
-                  child: SvgPicture.asset(
-                    AppAssets.chatPaw,
-                    width: AppDimens.homeFabSize * 0.85,
-                    height: AppDimens.homeFabSize * 0.85,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+          const SizedBox(height: AppDimens.homeHeaderToAlertGap),
+          const AlertSection(),
+          const SizedBox(height: AppDimens.homeAlertToWeatherGap),
+          _buildWeather(),
+          const SizedBox(height: AppDimens.homeWeatherToOutagesGap),
+          const AppCard(solid: true, height: AppDimens.homeOutagesCardHeight),
+        ],
+      ),
     );
   }
 }
