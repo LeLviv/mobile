@@ -1,3 +1,5 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +12,7 @@ import 'features/chatbot/chatbot_page.dart';
 import 'features/home/main_screen.dart';
 import 'features/settings/user_settings_screen.dart';
 import 'features/splash/splash_screen.dart';
+import 'firebase_options.dart';
 
 class AppScrollBehavior extends MaterialScrollBehavior {
   @override
@@ -20,8 +23,10 @@ class AppScrollBehavior extends MaterialScrollBehavior {
   };
 }
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingHandler);
   LvivTime.init();
 
   runApp(

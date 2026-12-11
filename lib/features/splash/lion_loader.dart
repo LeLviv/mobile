@@ -11,8 +11,9 @@ class LionLoader extends StatefulWidget {
   const LionLoader({
     super.key,
     this.backgroundColor = const Color(0xFF7D1315),
-    this.assetPath = 'assets/lion.png',
+    this.assetPath = 'assets/images/lion.png',
     this.showProgress = true,
+    this.onCycleComplete,
   });
 
   /// Колір фону (за замовчуванням червоний із твого макета).
@@ -24,6 +25,9 @@ class LionLoader extends StatefulWidget {
   /// Показувати смужку прогресу внизу.
   final bool showProgress;
 
+  /// Викликається після завершення одного повного циклу анімації.
+  final VoidCallback? onCycleComplete;
+
   static const Duration cycle = Duration(milliseconds: 4600);
 
   @override
@@ -32,10 +36,20 @@ class LionLoader extends StatefulWidget {
 
 class _LionLoaderState extends State<LionLoader>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: LionLoader.cycle,
-  )..repeat();
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: LionLoader.cycle)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) {
+          widget.onCycleComplete?.call();
+          _controller.forward(from: 0);
+        }
+      });
+    _controller.forward();
+  }
 
   @override
   void dispose() {

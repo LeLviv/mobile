@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 import 'package:mobile/features/air_raid/air_raid_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/profile/profile_controller.dart';
@@ -36,6 +37,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
   bool _isLoadingSiren = true;
   bool _isUpdatingSiren = false;
   bool _outages = true;
+  bool _skipSplash = false;
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -49,10 +51,13 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
     try {
       final enabled = await _airRaidService.isAirAlertEnabled();
       final sirenEnabled = await _airRaidService.isSirenEnabled();
+      final prefs = await SharedPreferences.getInstance();
+      final skipSplash = prefs.getBool('skip_splash_screen') ?? false;
       if (!mounted) return;
       setState(() {
         _airAlert = enabled;
         _sirenSound = sirenEnabled;
+        _skipSplash = skipSplash;
         _isLoadingAirAlert = false;
         _isLoadingSiren = false;
       });
@@ -86,6 +91,12 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
         setState(() => _isUpdatingAirAlert = false);
       }
     }
+  }
+
+  Future<void> _toggleSkipSplash(bool value) async {
+    setState(() => _skipSplash = value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('skip_splash_screen', value);
   }
 
   Future<void> _toggleSirenSound(bool value) async {
@@ -413,6 +424,12 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                               value: _outages,
                               fontScale: s,
                               onChanged: (v) => setState(() => _outages = v),
+                            ),
+                            _SwitchRow(
+                              label: 'Вимкнути екран завантаження',
+                              value: _skipSplash,
+                              fontScale: s,
+                              onChanged: _toggleSkipSplash,
                             ),
                           ],
                         ),

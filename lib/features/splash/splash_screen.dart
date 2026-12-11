@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_routes.dart';
 import '../../core/network/user_info_service.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/storage/token_storage.dart';
-import '../../firebase_options.dart';
 import '../air_raid/air_raid_notifications.dart';
 import 'lion_loader.dart';
 
@@ -38,6 +38,9 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  static const String skipSplashPrefKey = 'skip_splash_screen';
+  final _animationDone = Completer<void>();
+
   @override
   void initState() {
     super.initState();
@@ -45,22 +48,25 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initializeAndNavigate() async {
-    final results = await Future.wait<dynamic>([
-      _initializeApp(),
-      Future<void>.delayed(LionLoader.cycle),
-    ]);
+    final prefs = await SharedPreferences.getInstance();
+    final skipSplash = prefs.getBool(skipSplashPrefKey) ?? false;
+
+    final String nextRoute;
+    if (skipSplash) {
+      nextRoute = await _initializeApp();
+    } else {
+      final results = await Future.wait<dynamic>([
+        _initializeApp(),
+        _animationDone.future,
+      ]);
+      nextRoute = results[0] as String;
+    }
 
     if (!mounted) return;
-    final nextRoute = results[0] as String;
     Navigator.of(context).pushReplacementNamed(nextRoute);
   }
 
   Future<String> _initializeApp() async {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingHandler);
-
     try {
       final notificationService = NotificationService.instance;
       await notificationService.initializeLocalNotifications();
@@ -117,8 +123,15 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: LionLoader(assetPath: 'assets/images/lion.png'),
+    return Scaffold(
+      body: LionLoader(
+        assetPath: 'assets/images/lion.png',
+        onCycleComplete: () {
+          if (!_animationDone.isCompleted) {
+            _animationDone.complete();
+          }
+        },
+      ),
     );
   }
 }
