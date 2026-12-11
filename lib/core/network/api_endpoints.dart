@@ -23,6 +23,7 @@ class ApiEndpoints {
   static Uri get airRaidStatus => Uri.parse('$_baseUrl/air-raid');
 
   static Uri get vehicles => Uri.parse('$_baseUrl/vehicle');
+  static Uri get gtfsRoutes => Uri.parse('$_baseUrl/gtfs-catalog/routes');
 
   static Uri get aiChat => Uri.parse('$_baseUrl/ai/chat');
   static Uri get aiPlan => Uri.parse('$_baseUrl/ai/plan');
