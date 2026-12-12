@@ -256,7 +256,10 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
     );
 
     if (!ok || !mounted) return;
-    await _clearSessionAndNavigateToLogin();
+    await _openExternalUrl(
+      AppStrings.deleteAccountUrl,
+      AppStrings.deleteAccountOpenError,
+    );
   }
 
   Future<void> _editGroup() async {
@@ -267,7 +270,14 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
   }
 
   Future<void> _openPrivacyPolicy() async {
-    final uri = Uri.parse(AppStrings.privacyPolicyUrl);
+    await _openExternalUrl(
+      AppStrings.privacyPolicyUrl,
+      AppStrings.privacyPolicyOpenError,
+    );
+  }
+
+  Future<void> _openExternalUrl(String url, String errorMessage) async {
+    final uri = Uri.parse(url);
     try {
       final launched = await launchUrl(
         uri,
@@ -276,16 +286,16 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
       if (!launched && mounted) {
         showAppMessage(
           context,
-          AppStrings.privacyPolicyOpenError,
+          errorMessage,
           variant: AppMessageVariant.errorThreePaws,
         );
       }
     } catch (e) {
-      debugPrint('Failed to launch privacy policy: $e');
+      debugPrint('Failed to launch $url: $e');
       if (mounted) {
         showAppMessage(
           context,
-          AppStrings.privacyPolicyOpenError,
+          errorMessage,
           variant: AppMessageVariant.errorThreePaws,
         );
       }

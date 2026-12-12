@@ -30,10 +30,14 @@ abstract final class AppStrings {
   static const haveAccountLogin = 'тут щоб увійти';
   static const privacyPolicyUrl =
       'https://lelviv.github.io/mobile-info/privacy-policy-uk.html';
+  static const deleteAccountUrl =
+      'https://lelviv.github.io/mobile-info/delete-account-uk.html';
   static const registerPrivacyPrefix = 'Реєструючись, ви погоджуєтеся з ';
   static const registerPrivacyLink = 'Політикою конфіденційності';
   static const privacyPolicyOpenError =
       'Не вдалося відкрити Політику конфіденційності';
+  static const deleteAccountOpenError =
+      'Не вдалося відкрити сторінку видалення акаунту';
 
   static const emailHint = 'електронна скринька';
   static const confirmPasswordHint = 'підтвердження паролю';
