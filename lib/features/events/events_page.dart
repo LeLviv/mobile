@@ -9,9 +9,11 @@ import '../home/widgets/home_header.dart';
 import 'controller/events_controller.dart';
 import 'data/events_repository.dart';
 import 'data/events_repository_factory.dart';
+import 'models/events_filter.dart';
 import 'widgets/event_card.dart';
 import 'widgets/events_filters.dart';
 import 'widgets/events_search_field.dart';
+import 'widgets/filter_sheets.dart';
 
 class EventsPage extends StatefulWidget {
   final EventsRepository? repository;
@@ -37,6 +39,29 @@ class _EventsPageState extends State<EventsPage> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 2),
+      initialDateRange: _controller.filter.dates,
+    );
+    if (range == null) return;
+    _controller.setFilter(_controller.filter.copyWith(dates: range));
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showOptionsSheet<TimeSlot>(
+      context,
+      title: AppStrings.eventsFilterTime,
+      options: {for (final t in TimeSlot.values) t: t.label},
+      selected: _controller.filter.time,
+    );
+    if (picked == null) return;
+    _controller.setFilter(_controller.filter.copyWith(time: picked.value));
   }
 
   @override
@@ -65,6 +90,7 @@ class _EventsPageState extends State<EventsPage> {
                         ? AppStrings.settingsDefaultName
                         : profile.name,
                     avatar: profile.avatar,
+                    avatarUrl: profile.avatarUrl,
                     onNotificationsTap: () {},
                     onAvatarTap: () =>
                         Navigator.pushNamed(context, AppRoutes.usersettings),
@@ -72,9 +98,13 @@ class _EventsPageState extends State<EventsPage> {
                 },
               ),
               const SizedBox(height: 20),
-              EventsSearchField(onSubmitted: _controller.search),
+              EventsSearchField(onChanged: _controller.setQuery),
               const SizedBox(height: 14),
-              const EventsFilters(),
+              EventsFilters(
+                filter: _controller.filter,
+                onDateTap: _pickDate,
+                onTimeTap: _pickTime,
+              ),
               const SizedBox(height: 18),
               ..._buildContent(),
             ],
@@ -103,7 +133,7 @@ class _EventsPageState extends State<EventsPage> {
           child: const Padding(
             padding: EdgeInsets.only(top: 40),
             child: Text(
-              AppStrings.weatherLoadError,
+              AppStrings.eventsLoadError,
               textAlign: TextAlign.center,
             ),
           ),
@@ -111,8 +141,18 @@ class _EventsPageState extends State<EventsPage> {
       ];
     }
 
+    final events = _controller.events;
+    if (events.isEmpty) {
+      return const [
+        Padding(
+          padding: EdgeInsets.only(top: 40),
+          child: Text(AppStrings.eventsEmpty, textAlign: TextAlign.center),
+        ),
+      ];
+    }
+
     return [
-      for (final event in _controller.events) ...[
+      for (final event in events) ...[
         EventCard(
           event: event,
           onSaveTap: () => _controller.toggleSaved(event),

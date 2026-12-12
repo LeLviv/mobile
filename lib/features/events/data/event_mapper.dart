@@ -10,7 +10,6 @@ class EventMapper {
       throw const FormatException('Event: invalid id, title or eventStart');
     }
     final end = DateTime.tryParse('${json['eventEnd']}') ?? start;
-
     final thumbnail = json['thumbnailUrl'];
 
     return Event(
@@ -18,6 +17,8 @@ class EventMapper {
       title: title,
       venue: (json['host'] as String?) ?? '',
       dateRange: EventDates.range(start, end),
+      start: start,
+      end: end,
       description: (json['description'] as String?) ?? '',
       location: json['location'] as String?,
       price: (json['price'] as num?) ?? 0,

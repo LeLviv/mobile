@@ -3,21 +3,29 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../models/events_filter.dart';
 
 class EventsFilters extends StatelessWidget {
-  final VoidCallback? onDateTap;
-  final VoidCallback? onTimeTap;
-  final VoidCallback? onTopicTap;
+  final EventsFilter filter;
+  final VoidCallback onDateTap;
+  final VoidCallback onTimeTap;
 
   const EventsFilters({
     super.key,
-    this.onDateTap,
-    this.onTimeTap,
-    this.onTopicTap,
+    required this.filter,
+    required this.onDateTap,
+    required this.onTimeTap,
   });
 
   static const double _gap = 8;
   static const double _fontSize = 18;
+
+  static String _two(int v) => v.toString().padLeft(2, '0');
+
+  static String _dateLabel(DateTimeRange r) {
+    String f(DateTime d) => '${_two(d.day)}.${_two(d.month)}';
+    return r.start == r.end ? f(r.start) : '${f(r.start)}-${f(r.end)}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,22 +33,27 @@ class EventsFilters extends StatelessWidget {
       children: [
         Expanded(
           child: _FilterChip(
-            label: AppStrings.eventsFilterDate,
+            label: filter.dates == null
+                ? AppStrings.eventsFilterDate
+                : _dateLabel(filter.dates!),
+            active: filter.dates != null,
             onTap: onDateTap,
           ),
         ),
         const SizedBox(width: _gap),
         Expanded(
           child: _FilterChip(
-            label: AppStrings.eventsFilterTime,
+            label: filter.time?.label ?? AppStrings.eventsFilterTime,
+            active: filter.time != null,
             onTap: onTimeTap,
           ),
         ),
         const SizedBox(width: _gap),
-        Expanded(
+        const Expanded(
           child: _FilterChip(
             label: AppStrings.eventsFilterTopic,
-            onTap: onTopicTap,
+            active: false,
+            onTap: null,
           ),
         ),
       ],
@@ -50,17 +63,28 @@ class EventsFilters extends StatelessWidget {
 
 class _FilterChip extends StatelessWidget {
   final String label;
+  final bool active;
   final VoidCallback? onTap;
 
-  const _FilterChip({required this.label, this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppDimens.eventsFilterHeight / 2);
+    final fg = active ? AppColors.homePrimary : Colors.white;
 
     return Material(
-      color: AppColors.homePrimary,
-      borderRadius: radius,
+      color: active ? AppColors.homeCard : AppColors.homePrimary,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: active
+            ? const BorderSide(color: AppColors.homePrimary, width: 1.5)
+            : BorderSide.none,
+      ),
       child: InkWell(
         borderRadius: radius,
         onTap: onTap,
@@ -69,18 +93,23 @@ class _FilterChip extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: EventsFilters._fontSize,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 10),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: fg,
+                      fontSize: EventsFilters._fontSize,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              const _Chevron(),
+              const SizedBox(width: 8),
+              _Chevron(color: fg),
+              const SizedBox(width: 10),
             ],
           ),
         ),
@@ -90,7 +119,9 @@ class _FilterChip extends StatelessWidget {
 }
 
 class _Chevron extends StatelessWidget {
-  const _Chevron();
+  final Color color;
+
+  const _Chevron({required this.color});
 
   static const double _width = 16;
   static const double _height = 9;
@@ -98,20 +129,22 @@ class _Chevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CustomPaint(
-      size: Size(_width, _height),
-      painter: _ChevronPainter(),
+    return CustomPaint(
+      size: const Size(_width, _height),
+      painter: _ChevronPainter(color),
     );
   }
 }
 
 class _ChevronPainter extends CustomPainter {
-  const _ChevronPainter();
+  final Color color;
+
+  const _ChevronPainter(this.color);
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = _Chevron._stroke
       ..strokeCap = StrokeCap.round
@@ -126,5 +159,5 @@ class _ChevronPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ChevronPainter old) => false;
+  bool shouldRepaint(covariant _ChevronPainter old) => old.color != color;
 }

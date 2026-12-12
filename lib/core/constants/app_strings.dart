@@ -132,4 +132,9 @@ abstract final class AppStrings {
   static const eventsFilterDate = 'дата';
   static const eventsFilterTime = 'час';
   static const eventsFilterTopic = 'тема';
+
+  static const eventsReset = 'Скинути';
+  static const eventsEmpty = 'Подій не знайдено';
+  static const eventsLoadError =
+      'Не вдалося завантажити події. Натисніть, щоб повторити';
 }

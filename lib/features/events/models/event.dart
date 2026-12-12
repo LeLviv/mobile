@@ -3,6 +3,8 @@ class Event {
   final String title;
   final String venue;
   final String dateRange;
+  final DateTime start;
+  final DateTime end;
   final String description;
   final String? imageUrl;
   final String? location;
@@ -14,6 +16,8 @@ class Event {
     required this.title,
     required this.venue,
     required this.dateRange,
+    required this.start,
+    required this.end,
     required this.description,
     this.imageUrl,
     this.location,
@@ -26,6 +30,8 @@ class Event {
     title: title,
     venue: venue,
     dateRange: dateRange,
+    start: start,
+    end: end,
     description: description,
     imageUrl: imageUrl,
     location: location,

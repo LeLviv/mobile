@@ -1,18 +1,39 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/events_repository.dart';
 import '../models/event.dart';
+import '../models/events_filter.dart';
 
 class EventsController extends ChangeNotifier {
+  static const _debounce = Duration(milliseconds: 300);
+
   final EventsRepository _repository;
   bool _disposed = false;
+  Timer? _timer;
 
   EventsController(this._repository);
 
-  List<Event> events = const [];
+  List<Event> _all = const [];
+  String _query = '';
+  EventsFilter _filter = const EventsFilter();
+
   bool isLoading = true;
   bool hasError = false;
-  String _query = '';
+
+  EventsFilter get filter => _filter;
+
+  List<Event> get events {
+    final q = _query.trim().toLowerCase();
+    return _all.where((e) {
+      if (!_filter.matches(e)) return false;
+      if (q.isEmpty) return true;
+      return e.title.toLowerCase().contains(q) ||
+          e.venue.toLowerCase().contains(q) ||
+          (e.location ?? '').toLowerCase().contains(q);
+    }).toList();
+  }
 
   void _safeNotify() {
     if (_disposed) return;
@@ -25,7 +46,7 @@ class EventsController extends ChangeNotifier {
     _safeNotify();
 
     try {
-      events = await _repository.getEvents(query: _query);
+      _all = await _repository.getEvents();
     } catch (e, st) {
       debugPrint('EventsController.load failed: $e\n$st');
       hasError = true;
@@ -35,14 +56,21 @@ class EventsController extends ChangeNotifier {
     }
   }
 
-  Future<void> search(String query) {
-    _query = query;
-    return load();
+  void setQuery(String query) {
+    _timer?.cancel();
+    _timer = Timer(_debounce, () {
+      _query = query;
+      _safeNotify();
+    });
+  }
+
+  void setFilter(EventsFilter filter) {
+    _filter = filter;
+    _safeNotify();
   }
 
   Future<void> toggleSaved(Event event) async {
     final saved = !event.isSaved;
-
     _replace(event.copyWith(isSaved: saved));
     try {
       await _repository.setSaved(event.id, saved);
@@ -53,13 +81,14 @@ class EventsController extends ChangeNotifier {
   }
 
   void _replace(Event updated) {
-    events = [for (final e in events) e.id == updated.id ? updated : e];
+    _all = [for (final e in _all) e.id == updated.id ? updated : e];
     _safeNotify();
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _timer?.cancel();
     _repository.dispose();
     super.dispose();
   }

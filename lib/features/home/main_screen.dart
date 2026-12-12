@@ -24,9 +24,7 @@ class _MainScreenState extends State<MainScreen> {
     PlaceholderPage(title: AppStrings.navTransport),
     PlaceholderPage(title: AppStrings.navNews),
     HomePage(),
-    PlaceholderPage(title: AppStrings.navEvents),
     EventsPage(),
-    PlaceholderPage(title: AppStrings.navForms),
     FormsPage(),
   ];
 
