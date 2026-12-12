@@ -88,28 +88,16 @@ class NotificationService {
   }
 
   Future<void> subscribeToTopic(String topic) async {
-    final messaging = FirebaseMessaging.instance;
-    if (Platform.isIOS) {
-      String? apnsToken = await messaging.getAPNSToken();
-      if (apnsToken == null) {
-        await Future<void>.delayed(const Duration(seconds: 3));
-        apnsToken = await messaging.getAPNSToken();
-      }
-      if (apnsToken == null) return;
-    }
-    await messaging.subscribeToTopic(topic);
+    if (!Platform.isAndroid) return;
+    await FirebaseMessaging.instance.subscribeToTopic(topic);
   }
 
   Future<void> unsubscribeFromTopic(String topic) async {
+    if (!Platform.isAndroid) return;
     try {
-      final messaging = FirebaseMessaging.instance;
-      if (Platform.isIOS) {
-        final apnsToken = await messaging.getAPNSToken();
-        if (apnsToken == null) return;
-      }
-      await messaging.unsubscribeFromTopic(topic);
+      await FirebaseMessaging.instance.unsubscribeFromTopic(topic);
     } catch (e) {
-      // Log and ignore so logout/cleanup never fails due to FCM/APNs state
+      // Log and ignore so logout/cleanup never fails due to FCM state
       debugPrint('Failed to unsubscribe from topic $topic: $e');
     }
   }
@@ -120,6 +108,7 @@ class NotificationService {
     required PushDataHandler onDataReceived,
     bool requestPermission = false,
   }) async {
+    if (!Platform.isAndroid) return false;
     final messaging = FirebaseMessaging.instance;
 
     final settings = requestPermission

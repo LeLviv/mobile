@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart'
 ///
 /// Example:
 /// ```dart
-/// import 'firebase_options.dart';
+/// import 'firebase_options_dev.dart';
 /// // ...
 /// await Firebase.initializeApp(
 ///   options: DefaultFirebaseOptions.currentPlatform,
@@ -26,7 +26,10 @@ class DefaultFirebaseOptions {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        return ios;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for ios - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -50,19 +53,10 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyA9HWTxnWpearL3rrKDwSa7NRTCeKtz5nc',
-    appId: '1:907948915101:android:e48c313d0782802da71774',
-    messagingSenderId: '907948915101',
-    projectId: 'lelviv',
-    storageBucket: 'lelviv.firebasestorage.app',
-  );
-
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBkq5h7liYRSxF_WoR7rcMFeU-HJQDa3Vw',
-    appId: '1:907948915101:ios:93e68c52fb1be7a5a71774',
-    messagingSenderId: '907948915101',
-    projectId: 'lelviv',
-    storageBucket: 'lelviv.firebasestorage.app',
-    iosBundleId: 'com.lelviv.mobile',
+    apiKey: 'AIzaSyCw-cc63080KMtun-Fj3CW6Ojl0wr2BaKs',
+    appId: '1:889123329522:android:71221d199cdcc4c8f0476b',
+    messagingSenderId: '889123329522',
+    projectId: 'lelviv-dev',
+    storageBucket: 'lelviv-dev.firebasestorage.app',
   );
 }

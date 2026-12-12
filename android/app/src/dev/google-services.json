@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "889123329522",
+    "project_id": "lelviv-dev",
+    "storage_bucket": "lelviv-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:889123329522:android:71221d199cdcc4c8f0476b",
+        "android_client_info": {
+          "package_name": "ua.lelviv.app.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCw-cc63080KMtun-Fj3CW6Ojl0wr2BaKs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
