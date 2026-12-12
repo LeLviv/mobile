@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
+import '../../core/widgets/chat_fab.dart';
 import '../../core/widgets/placeholder_page.dart';
 import '../forms/forms_page.dart';
+import '../events/events_page.dart';
 import 'home_page.dart';
 import 'widgets/app_bottom_nav.dart';
 
@@ -23,6 +25,8 @@ class _MainScreenState extends State<MainScreen> {
     PlaceholderPage(title: AppStrings.navNews),
     HomePage(),
     PlaceholderPage(title: AppStrings.navEvents),
+    EventsPage(),
+    PlaceholderPage(title: AppStrings.navForms),
     FormsPage(),
   ];
 
@@ -34,6 +38,12 @@ class _MainScreenState extends State<MainScreen> {
         child: Stack(
           children: [
             IndexedStack(index: _navIndex, children: _pages),
+            Positioned(
+              right: AppDimens.homeFabRight,
+              bottom:
+                  AppDimens.navHeight + AppDimens.navMargin + AppDimens.spaceM,
+              child: const ChatFab(),
+            ),
             Positioned(
               left: AppDimens.navMargin,
               right: AppDimens.navMargin,
