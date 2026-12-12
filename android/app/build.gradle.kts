@@ -36,6 +36,19 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "default"
+    productFlavors {
+        create("dev") {
+            dimension = "default"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "LeLviv Dev")
+        }
+        create("prod") {
+            dimension = "default"
+            resValue("string", "app_name", "LeLviv")
+        }
+    }
+
     signingConfigs {
         create("release") {
             keyAlias = System.getenv("KEY_ALIAS")
