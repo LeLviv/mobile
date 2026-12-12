@@ -28,6 +28,12 @@ abstract final class AppStrings {
   static const haveAccountQuestion = 'Уже маєш акаунт?';
   static const haveAccountTap = 'Натисни';
   static const haveAccountLogin = 'тут щоб увійти';
+  static const privacyPolicyUrl =
+      'https://lelviv.github.io/mobile-info/privacy-policy-uk.html';
+  static const registerPrivacyPrefix = 'Реєструючись, ви погоджуєтеся з ';
+  static const registerPrivacyLink = 'Політикою конфіденційності';
+  static const privacyPolicyOpenError =
+      'Не вдалося відкрити Політику конфіденційності';
 
   static const emailHint = 'електронна скринька';
   static const confirmPasswordHint = 'підтвердження паролю';
@@ -97,6 +103,7 @@ abstract final class AppStrings {
   static const settingsAirAlert = 'повітряна тривога';
   static const settingsSiren = 'звук сирени';
   static const settingsOutages = 'відключення світла';
+  static const settingsPrivacyPolicy = 'Політика конфіденційності';
   static const settingsLogout = 'вийти з акаунту';
   static const settingsDeleteAccount = 'видалити акаунт';
   static const settingsLogoutConfirm = 'Вийти з акаунту?';

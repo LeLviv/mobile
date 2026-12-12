@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/network/api_endpoints.dart';
@@ -28,6 +30,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
+  late final TapGestureRecognizer _privacyTapRecognizer =
+      TapGestureRecognizer()..onTap = _openPrivacyPolicy;
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -39,7 +43,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
+    _privacyTapRecognizer.dispose();
     super.dispose();
+  }
+
+  Future<void> _openPrivacyPolicy() async {
+    final uri = Uri.parse(AppStrings.privacyPolicyUrl);
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        _showMessage(AppStrings.privacyPolicyOpenError, isError: true);
+      }
+    } catch (e) {
+      debugPrint('Failed to launch privacy policy: $e');
+      if (mounted) {
+        _showMessage(AppStrings.privacyPolicyOpenError, isError: true);
+      }
+    }
   }
 
   void _showMessage(String text, {bool isError = false}) {
@@ -248,6 +271,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
               height: buttonHeight,
               isLoading: _isLoading,
               onPressed: _register,
+            ),
+            SizedBox(height: s.w(0.03)),
+            Text.rich(
+              TextSpan(
+                style: TextStyle(
+                  fontSize: s.font(0.036),
+                  color: AppColors.loginAccent,
+                ),
+                children: [
+                  const TextSpan(text: AppStrings.registerPrivacyPrefix),
+                  TextSpan(
+                    text: AppStrings.registerPrivacyLink,
+                    style: const TextStyle(
+                      color: AppColors.blue,
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.blue,
+                    ),
+                    recognizer: _privacyTapRecognizer,
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
             ),
             SizedBox(height: sectionGap),
             Align(

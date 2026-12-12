@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 import 'package:mobile/features/air_raid/air_raid_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/profile/profile_controller.dart';
@@ -265,6 +266,32 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
     }
   }
 
+  Future<void> _openPrivacyPolicy() async {
+    final uri = Uri.parse(AppStrings.privacyPolicyUrl);
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        showAppMessage(
+          context,
+          AppStrings.privacyPolicyOpenError,
+          variant: AppMessageVariant.errorThreePaws,
+        );
+      }
+    } catch (e) {
+      debugPrint('Failed to launch privacy policy: $e');
+      if (mounted) {
+        showAppMessage(
+          context,
+          AppStrings.privacyPolicyOpenError,
+          variant: AppMessageVariant.errorThreePaws,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppScale(context);
@@ -442,6 +469,14 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                           ],
                         ),
                       ),
+                      SizedBox(height: s.w(0.05)),
+                      _Card(
+                        child: _LinkRow(
+                          label: AppStrings.settingsPrivacyPolicy,
+                          fontScale: s,
+                          onTap: _openPrivacyPolicy,
+                        ),
+                      ),
                       SizedBox(height: s.w(0.07)),
                       SizedBox(
                         width: double.infinity,
@@ -615,6 +650,42 @@ class _SwitchRow extends StatelessWidget {
             }),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.label,
+    required this.fontScale,
+    required this.onTap,
+  });
+
+  final String label;
+  final AppScale fontScale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: fontScale.font(0.055),
+                  color: AppColors.loginAccent,
+                ),
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Colors.black),
+          ],
+        ),
       ),
     );
   }
