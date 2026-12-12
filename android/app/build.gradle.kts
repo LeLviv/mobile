@@ -41,11 +41,11 @@ android {
         create("dev") {
             dimension = "default"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "LeLviv Dev")
+            manifestPlaceholders["appName"] = "LeLviv Dev"
         }
         create("prod") {
             dimension = "default"
-            resValue("string", "app_name", "LeLviv")
+            manifestPlaceholders["appName"] = "LeLviv"
         }
     }
 
