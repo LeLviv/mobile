@@ -144,4 +144,29 @@ abstract final class AppStrings {
   static const eventsEmpty = 'Подій не знайдено';
   static const eventsLoadError =
       'Не вдалося завантажити події. Натисніть, щоб повторити';
+
+  // Map & Transport
+  static const String mapRoute = 'Маршрут';
+  static const String mapSpeed = 'Швидкість';
+  static const String mapSpeedUnitKmh = 'км/год';
+
+  static const String mapTrams = 'трамваї';
+  static const String mapBuses = 'автобуси';
+  static const String mapTrolleybuses = 'тролейбуси';
+  static const String mapStops = 'зупинка';
+
+  static const String mapTramsTitle = 'Трамваї';
+  static const String mapBusesTitle = 'Автобуси';
+  static const String mapTrolleybusesTitle = 'Тролейбуси';
+
+  static const String mapClear = 'Очистити';
+  static const String mapSearchRouteHint = 'Пошук маршруту...';
+  static const String mapRoutesNotFound = 'Маршрути не знайдено';
+  static const String mapDone = 'Готово';
+  static const String mapApply = 'Застосувати';
+
+  static const String mapFromStopHint = 'Звідки (зупинка)...';
+  static const String mapToStopHint = 'Куди (зупинка)...';
+  static const String mapClearStationsTooltip = 'Очистити зупинки';
+  static const String mapNoConnectingRoutes = 'Немає маршрутів між зупинками';
 }

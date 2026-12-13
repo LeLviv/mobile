@@ -3,6 +3,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:async';
+
+import 'package:mobile/features/map/map_screen.dart';
+import 'package:mobile/firebase_options.dart';
+
 import 'core/constants/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/lviv_time.dart';
@@ -12,7 +17,6 @@ import 'features/chatbot/chatbot_page.dart';
 import 'features/home/main_screen.dart';
 import 'features/settings/user_settings_screen.dart';
 import 'features/splash/splash_screen.dart';
-import 'firebase_options.dart';
 
 class AppScrollBehavior extends MaterialScrollBehavior {
   @override
@@ -41,6 +45,7 @@ Future<void> main() async {
         AppRoutes.register: (_) => const RegisterScreen(),
         AppRoutes.home: (_) => const MainScreen(),
         AppRoutes.usersettings: (_) => const UserSettingsScreen(),
+        AppRoutes.map: (_) => const TransportPage(),
         AppRoutes.chatbot: (_) => const ChatbotPage(),
       },
     ),
