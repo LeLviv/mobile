@@ -29,9 +29,9 @@ abstract final class AppStrings {
   static const haveAccountTap = 'Натисни';
   static const haveAccountLogin = 'тут щоб увійти';
   static const privacyPolicyUrl =
-      'https://lelviv.github.io/mobile-info/privacy-policy-uk.html';
+      'https://lelviv.github.io/lelviv-legal/privacy-policy-uk.html';
   static const deleteAccountUrl =
-      'https://lelviv.github.io/mobile-info/delete-account-uk.html';
+      'https://lelviv.github.io/lelviv-legal/delete-account-uk.html';
   static const registerPrivacyPrefix = 'Реєструючись, ви погоджуєтеся з ';
   static const registerPrivacyLink = 'Політикою конфіденційності';
   static const privacyPolicyOpenError =
