@@ -133,6 +133,13 @@ abstract final class AppStrings {
   static const eventsFilterTime = 'час';
   static const eventsFilterTopic = 'тема';
 
+  static const eventsOk = 'Ок';
+  static const eventsCancel = 'Скасувати';
+  static const eventsDateTitle = 'Оберіть дати';
+  static const eventsDateFrom = 'Від';
+  static const eventsDateTo = 'До';
+  static const eventsDateHint = 'ДД.ММ.РРРР';
+  static const eventsDateInvalid = 'Перевірте дати';
   static const eventsReset = 'Скинути';
   static const eventsEmpty = 'Подій не знайдено';
   static const eventsLoadError =

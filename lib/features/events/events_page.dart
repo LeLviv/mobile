@@ -9,11 +9,10 @@ import '../home/widgets/home_header.dart';
 import 'controller/events_controller.dart';
 import 'data/events_repository.dart';
 import 'data/events_repository_factory.dart';
-import 'models/events_filter.dart';
 import 'widgets/event_card.dart';
 import 'widgets/events_filters.dart';
 import 'widgets/events_search_field.dart';
-import 'widgets/filter_sheets.dart';
+import 'widgets/filter_dialogs.dart';
 
 class EventsPage extends StatefulWidget {
   final EventsRepository? repository;
@@ -43,25 +42,24 @@ class _EventsPageState extends State<EventsPage> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final range = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year, now.month, now.day),
+    final picked = await showDateRangeDialog(
+      context,
+      initial: _controller.filter.dates,
+      firstDate: now,
       lastDate: DateTime(now.year + 2),
-      initialDateRange: _controller.filter.dates,
     );
-    if (range == null) return;
-    _controller.setFilter(_controller.filter.copyWith(dates: range));
+    if (picked == null) return;
+    _controller.setFilter(_controller.filter.copyWith(dates: picked.value));
   }
 
   Future<void> _pickTime() async {
-    final picked = await showOptionsSheet<TimeSlot>(
+    final picked = await showHourDialog(
       context,
       title: AppStrings.eventsFilterTime,
-      options: {for (final t in TimeSlot.values) t: t.label},
-      selected: _controller.filter.time,
+      selected: _controller.filter.hour,
     );
     if (picked == null) return;
-    _controller.setFilter(_controller.filter.copyWith(time: picked.value));
+    _controller.setFilter(_controller.filter.copyWith(hour: picked.value));
   }
 
   @override

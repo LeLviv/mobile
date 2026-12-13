@@ -1,5 +1,7 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../models/event.dart';
@@ -29,8 +31,6 @@ class EventCard extends StatelessWidget {
       color: AppColors.homeCard,
       borderRadius: radius,
       child: InkWell(
-        highlightColor: Colors.transparent,
-        splashColor: Colors.transparent,
         borderRadius: radius,
         onTap: onTap,
         child: LayoutBuilder(
@@ -129,6 +129,10 @@ class _Poster extends StatelessWidget {
     required this.onSaveTap,
   });
 
+  static const double _buttonSize = 44;
+  static const double _iconWidth = 17;
+  static const double _iconHeight = 22;
+
   @override
   Widget build(BuildContext context) {
     const placeholder = ColoredBox(color: AppColors.hint);
@@ -154,18 +158,20 @@ class _Poster extends StatelessWidget {
           right: 8,
           bottom: 8,
           child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: onSaveTap,
             child: Container(
-              width: 42,
-              height: 42,
+              width: _buttonSize,
+              height: _buttonSize,
+              alignment: Alignment.center,
               decoration: const BoxDecoration(
                 color: AppColors.homePrimary,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                saved ? Icons.bookmark : Icons.bookmark_border,
-                color: Colors.white,
-                size: 26,
+              child: SvgPicture.asset(
+                saved ? AppAssets.bookmarkFilled : AppAssets.bookmark,
+                width: _iconWidth,
+                height: _iconHeight,
               ),
             ),
           ),

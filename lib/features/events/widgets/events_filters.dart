@@ -7,8 +7,8 @@ import '../models/events_filter.dart';
 
 class EventsFilters extends StatelessWidget {
   final EventsFilter filter;
-  final VoidCallback onDateTap;
-  final VoidCallback onTimeTap;
+  final Future<void> Function() onDateTap;
+  final Future<void> Function() onTimeTap;
 
   const EventsFilters({
     super.key,
@@ -43,8 +43,10 @@ class EventsFilters extends StatelessWidget {
         const SizedBox(width: _gap),
         Expanded(
           child: _FilterChip(
-            label: filter.time?.label ?? AppStrings.eventsFilterTime,
-            active: filter.time != null,
+            label: filter.hour == null
+                ? AppStrings.eventsFilterTime
+                : '${_two(filter.hour!)}:00',
+            active: filter.hour != null,
             onTap: onTimeTap,
           ),
         ),
@@ -61,10 +63,10 @@ class EventsFilters extends StatelessWidget {
   }
 }
 
-class _FilterChip extends StatelessWidget {
+class _FilterChip extends StatefulWidget {
   final String label;
   final bool active;
-  final VoidCallback? onTap;
+  final Future<void> Function()? onTap;
 
   const _FilterChip({
     required this.label,
@@ -73,91 +75,55 @@ class _FilterChip extends StatelessWidget {
   });
 
   @override
+  State<_FilterChip> createState() => _FilterChipState();
+}
+
+class _FilterChipState extends State<_FilterChip> {
+  static const _duration = Duration(milliseconds: 120);
+
+  bool _open = false;
+
+  Future<void> _handleTap() async {
+    final onTap = widget.onTap;
+    if (onTap == null) return;
+    setState(() => _open = true);
+    try {
+      await onTap();
+    } finally {
+      if (mounted) setState(() => _open = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppDimens.eventsFilterHeight / 2);
-    final fg = active ? AppColors.homePrimary : Colors.white;
 
-    return Material(
-      color: active ? AppColors.homeCard : AppColors.homePrimary,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: active
-            ? const BorderSide(color: AppColors.homePrimary, width: 1.5)
-            : BorderSide.none,
-      ),
-      child: InkWell(
-        borderRadius: radius,
-        onTap: onTap,
-        child: SizedBox(
-          height: AppDimens.eventsFilterHeight,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 10),
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: EventsFilters._fontSize,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _Chevron(color: fg),
-              const SizedBox(width: 10),
-            ],
+    final outlined = widget.active || _open;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _handleTap,
+      child: AnimatedContainer(
+        duration: _duration,
+        curve: Curves.easeOut,
+        height: AppDimens.eventsFilterHeight,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: outlined ? AppColors.chatBackground : AppColors.homePrimary,
+          borderRadius: radius,
+          border: Border.all(color: AppColors.homePrimary, width: 1.5),
+        ),
+        child: Text(
+          widget.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: outlined ? AppColors.homePrimary : Colors.white,
+            fontSize: EventsFilters._fontSize,
           ),
         ),
       ),
     );
   }
-}
-
-class _Chevron extends StatelessWidget {
-  final Color color;
-
-  const _Chevron({required this.color});
-
-  static const double _width = 16;
-  static const double _height = 9;
-  static const double _stroke = 2;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(_width, _height),
-      painter: _ChevronPainter(color),
-    );
-  }
-}
-
-class _ChevronPainter extends CustomPainter {
-  final Color color;
-
-  const _ChevronPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = _Chevron._stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path()
-      ..moveTo(1, 1)
-      ..lineTo(size.width / 2, size.height - 1)
-      ..lineTo(size.width - 1, 1);
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ChevronPainter old) => old.color != color;
 }

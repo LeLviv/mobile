@@ -6,17 +6,23 @@ import '../../../core/network/api_endpoints.dart';
 import '../models/event.dart';
 import 'event_mapper.dart';
 import 'events_repository.dart';
+import 'saved_events_storage.dart';
 
 class ApiEventsRepository implements EventsRepository {
   static const _timeout = Duration(seconds: 15);
 
   final http.Client _client;
   final bool _ownsClient;
+  final SavedEventsStorage _saved;
   final Future<String?> Function()? tokenProvider;
 
-  ApiEventsRepository({http.Client? client, this.tokenProvider})
-    : _client = client ?? http.Client(),
-      _ownsClient = client == null;
+  ApiEventsRepository({
+    http.Client? client,
+    SavedEventsStorage? savedStorage,
+    this.tokenProvider,
+  }) : _client = client ?? http.Client(),
+       _ownsClient = client == null,
+       _saved = savedStorage ?? SavedEventsStorage();
 
   Future<Map<String, String>> _headers() async {
     final token = await tokenProvider?.call();
@@ -51,17 +57,17 @@ class ApiEventsRepository implements EventsRepository {
       throw const FormatException('Events API: "content" is missing');
     }
 
-    final events = content
-        .map((e) => EventMapper.fromJson(e as Map<String, dynamic>))
-        .toList();
+    final savedIds = await _saved.read();
 
-    final q = query?.trim().toLowerCase();
-    if (q == null || q.isEmpty) return events;
-    return events.where((e) => e.title.toLowerCase().contains(q)).toList();
+    return content
+        .map((e) => EventMapper.fromJson(e as Map<String, dynamic>))
+        .map((e) => e.copyWith(isSaved: savedIds.contains(e.id)))
+        .toList();
   }
 
   @override
-  Future<void> setSaved(String eventId, bool saved) async {}
+  Future<void> setSaved(String eventId, bool saved) =>
+      _saved.setSaved(eventId, saved);
 
   @override
   void dispose() {
