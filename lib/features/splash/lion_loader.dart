@@ -3,10 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Екран завантаження: лев вибігає з далечі, присідає й стрибає на користувача.
-///
-/// Малюється в "дизайн-розмірі" 412x916 і масштабується під будь-який екран
-/// (за шириною). Цикл триває [LionLoader.cycle] (4,6 с) і повторюється.
 class LionLoader extends StatefulWidget {
   const LionLoader({
     super.key,
@@ -16,16 +12,9 @@ class LionLoader extends StatefulWidget {
     this.onCycleComplete,
   });
 
-  /// Колір фону (за замовчуванням червоний із твого макета).
   final Color backgroundColor;
-
-  /// Шлях до картинки лева в assets.
   final String assetPath;
-
-  /// Показувати смужку прогресу внизу.
   final bool showProgress;
-
-  /// Викликається після завершення одного повного циклу анімації.
   final VoidCallback? onCycleComplete;
 
   static const Duration cycle = Duration(milliseconds: 4600);
@@ -63,7 +52,7 @@ class _LionLoaderState extends State<LionLoader>
       color: widget.backgroundColor,
       child: LayoutBuilder(
         builder: (context, box) {
-          final k = box.maxWidth / _LionFrame.designW; // масштаб за шириною
+          final k = box.maxWidth / _LionFrame.designW;
           final screenH = box.maxHeight;
           return ClipRect(
             child: RepaintBoundary(
@@ -86,8 +75,6 @@ class _LionLoaderState extends State<LionLoader>
   Widget _buildScene(_LionFrame f, double k, double w, double screenH) {
     const lionW = _LionFrame.lionW;
     const lionH = _LionFrame.lionH;
-
-    // Вертикальні позиції беремо пропорційно до висоти реального екрана.
     final py = f.by * screenH / _LionFrame.designH;
     final px =
         w / 2 + (f.shake == 0 ? 0 : math.sin(f.u * 90) * 6 * f.shake * k);
@@ -98,7 +85,6 @@ class _LionLoaderState extends State<LionLoader>
       ..scaleByDouble(f.s * k * f.sx, f.s * k * f.sy, 1.0, 1.0)
       ..translateByDouble(-lionW / 2, -lionH * 1.02, 0.0, 1.0);
 
-    // Тінь під левом.
     final shw = lionW * 0.8 * f.s * k * (1 - 0.35 * f.air);
     final shh = 26 * f.s * k * (1 - 0.3 * f.air);
     final shadowOpacity = f.u < _LionFrame.leapEnd
@@ -109,7 +95,6 @@ class _LionLoaderState extends State<LionLoader>
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
-        // тінь
         Positioned(
           left: w / 2 - shw / 2,
           top: shadowTop,
@@ -125,7 +110,6 @@ class _LionLoaderState extends State<LionLoader>
             ),
           ),
         ),
-        // лев: лапи (малюються кодом) + голова (картинка)
         Positioned(
           left: 0,
           top: 0,
@@ -158,7 +142,7 @@ class _LionLoaderState extends State<LionLoader>
             ),
           ),
         ),
-        // спалах при стрибку
+
         if (f.flash > 0)
           Positioned.fill(
             child: IgnorePointer(
@@ -167,7 +151,7 @@ class _LionLoaderState extends State<LionLoader>
               ),
             ),
           ),
-        // смужка прогресу
+
         if (widget.showProgress)
           Positioned(
             left: 0,
@@ -204,7 +188,6 @@ class _LionLoaderState extends State<LionLoader>
   }
 }
 
-/// Усі параметри анімації для моменту часу [u] (секунди в межах циклу).
 class _LionFrame {
   _LionFrame({
     required this.u,
@@ -223,17 +206,15 @@ class _LionFrame {
     required this.progress,
   });
 
-  // дизайн-розміри
   static const double designW = 412;
   static const double designH = 916;
-  static const double lionW = 330; // ширина лева в дизайн-пікселях
+  static const double lionW = 330;
   static const double lionH = lionW * 562 / 640;
 
-  // таймінг, секунди
   static const double cycleSeconds = 4.6;
-  static const double runEnd = 3.1; // біг
-  static const double crouchEnd = 3.5; // присідання
-  static const double leapEnd = 4.15; // стрибок
+  static const double runEnd = 3.1;
+  static const double crouchEnd = 3.5;
+  static const double leapEnd = 4.15;
 
   final double u,
       s,
@@ -248,7 +229,7 @@ class _LionFrame {
       ext,
       claw,
       progress;
-  final double? ph; // фаза бігу (null = стоїть)
+  final double? ph;
 
   static double _c(double x) => x < 0 ? 0 : (x > 1 ? 1 : x);
   static double _eo3(double x) => 1 - math.pow(1 - x, 3).toDouble();
@@ -328,18 +309,16 @@ class _LionFrame {
 
 class _Leg {
   const _Leg(this.x, this.y, this.side, this.off, this.back);
-  final double x, y; // "стегно" у координатах малюнка лева 640x562
-  final int side; // -1 ліва, +1 права
-  final double off; // зсув фази (діагональна хода)
-  final bool back; // задня лапа
+  final double x, y;
+  final int side;
+  final double off;
+  final bool back;
 }
 
 class _LegsPainter extends CustomPainter {
   _LegsPainter(this.f);
   final _LionFrame f;
 
-  // Порядок малювання: спершу задні, потім передні. Усі лапи лежать ПІД головою,
-  // тому з-під гриви видно лише ноги й лапи.
   static const _legs = <_Leg>[
     _Leg(196, 452, -1, math.pi, true),
     _Leg(444, 452, 1, 0, true),
@@ -387,7 +366,6 @@ class _LegsPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..color = _stroke;
 
-    // нога
     final leg = Path()
       ..moveTo(-30, -20)
       ..quadraticBezierTo(-40, 70, -42, 142)
@@ -397,7 +375,6 @@ class _LegsPainter extends CustomPainter {
     canvas.drawPath(leg, fill..color = legFill);
     canvas.drawPath(leg, line);
 
-    // кігті (з'являються під час стрибка)
     if (claw > 0.01) {
       final cf = Paint()
         ..style = PaintingStyle.fill
@@ -422,7 +399,6 @@ class _LegsPainter extends CustomPainter {
       }
     }
 
-    // лапа
     final paw = Rect.fromCenter(
       center: const Offset(0, 150),
       width: 92,
@@ -430,12 +406,11 @@ class _LegsPainter extends CustomPainter {
     );
     canvas.drawOval(paw, fill..color = pawFill);
     canvas.drawOval(paw, line);
-    // подушечка
     canvas.drawOval(
       Rect.fromCenter(center: const Offset(0, 158), width: 40, height: 24),
       fill..color = const Color(0xFFF58847),
     );
-    // пальці
+
     final toes = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5
