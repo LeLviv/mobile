@@ -49,7 +49,7 @@ Future<void> main() async {
         AppRoutes.register: (_) => const RegisterScreen(),
         AppRoutes.home: (_) => const MainScreen(),
         AppRoutes.usersettings: (_) => const UserSettingsScreen(),
-        AppRoutes.map: (_) => const MapPage(),
+        AppRoutes.map: (_) => const TransportPage(),
         AppRoutes.chatbot: (_) => const ChatbotPage(),
       },
     ),

@@ -22,7 +22,7 @@ class _MainScreenState extends State<MainScreen> {
   int _navIndex = 2;
 
   static const List<Widget> _pages = [
-    MapPage(),
+    TransportPage(),
     PlaceholderPage(title: AppStrings.navNews),
     HomePage(),
     EventsPage(),

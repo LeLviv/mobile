@@ -23,7 +23,30 @@ class ApiEndpoints {
   static Uri get airRaidStatus => Uri.parse('$_baseUrl/air-raid');
 
   static Uri get vehicles => Uri.parse('$_baseUrl/vehicle');
+  static Uri vehiclesBetweenStops({
+    required String fromStopId,
+    required String toStopId,
+    bool requireStopOrder = true,
+  }) => Uri.parse('$_baseUrl/vehicle').replace(
+    queryParameters: {
+      'fromStopId': fromStopId,
+      'toStopId': toStopId,
+      'requireStopOrder': '$requireStopOrder',
+    },
+  );
   static Uri get gtfsRoutes => Uri.parse('$_baseUrl/gtfs-catalog/routes');
+  static Uri gtfsRouteGeometry(String routeId) => Uri.parse(
+    '$_baseUrl/gtfs-catalog/routes/${Uri.encodeComponent(routeId)}/geometry',
+  );
+  static Uri gtfsStops({String? query, bool deduplicate = true}) =>
+      Uri.parse('$_baseUrl/gtfs-catalog/stops').replace(
+        queryParameters: {
+          if (query != null && query.trim().isNotEmpty) 'query': query.trim(),
+          'deduplicate': '$deduplicate',
+        },
+      );
+  static Uri get gtfsStaticStatus =>
+      Uri.parse('$_baseUrl/gtfs-catalog/static/status');
 
   static Uri get aiChat => Uri.parse('$_baseUrl/ai/chat');
   static Uri get aiPlan => Uri.parse('$_baseUrl/ai/plan');
