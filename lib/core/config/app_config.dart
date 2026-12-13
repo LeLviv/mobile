@@ -1,11 +1,11 @@
 class AppConfig {
   AppConfig._();
 
-  static const String _env = String.fromEnvironment('ENV');
+  static const String _flavor = String.fromEnvironment('FLUTTER_APP_FLAVOR');
   static const String _baseUrl = String.fromEnvironment('API_BASE_URL');
 
-  static bool get isDev => _env == 'dev';
-  static bool get isProd => _env == 'prod';
+  static const bool isDev = _flavor == 'dev';
+  static const bool isProd = _flavor == 'prod';
 
   static String get apiBaseUrl {
     assert(

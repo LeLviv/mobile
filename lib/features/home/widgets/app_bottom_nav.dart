@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/feature_flags.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -30,7 +31,8 @@ class AppBottomNav extends StatelessWidget {
       AppAssets.navTransportActive,
       AppStrings.navTransport,
     ),
-    _NavItem(AppAssets.navNews, AppAssets.navNewsActive, AppStrings.navNews),
+    if (FeatureFlags.showNews)
+      _NavItem(AppAssets.navNews, AppAssets.navNewsActive, AppStrings.navNews),
     _NavItem(AppAssets.navHome, AppAssets.navHomeActive, AppStrings.navHome),
     _NavItem(
       AppAssets.navEvents,
