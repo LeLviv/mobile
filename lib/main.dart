@@ -5,9 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
-import 'package:mobile/core/notifications/notification_service.dart';
-import 'package:mobile/features/air_raid/air_raid_notifications.dart';
 import 'package:mobile/features/map/map_screen.dart';
 import 'package:mobile/firebase_options.dart';
 
@@ -20,7 +17,6 @@ import 'features/chatbot/chatbot_page.dart';
 import 'features/home/main_screen.dart';
 import 'features/settings/user_settings_screen.dart';
 import 'features/splash/splash_screen.dart';
-import 'firebase_options.dart';
 
 class AppScrollBehavior extends MaterialScrollBehavior {
   @override
