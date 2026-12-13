@@ -86,4 +86,10 @@ abstract final class AppDimens {
   static const double messageFontSize = 20;
   static const double messageMinHeight = 140;
   static const double messageMaxWidth = 480;
+
+  static const eventsCardRadius = 28.0;
+  static const eventsImageWidth = 110.0;
+  static const eventsImageHeight = 155.0;
+  static const eventsCardGap = 18.0;
+  static const eventsFilterHeight = 36.0;
 }

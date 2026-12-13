@@ -127,4 +127,21 @@ abstract final class AppStrings {
   static const chatTitle = 'Вітаю, я Лео!';
   static const chatInputHint = 'Почніть вводити текст тут';
   static const chatError = 'Щось пішло не так, спробуйте ще раз';
+
+  static const eventsSearchHint = 'натисніть тут для пошуку';
+  static const eventsFilterDate = 'дата';
+  static const eventsFilterTime = 'час';
+  static const eventsFilterTopic = 'тема';
+
+  static const eventsOk = 'Ок';
+  static const eventsCancel = 'Скасувати';
+  static const eventsDateTitle = 'Оберіть дати';
+  static const eventsDateFrom = 'Від';
+  static const eventsDateTo = 'До';
+  static const eventsDateHint = 'ДД.ММ.РРРР';
+  static const eventsDateInvalid = 'Перевірте дати';
+  static const eventsReset = 'Скинути';
+  static const eventsEmpty = 'Подій не знайдено';
+  static const eventsLoadError =
+      'Не вдалося завантажити події. Натисніть, щоб повторити';
 }

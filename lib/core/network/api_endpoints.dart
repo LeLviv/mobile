@@ -33,4 +33,20 @@ class ApiEndpoints {
 
   static Uri surveyVote(int surveyId) =>
       Uri.parse('$_baseUrl/surveys/$surveyId/vote');
+
+  static Uri events({
+    int page = 0,
+    int size = 50,
+    bool freeOnly = false,
+    bool upcomingOnly = false,
+  }) => Uri.parse('$_baseUrl/events').replace(
+    queryParameters: {
+      'page': '$page',
+      'size': '$size',
+      'freeOnly': '$freeOnly',
+      'upcomingOnly': '$upcomingOnly',
+    },
+  );
+
+  static Uri eventById(String id) => Uri.parse('$_baseUrl/events/$id');
 }
