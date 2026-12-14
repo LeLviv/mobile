@@ -70,12 +70,7 @@ class _SplashScreenState extends State<SplashScreen> {
     try {
       final notificationService = NotificationService.instance;
       await notificationService.initializeLocalNotifications();
-      final authorized = await notificationService.setupFCM(
-        onDataReceived: routePushPayload,
-      );
-      if (authorized) {
-        await AirRaidNotificationService.instance.syncSubscription();
-      }
+      await AirRaidNotificationService.instance.syncSubscription();
     } catch (e, stackTrace) {
       debugPrint('Notification initialization failed: $e\n$stackTrace');
     }
