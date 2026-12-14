@@ -159,10 +159,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final h = s.height;
     final titleSize = s
         .font(AppDimens.authRegisterTitleScale)
-        .clamp(
-          AppDimens.authRegisterTitleMin,
-          AppDimens.authRegisterTitleMax,
-        );
+        .clamp(AppDimens.authRegisterTitleMin, AppDimens.authRegisterTitleMax);
     final fieldPaddingV = (h * AppDimens.authRegisterFieldPaddingVFactor).clamp(
       AppDimens.authRegisterFieldPaddingVMin,
       AppDimens.authRegisterFieldPaddingVMax,
