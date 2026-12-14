@@ -51,7 +51,6 @@ class AuthScaffold extends StatelessWidget {
       backgroundColor: AppColors.headerRed,
       body: SingleChildScrollView(
         physics: const ClampingScrollPhysics(),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: h),
           child: Stack(
