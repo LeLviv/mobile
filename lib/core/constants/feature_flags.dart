@@ -31,4 +31,8 @@ class FeatureFlags {
     'SHOW_WEATHER_DETAILS',
     defaultValue: AppConfig.isDev,
   );
+  static const bool showCnap = bool.fromEnvironment(
+    'SHOW_CNAP',
+    defaultValue: AppConfig.isDev,
+  );
 }
