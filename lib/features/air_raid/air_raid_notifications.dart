@@ -74,7 +74,7 @@ class AirRaidNotificationService {
   Future<bool> isSirenEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.reload();
-    return prefs.getBool(_sirenPreferenceKey) ?? true;
+    return prefs.getBool(_sirenPreferenceKey) ?? false;
   }
 
   Future<void> setSirenEnabled(bool enabled) async {
@@ -114,6 +114,7 @@ class AirRaidNotificationService {
     await _notificationService.unsubscribeFromTopic(_airAlertTopic);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_airAlertPreferenceKey, false);
+    await prefs.setBool(_sirenPreferenceKey, false);
   }
 
   Future<void> handleDataPayload(Map<String, dynamic> data) async {
