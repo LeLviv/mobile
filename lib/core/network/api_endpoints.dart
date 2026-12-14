@@ -75,4 +75,6 @@ class ApiEndpoints {
   );
 
   static Uri eventById(String id) => Uri.parse('$_baseUrl/events/$id');
+
+  static Uri get outages => Uri.parse('$_baseUrl/outages');
 }

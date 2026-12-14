@@ -34,4 +34,7 @@ abstract final class AppAssets {
   static const searchIcon = 'assets/images/search.svg';
   static const bookmark = 'assets/images/bookmark.svg';
   static const bookmarkFilled = 'assets/images/bookmark_filled.svg';
+
+  static const bolt = 'assets/images/bolt.svg';
+  static const boltOff = 'assets/images/bolt_off.svg';
 }

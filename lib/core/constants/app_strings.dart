@@ -43,7 +43,6 @@ abstract final class AppStrings {
   static const String greeting = 'вітаємо,';
   static const String alertMapButton = 'переглянути карту тривог';
   static const String weatherDetails = 'деталі';
-  static const String outagesTitle = 'Відключення світла';
   static const String outagesEmpty = 'Відключень не заплановано';
   static const String navTransport = 'рух';
   static const String navNews = 'новини';
@@ -169,4 +168,12 @@ abstract final class AppStrings {
   static const String mapToStopHint = 'Куди (зупинка)...';
   static const String mapClearStationsTooltip = 'Очистити зупинки';
   static const String mapNoConnectingRoutes = 'Немає маршрутів між зупинками';
+
+  static const String outagesTitle = 'графіки світла';
+  static const String outagesHasPower = 'є світло';
+  static const String outagesNoPower = 'немає світла';
+  static const String outagesNoGroups =
+      'Оберіть групу відключень у налаштуваннях';
+  static const String outagesLoadError =
+      'Не вдалося завантажити графіки. Натисніть, щоб повторити';
 }

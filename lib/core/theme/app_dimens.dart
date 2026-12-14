@@ -12,8 +12,8 @@ abstract final class AppDimens {
   static const double formFieldGap = 8;
 
   static const double homeHeaderToAlertGap = 28;
-  static const double homeAlertToWeatherGap = 60;
-  static const double homeWeatherToOutagesGap = 60;
+  static const double homeAlertToWeatherGap = 30;
+  static const double homeWeatherToOutagesGap = 30;
   static const double homeCardRadius = 36;
   static const double homeAlertCardHeight = 140;
   static const double homeWeatherCardSize = 160;
