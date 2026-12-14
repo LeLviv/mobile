@@ -156,85 +156,103 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppScale(context);
-    final w = MediaQuery.sizeOf(context).width;
-    final headerTop = w * AppDimens.authRegisterHeaderTopFactor;
-    final formTop = w * AppDimens.authRegisterFormTopFactor;
+    final h = s.height;
+    final titleSize = s
+        .font(AppDimens.authRegisterTitleScale)
+        .clamp(
+          AppDimens.authRegisterTitleMin,
+          AppDimens.authRegisterTitleMax,
+        );
+    final fieldPaddingV = (h * AppDimens.authRegisterFieldPaddingVFactor).clamp(
+      AppDimens.authRegisterFieldPaddingVMin,
+      AppDimens.authRegisterFieldPaddingVMax,
+    );
+    final fieldGap = (h * AppDimens.authRegisterFieldGapFactor).clamp(
+      AppDimens.authRegisterFieldGapMin,
+      AppDimens.authRegisterFieldGapMax,
+    );
+    final sectionGap = (h * AppDimens.authRegisterSectionGapFactor).clamp(
+      AppDimens.authRegisterSectionGapMin,
+      AppDimens.authRegisterSectionGapMax,
+    );
+    final buttonHeight = (h * AppDimens.authRegisterButtonHeightFactor).clamp(
+      AppDimens.authRegisterButtonHeightMin,
+      AppDimens.authRegisterButtonHeightMax,
+    );
 
     return AuthScaffold(
-      headerTop: headerTop,
-      formTop: formTop,
+      headerTopFactor: AppDimens.authRegisterHeaderTopFactor,
+      formTopFactor: AppDimens.authRegisterFormTopFactor,
+      maxFormTopHeightFactor: AppDimens.authRegisterMaxFormTopHeightFactor,
       child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               AppStrings.registerTitle,
-              style: TextStyle(
-                fontSize: AppDimens.authRegisterTitleSize,
-                color: AppColors.text,
-              ),
+              style: TextStyle(fontSize: titleSize, color: AppColors.text),
             ),
-            const SizedBox(height: AppDimens.authRegisterFieldGap),
+            SizedBox(height: fieldGap),
             TextFormField(
               controller: _usernameController,
               validator: _validateUsername,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: AppStrings.usernameHint,
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: AppDimens.fieldPaddingH,
-                  vertical: AppDimens.authRegisterFieldPaddingV,
+                  vertical: fieldPaddingV,
                 ),
               ),
             ),
-            const SizedBox(height: AppDimens.authRegisterFieldGap),
+            SizedBox(height: fieldGap),
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               validator: _validateEmail,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: AppStrings.emailHint,
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: AppDimens.fieldPaddingH,
-                  vertical: AppDimens.authRegisterFieldPaddingV,
+                  vertical: fieldPaddingV,
                 ),
               ),
             ),
-            const SizedBox(height: AppDimens.authRegisterFieldGap),
+            SizedBox(height: fieldGap),
             TextFormField(
               controller: _passwordController,
               obscureText: true,
               validator: _validatePassword,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: AppStrings.passwordHint,
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: AppDimens.fieldPaddingH,
-                  vertical: AppDimens.authRegisterFieldPaddingV,
+                  vertical: fieldPaddingV,
                 ),
               ),
             ),
-            const SizedBox(height: AppDimens.authRegisterFieldGap),
+            SizedBox(height: fieldGap),
             TextFormField(
               controller: _confirmController,
               obscureText: true,
               validator: _validateConfirm,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: AppStrings.confirmPasswordHint,
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: AppDimens.fieldPaddingH,
-                  vertical: AppDimens.authRegisterFieldPaddingV,
+                  vertical: fieldPaddingV,
                 ),
               ),
             ),
-            const SizedBox(height: AppDimens.authRegisterSectionGap),
+            SizedBox(height: sectionGap),
             AuthPrimaryButton(
               label: AppStrings.registerButton,
-              height: AppDimens.authRegisterButtonHeight,
+              height: buttonHeight,
               isLoading: _isLoading,
               onPressed: _register,
             ),
-            const SizedBox(height: AppDimens.authRegisterSectionGap),
+            SizedBox(height: sectionGap),
             Align(
               alignment: Alignment.centerLeft,
               child: GestureDetector(

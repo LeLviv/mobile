@@ -68,7 +68,7 @@ abstract final class AppTextStyles {
   static const authLanguageBadge = TextStyle(
     fontFamily: 'LibreFranklin',
     color: AppColors.primary,
-    fontSize: AppDimens.authLangFontSize,
+    fontSize: AppDimens.authLangFontSizeMax,
     fontWeight: FontWeight.w900,
   );
 }

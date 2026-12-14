@@ -8,25 +8,44 @@ import '../../core/theme/app_scale.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/loading_dots.dart';
 
-/// Shared layout for login and registration screens with the lion header
-/// at the top and a non-overlapping form below on [AppColors.background].
+/// Shared responsive layout for login and registration screens with the lion
+/// header at the top and a non-overlapping form below on [AppColors.background].
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
-    required this.headerTop,
-    required this.formTop,
+    required this.headerTopFactor,
+    required this.formTopFactor,
+    required this.maxFormTopHeightFactor,
     required this.child,
   });
 
-  final double headerTop;
-  final double formTop;
+  final double headerTopFactor;
+  final double formTopFactor;
+  final double maxFormTopHeightFactor;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final s = AppScale(context);
     final w = media.size.width;
     final h = media.size.height;
+
+    final effectiveW = w.clamp(320.0, AppDimens.authFormMaxWidth);
+    final idealHeaderTop = effectiveW * headerTopFactor;
+    final idealFormTop = effectiveW * formTopFactor + idealHeaderTop;
+    final formTop = idealFormTop.clamp(
+      h * AppDimens.authMinFormTopHeightFactor,
+      h * maxFormTopHeightFactor,
+    );
+    final headerTop = formTop - effectiveW * formTopFactor;
+    final bottomPadding = (h * AppDimens.authBottomPaddingFactor).clamp(
+      AppDimens.authBottomPaddingMin,
+      AppDimens.authBottomPaddingMax,
+    );
+    final langFontSize = s
+        .font(AppDimens.authLangFontSizeScale)
+        .clamp(AppDimens.authLangFontSizeMin, AppDimens.authLangFontSizeMax);
 
     return Scaffold(
       backgroundColor: AppColors.headerRed,
@@ -46,11 +65,18 @@ class AuthScaffold extends StatelessWidget {
                         top: headerTop,
                         left: 0,
                         right: 0,
-                        child: Image.asset(
-                          AppAssets.registerHeader,
-                          width: w,
-                          fit: BoxFit.fitWidth,
-                          filterQuality: FilterQuality.high,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: AppDimens.authFormMaxWidth,
+                            ),
+                            child: Image.asset(
+                              AppAssets.registerHeader,
+                              width: w,
+                              fit: BoxFit.fitWidth,
+                              filterQuality: FilterQuality.high,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -78,9 +104,11 @@ class AuthScaffold extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Text(
+                    child: Text(
                       AppStrings.languageCode,
-                      style: AppTextStyles.authLanguageBadge,
+                      style: AppTextStyles.authLanguageBadge.copyWith(
+                        fontSize: langFontSize,
+                      ),
                     ),
                   ),
                 ),
@@ -90,7 +118,7 @@ class AuthScaffold extends StatelessWidget {
                   AppDimens.screenPadding,
                   formTop,
                   AppDimens.screenPadding,
-                  media.padding.bottom + AppDimens.authBottomPadding,
+                  media.padding.bottom + bottomPadding,
                 ),
                 child: Center(
                   child: ConstrainedBox(

@@ -152,63 +152,76 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppScale(context);
-    final w = MediaQuery.sizeOf(context).width;
-    final formTop =
-        (w * AppDimens.authLoginFormTopFactor +
-                AppDimens.authLoginHeaderTopOffset)
-            .clamp(0.0, double.infinity);
+    final h = s.height;
+    final titleSize = s
+        .font(AppDimens.authLoginTitleScale)
+        .clamp(AppDimens.authLoginTitleMin, AppDimens.authLoginTitleMax);
+    final fieldPaddingV = (h * AppDimens.authLoginFieldPaddingVFactor).clamp(
+      AppDimens.authLoginFieldPaddingVMin,
+      AppDimens.authLoginFieldPaddingVMax,
+    );
+    final fieldGap = (h * AppDimens.authLoginFieldGapFactor).clamp(
+      AppDimens.authLoginFieldGapMin,
+      AppDimens.authLoginFieldGapMax,
+    );
+    final sectionGap = (h * AppDimens.authLoginSectionGapFactor).clamp(
+      AppDimens.authLoginSectionGapMin,
+      AppDimens.authLoginSectionGapMax,
+    );
+    final buttonHeight = (h * AppDimens.authLoginButtonHeightFactor).clamp(
+      AppDimens.authLoginButtonHeightMin,
+      AppDimens.authLoginButtonHeightMax,
+    );
 
     return AuthScaffold(
-      headerTop: AppDimens.authLoginHeaderTopOffset,
-      formTop: formTop,
+      headerTopFactor: AppDimens.authLoginHeaderTopFactor,
+      formTopFactor: AppDimens.authLoginFormTopFactor,
+      maxFormTopHeightFactor: AppDimens.authLoginMaxFormTopHeightFactor,
       child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               AppStrings.loginTitle,
-              style: TextStyle(
-                fontSize: AppDimens.authLoginTitleSize,
-                color: AppColors.text,
-              ),
+              style: TextStyle(fontSize: titleSize, color: AppColors.text),
             ),
-            const SizedBox(height: AppDimens.authLoginFieldGap),
+            SizedBox(height: fieldGap),
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               textCapitalization: TextCapitalization.none,
               autocorrect: false,
               validator: _validateRequired,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: AppStrings.emailaddress,
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: AppDimens.fieldPaddingH,
-                  vertical: AppDimens.authLoginFieldPaddingV,
+                  vertical: fieldPaddingV,
                 ),
               ),
             ),
-            const SizedBox(height: AppDimens.authLoginFieldGap),
+            SizedBox(height: fieldGap),
             TextFormField(
               controller: _passwordController,
               obscureText: true,
               validator: _validateRequired,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: AppStrings.passwordHint,
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: AppDimens.fieldPaddingH,
-                  vertical: AppDimens.authLoginFieldPaddingV,
+                  vertical: fieldPaddingV,
                 ),
               ),
             ),
-            const SizedBox(height: AppDimens.authLoginSectionGap),
+            SizedBox(height: sectionGap),
             AuthPrimaryButton(
               label: AppStrings.loginButton,
-              height: AppDimens.authLoginButtonHeight,
+              height: buttonHeight,
               isLoading: _isLoading,
               onPressed: _login,
             ),
-            const SizedBox(height: AppDimens.authLoginSectionGap),
+            SizedBox(height: sectionGap),
             Align(
               alignment: Alignment.centerLeft,
               child: GestureDetector(
