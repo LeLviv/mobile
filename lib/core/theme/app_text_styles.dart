@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_dimens.dart';
 
 abstract final class AppTextStyles {
   static const _font = 'Neucha';
@@ -63,4 +64,11 @@ abstract final class AppTextStyles {
 
   static const homeAlertTitle = TextStyle(height: 1);
   static const homeAlertBody = TextStyle(height: 1.2);
+
+  static const authLanguageBadge = TextStyle(
+    fontFamily: 'LibreFranklin',
+    color: AppColors.primary,
+    fontSize: AppDimens.authLangFontSize,
+    fontWeight: FontWeight.w900,
+  );
 }

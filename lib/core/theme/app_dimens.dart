@@ -92,4 +92,31 @@ abstract final class AppDimens {
   static const eventsImageHeight = 155.0;
   static const eventsCardGap = 18.0;
   static const eventsFilterHeight = 36.0;
+
+  static const double authFormMaxWidth = 480;
+  static const double authLangTopOffset = 12;
+  static const double authLangRightOffset = 20;
+  static const double authLangPaddingH = 14;
+  static const double authLangPaddingV = 6;
+  static const double authLangFontSize = 24;
+  static const double authLangShadowBlur = 8;
+  static const double authLangShadowOffsetY = 4;
+  static const double authLoginTitleSize = 36;
+  static const double authLoginFieldPaddingV = 12;
+  static const double authLoginFieldGap = 14;
+  static const double authLoginSectionGap = 18;
+  static const double authLoginButtonHeight = 52;
+  static const double authBottomPadding = 16;
+  static const double authLoginHeaderTopOffset = -14;
+  static const double authLoginFormTopFactor = 1.28;
+  static const double authRegisterTitleSize = 34;
+  static const double authRegisterFieldPaddingV = 11;
+  static const double authRegisterFieldGap = 10;
+  static const double authRegisterSectionGap = 14;
+  static const double authRegisterButtonHeight = 50;
+  static const double authRegisterHeaderTopFactor = -0.17;
+  static const double authRegisterFormTopFactor = 1.12;
+  static const double authButtonTextScale = 0.075;
+  static const double authSwitchTextScale = 0.042;
+  static const double authButtonPaddingScale = 0.04;
 }

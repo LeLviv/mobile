@@ -426,7 +426,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                               onChanged: (v) => setState(() => _outages = v),
                             ),
                             _SwitchRow(
-                              label: 'Вимкнути екран завантаження',
+                              label: 'вимкнути екран завантаження',
                               value: _skipSplash,
                               fontScale: s,
                               onChanged: _toggleSkipSplash,
