@@ -30,10 +30,10 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
   final _profile = ProfileController.instance;
   final _airRaidService = AirRaidNotificationService.instance;
 
-  bool _airAlert = true;
+  bool _airAlert = false;
   bool _isLoadingAirAlert = true;
   bool _isUpdatingAirAlert = false;
-  bool _sirenSound = true;
+  bool _sirenSound = false;
   bool _isLoadingSiren = true;
   bool _isUpdatingSiren = false;
   bool _outages = true;
@@ -81,7 +81,10 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
     });
 
     try {
-      await _airRaidService.setAirAlertEnabled(value);
+      // Requests OS permission if value == true; returns false if denied
+      final actualState = await _airRaidService.setAirAlertEnabled(value);
+      if (!mounted) return;
+      setState(() => _airAlert = actualState);
     } catch (e) {
       debugPrint('Failed to update air alert subscription: $e');
       if (!mounted) return;
@@ -217,6 +220,7 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
   }
 
   Future<void> _clearSessionAndNavigateToLogin() async {
+    await AirRaidNotificationService.instance.resetOnLogout();
     await TokenStorage().clearAll();
     await _profile.clear();
 

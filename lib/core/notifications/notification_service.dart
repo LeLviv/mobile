@@ -50,7 +50,12 @@ class NotificationService {
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
     );
-    const darwinSettings = DarwinInitializationSettings();
+    // Never request iOS permissions at startup
+    const darwinSettings = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
     const initializationSettings = InitializationSettings(
       android: androidSettings,
       iOS: darwinSettings,
@@ -60,7 +65,6 @@ class NotificationService {
       settings: initializationSettings,
       onDidReceiveNotificationResponse: onNotificationTap,
     );
-    // Create Android High Importance Notification Channel programmatically
     await createChannel(defaultChannel);
   }
 
@@ -99,30 +103,36 @@ class NotificationService {
     await FirebaseMessaging.instance.unsubscribeFromTopic(topic);
   }
 
-  /// Configures Firebase Cloud Messaging listeners and permissions.
-  Future<bool> setupFCM({required PushDataHandler onDataReceived}) async {
+  /// Configures FCM listeners. Only shows the OS permission dialog when
+  /// [requestPermission] is true (i.e., when the user toggles alerts ON).
+  Future<bool> setupFCM({
+    required PushDataHandler onDataReceived,
+    bool requestPermission = false,
+  }) async {
     final messaging = FirebaseMessaging.instance;
-    final settings = await messaging.requestPermission(
+
+    final settings = requestPermission
+        ? await messaging.requestPermission(
+            alert: true,
+            badge: true,
+            sound: true,
+          )
+        : await messaging.getNotificationSettings();
+
+    final isAuthorized =
+        settings.authorizationStatus == AuthorizationStatus.authorized ||
+        settings.authorizationStatus == AuthorizationStatus.provisional;
+
+    if (!isAuthorized) {
+      return false;
+    }
+
+    await messaging.setForegroundNotificationPresentationOptions(
       alert: true,
       badge: true,
       sound: true,
     );
 
-    bool isAuthorized =
-        settings.authorizationStatus == AuthorizationStatus.authorized ||
-        settings.authorizationStatus == AuthorizationStatus.provisional;
-
-    if (isAuthorized) {
-      // Configure foreground presentation for iOS
-      await messaging.setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-    }
-
-    // Foreground listener
-    // Cancel existing subscriptions before attaching new ones.
     await _onMessageSub?.cancel();
     _onMessageSub = FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       if (message.data.isNotEmpty) {
@@ -130,7 +140,6 @@ class NotificationService {
       }
     });
 
-    // Handle user tapping notification when app is in background
     await _onMessageOpenedAppSub?.cancel();
     _onMessageOpenedAppSub = FirebaseMessaging.onMessageOpenedApp.listen((
       RemoteMessage message,
@@ -138,14 +147,7 @@ class NotificationService {
       // onNotificationTap(message.data);
     });
 
-    // Handle notification launch from terminated state
-    final initialMessage = await messaging.getInitialMessage();
-    if (initialMessage != null) {
-      // WidgetsBinding.instance.addPostFrameCallback((_) {
-      //   onNotificationTap(initialMessage.data);
-      // });
-    }
-    return isAuthorized;
+    return true;
   }
 
   Future<void> showNotification({
