@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/feature_flags.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_scale.dart';
@@ -402,15 +403,16 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                       _Card(
                         child: Column(
                           children: [
-                            _InfoRow(
-                              label: AppStrings.settingsPhone,
-                              value: _profile.phone.isEmpty
-                                  ? AppStrings.settingsAddPhone
-                                  : _profile.phone,
-                              muted: _profile.phone.isEmpty,
-                              fontScale: s,
-                              onTap: _editPhone,
-                            ),
+                            if (FeatureFlags.showPhone)
+                              _InfoRow(
+                                label: AppStrings.settingsPhone,
+                                value: _profile.phone.isEmpty
+                                    ? AppStrings.settingsAddPhone
+                                    : _profile.phone,
+                                muted: _profile.phone.isEmpty,
+                                fontScale: s,
+                                onTap: _editPhone,
+                              ),
                             _InfoRow(
                               label: AppStrings.settingsEmail,
                               value: _profile.email.isEmpty

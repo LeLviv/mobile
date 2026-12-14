@@ -11,4 +11,16 @@ class FeatureFlags {
     'SHOW_POWER_OUTAGES',
     defaultValue: true,
   );
+  static const bool showGoogleAuth = bool.fromEnvironment(
+    'SHOW_GOOGLE_AUTH',
+    defaultValue: AppConfig.isDev,
+  );
+  static const bool showNotifications = bool.fromEnvironment(
+    'SHOW_NOTIFICATIONS',
+    defaultValue: AppConfig.isDev,
+  );
+  static const bool showPhone = bool.fromEnvironment(
+    'SHOW_PHONE',
+    defaultValue: AppConfig.isDev,
+  );
 }

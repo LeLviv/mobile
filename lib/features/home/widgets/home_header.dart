@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/feature_flags.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/press_icon_button.dart';
@@ -59,16 +60,17 @@ class HomeHeader extends StatelessWidget {
             ],
           ),
         ),
-        Transform.translate(
-          offset: const Offset(10, 0),
-          child: PressIconButton(
-            asset: AppAssets.bell,
-            pressedAsset: AppAssets.bellPressed,
-            size: AppDimens.homeBellRadius * 2,
-            toggle: true,
-            onTap: onNotificationsTap,
+        if (FeatureFlags.showNotifications)
+          Transform.translate(
+            offset: const Offset(10, 0),
+            child: PressIconButton(
+              asset: AppAssets.bell,
+              pressedAsset: AppAssets.bellPressed,
+              size: AppDimens.homeBellRadius * 2,
+              toggle: true,
+              onTap: onNotificationsTap,
+            ),
           ),
-        ),
       ],
     );
   }
