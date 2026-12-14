@@ -23,6 +23,7 @@ abstract final class AppAssets {
 
   static const chatPaw = '$_images/chat_paw.svg';
   static const leo = '$_images/leo.png';
+  static const registerHeader = '$_images/register_header.png';
   static const paw = '$_images/paw.svg';
 
   static const formComplaints = '$_images/leo_complaints.svg';

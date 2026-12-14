@@ -11,8 +11,8 @@ import '../../core/constants/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
-import '../../core/widgets/loading_dots.dart';
 import '../../core/widgets/app_message.dart';
+import 'auth_widgets.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -50,10 +50,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ? AppMessageVariant.errorThreePaws
           : AppMessageVariant.standard,
     );
-  }
-
-  InputDecoration _decoration(String hint) {
-    return InputDecoration(hintText: hint);
   }
 
   String? _validateUsername(String? value) {
@@ -160,217 +156,124 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppScale(context);
-    final w = MediaQuery.sizeOf(context).width;
+    final h = s.height;
+    final titleSize = s
+        .font(AppDimens.authRegisterTitleScale)
+        .clamp(AppDimens.authRegisterTitleMin, AppDimens.authRegisterTitleMax);
+    final fieldPaddingV = (h * AppDimens.authRegisterFieldPaddingVFactor).clamp(
+      AppDimens.authRegisterFieldPaddingVMin,
+      AppDimens.authRegisterFieldPaddingVMax,
+    );
+    final fieldGap = (h * AppDimens.authRegisterFieldGapFactor).clamp(
+      AppDimens.authRegisterFieldGapMin,
+      AppDimens.authRegisterFieldGapMax,
+    );
+    final sectionGap = (h * AppDimens.authRegisterSectionGapFactor).clamp(
+      AppDimens.authRegisterSectionGapMin,
+      AppDimens.authRegisterSectionGapMax,
+    );
+    final buttonHeight = (h * AppDimens.authRegisterButtonHeightFactor).clamp(
+      AppDimens.authRegisterButtonHeightMin,
+      AppDimens.authRegisterButtonHeightMax,
+    );
 
-    return Scaffold(
-      backgroundColor: AppColors.headerRed,
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    return AuthScaffold(
+      headerTopFactor: AppDimens.authRegisterHeaderTopFactor,
+      formTopFactor: AppDimens.authRegisterFormTopFactor,
+      maxFormTopHeightFactor: AppDimens.authRegisterMaxFormTopHeightFactor,
+      child: Form(
+        key: _formKey,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Stack(
-              children: [
-                Image.asset(
-                  'assets/images/register_header.png',
-                  width: w,
-                  fit: BoxFit.fitWidth,
-                  filterQuality: FilterQuality.high,
-                ),
-                Positioned(
-                  top: MediaQuery.of(context).padding.top + 16,
-                  right: 24,
-                  child: GestureDetector(
-                    onTap: () {},
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.fieldSolid,
-                        borderRadius: BorderRadius.circular(
-                          AppDimens.langRadius,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black45,
-                            blurRadius: 8,
-                            offset: Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Text(
-                        AppStrings.languageCode,
-                        style: TextStyle(
-                          fontFamily: 'LibreFranklin',
-                          color: AppColors.primary,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            Text(
+              AppStrings.registerTitle,
+              style: TextStyle(fontSize: titleSize, color: AppColors.text),
             ),
-            Transform.translate(
-              offset: const Offset(0, -1),
-              child: Container(
-                width: double.infinity,
-                constraints: BoxConstraints(
-                  minHeight: MediaQuery.of(context).size.height * 0.6,
+            SizedBox(height: fieldGap),
+            TextFormField(
+              controller: _usernameController,
+              validator: _validateUsername,
+              decoration: InputDecoration(
+                hintText: AppStrings.usernameHint,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppDimens.fieldPaddingH,
+                  vertical: fieldPaddingV,
                 ),
-                color: AppColors.background,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimens.screenPadding,
+              ),
+            ),
+            SizedBox(height: fieldGap),
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              validator: _validateEmail,
+              decoration: InputDecoration(
+                hintText: AppStrings.emailHint,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppDimens.fieldPaddingH,
+                  vertical: fieldPaddingV,
                 ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        children: [
-                          const Text(
-                            AppStrings.registerTitle,
-                            style: TextStyle(
-                              fontSize: 44,
-                              color: AppColors.text,
-                            ),
-                          ),
-                          const SizedBox(height: AppDimens.spaceS),
-                          TextFormField(
-                            controller: _usernameController,
-                            validator: _validateUsername,
-                            decoration: _decoration(AppStrings.usernameHint),
-                          ),
-                          const SizedBox(height: AppDimens.spaceS),
-                          TextFormField(
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            validator: _validateEmail,
-                            decoration: _decoration(AppStrings.emailHint),
-                          ),
-                          const SizedBox(height: AppDimens.spaceS),
-                          TextFormField(
-                            controller: _passwordController,
-                            obscureText: true,
-                            validator: _validatePassword,
-                            decoration: _decoration(AppStrings.passwordHint),
-                          ),
-                          const SizedBox(height: AppDimens.spaceS),
-                          TextFormField(
-                            controller: _confirmController,
-                            obscureText: true,
-                            validator: _validateConfirm,
-                            decoration: _decoration(
-                              AppStrings.confirmPasswordHint,
-                            ),
-                          ),
-                          SizedBox(height: s.w(0.04)),
-                          FractionallySizedBox(
-                            widthFactor: 0.8,
-                            child: SizedBox(
-                              height: s.w(0.12),
-                              child: OutlinedButton(
-                                onPressed: () {},
-                                style:
-                                    OutlinedButton.styleFrom(
-                                      backgroundColor: AppColors.fieldFill,
-                                      foregroundColor: AppColors.primary,
-                                      shape: const StadiumBorder(),
-                                    ).copyWith(
-                                      side: WidgetStateProperty.resolveWith((
-                                        states,
-                                      ) {
-                                        if (states.contains(
-                                              WidgetState.pressed,
-                                            ) ||
-                                            states.contains(
-                                              WidgetState.focused,
-                                            )) {
-                                          return const BorderSide(
-                                            color: AppColors.primary,
-                                            width: 2,
-                                          );
-                                        }
-                                        return BorderSide.none;
-                                      }),
-                                    ),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    AppStrings.registerWithGoogle,
-                                    style: TextStyle(fontSize: s.font(0.04)),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: s.w(0.04)),
-                          SizedBox(
-                            width: double.infinity,
-                            height: s.w(0.17),
-                            child: ElevatedButton(
-                              onPressed: _isLoading ? null : _register,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.blue,
-                                disabledBackgroundColor: AppColors.blueDark,
-                                foregroundColor: AppColors.text,
-                                shape: const StadiumBorder(),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: s.w(0.04),
-                                ),
-                              ),
-                              child: _isLoading
-                                  ? const LoadingDots()
-                                  : FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        AppStrings.registerButton,
-                                        style: TextStyle(fontSize: s.font(0.1)),
-                                      ),
-                                    ),
-                            ),
-                          ),
-                          SizedBox(height: s.w(0.04)),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: GestureDetector(
-                              onTap: () => Navigator.pop(context),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text.rich(
-                                  TextSpan(
-                                    style: TextStyle(
-                                      fontSize: s.font(0.05),
-                                      color: AppColors.loginAccent,
-                                    ),
-                                    children: [
-                                      const TextSpan(
-                                        text:
-                                            '${AppStrings.haveAccountQuestion}\n'
-                                            '${AppStrings.haveAccountTap} ',
-                                      ),
-                                      TextSpan(
-                                        text: AppStrings.haveAccountLogin,
-                                        style: const TextStyle(
-                                          color: AppColors.blue,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            height: MediaQuery.of(context).padding.bottom + 40,
-                          ),
-                        ],
+              ),
+            ),
+            SizedBox(height: fieldGap),
+            TextFormField(
+              controller: _passwordController,
+              obscureText: true,
+              validator: _validatePassword,
+              decoration: InputDecoration(
+                hintText: AppStrings.passwordHint,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppDimens.fieldPaddingH,
+                  vertical: fieldPaddingV,
+                ),
+              ),
+            ),
+            SizedBox(height: fieldGap),
+            TextFormField(
+              controller: _confirmController,
+              obscureText: true,
+              validator: _validateConfirm,
+              decoration: InputDecoration(
+                hintText: AppStrings.confirmPasswordHint,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppDimens.fieldPaddingH,
+                  vertical: fieldPaddingV,
+                ),
+              ),
+            ),
+            SizedBox(height: sectionGap),
+            AuthPrimaryButton(
+              label: AppStrings.registerButton,
+              height: buttonHeight,
+              isLoading: _isLoading,
+              onPressed: _register,
+            ),
+            SizedBox(height: sectionGap),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text.rich(
+                    TextSpan(
+                      style: TextStyle(
+                        fontSize: s.font(AppDimens.authSwitchTextScale),
+                        color: AppColors.loginAccent,
                       ),
+                      children: [
+                        const TextSpan(
+                          text:
+                              '${AppStrings.haveAccountQuestion}\n'
+                              '${AppStrings.haveAccountTap} ',
+                        ),
+                        TextSpan(
+                          text: AppStrings.haveAccountLogin,
+                          style: const TextStyle(color: AppColors.blue),
+                        ),
+                      ],
                     ),
                   ),
                 ),

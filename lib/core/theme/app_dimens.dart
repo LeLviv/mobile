@@ -92,4 +92,63 @@ abstract final class AppDimens {
   static const eventsImageHeight = 155.0;
   static const eventsCardGap = 18.0;
   static const eventsFilterHeight = 36.0;
+
+  static const double authFormMaxWidth = 480;
+  static const double authLangTopOffset = 12;
+  static const double authLangRightOffset = 20;
+  static const double authLangPaddingH = 14;
+  static const double authLangPaddingV = 6;
+  static const double authLangFontSizeScale = 0.06;
+  static const double authLangFontSizeMin = 18;
+  static const double authLangFontSizeMax = 26;
+  static const double authLangShadowBlur = 8;
+  static const double authLangShadowOffsetY = 4;
+
+  static const double authBottomPaddingFactor = 0.02;
+  static const double authBottomPaddingMin = 10;
+  static const double authBottomPaddingMax = 24;
+
+  static const double authLoginTitleScale = 0.09;
+  static const double authLoginTitleMin = 28;
+  static const double authLoginTitleMax = 40;
+  static const double authLoginFieldPaddingVFactor = 0.014;
+  static const double authLoginFieldPaddingVMin = 9;
+  static const double authLoginFieldPaddingVMax = 14;
+  static const double authLoginFieldGapFactor = 0.016;
+  static const double authLoginFieldGapMin = 8;
+  static const double authLoginFieldGapMax = 16;
+  static const double authLoginSectionGapFactor = 0.022;
+  static const double authLoginSectionGapMin = 12;
+  static const double authLoginSectionGapMax = 22;
+  static const double authLoginButtonHeightFactor = 0.062;
+  static const double authLoginButtonHeightMin = 44;
+  static const double authLoginButtonHeightMax = 56;
+  static const double authLoginHeaderTopFactor = -0.036;
+  static const double authLoginFormTopFactor = 1.28;
+  static const double authLoginMaxFormTopHeightFactor = 0.57;
+
+  static const double authRegisterTitleScale = 0.085;
+  static const double authRegisterTitleMin = 26;
+  static const double authRegisterTitleMax = 38;
+  static const double authRegisterFieldPaddingVFactor = 0.013;
+  static const double authRegisterFieldPaddingVMin = 8;
+  static const double authRegisterFieldPaddingVMax = 13;
+  static const double authRegisterFieldGapFactor = 0.012;
+  static const double authRegisterFieldGapMin = 6;
+  static const double authRegisterFieldGapMax = 12;
+  static const double authRegisterSectionGapFactor = 0.017;
+  static const double authRegisterSectionGapMin = 10;
+  static const double authRegisterSectionGapMax = 18;
+  static const double authRegisterButtonHeightFactor = 0.06;
+  static const double authRegisterButtonHeightMin = 42;
+  static const double authRegisterButtonHeightMax = 54;
+  static const double authRegisterHeaderTopFactor = -0.17;
+  static const double authRegisterFormTopFactor = 1.12;
+  static const double authRegisterMaxFormTopHeightFactor = 0.45;
+
+  static const double authHeaderAspectRatio = 1188 / 886;
+  static const double authMinFormTopHeightFactor = 0.30;
+  static const double authButtonTextScale = 0.075;
+  static const double authSwitchTextScale = 0.042;
+  static const double authButtonPaddingScale = 0.04;
 }
