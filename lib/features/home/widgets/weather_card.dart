@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/feature_flags.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -71,8 +72,10 @@ class WeatherCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppDimens.homeWeatherButtonGap),
-            _DetailsButton(onPressed: onDetailsTap),
+            if (FeatureFlags.showWeatherDetails) ...[
+              const SizedBox(height: AppDimens.homeWeatherButtonGap),
+              _DetailsButton(onPressed: onDetailsTap),
+            ],
           ],
         ),
         const SizedBox(width: AppDimens.homeWeatherTextGap),

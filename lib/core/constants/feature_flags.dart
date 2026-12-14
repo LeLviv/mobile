@@ -23,4 +23,12 @@ class FeatureFlags {
     'SHOW_PHONE',
     defaultValue: AppConfig.isDev,
   );
+  static const bool showLeoCard = bool.fromEnvironment(
+    'SHOW_LEO_CARD',
+    defaultValue: AppConfig.isDev,
+  );
+  static const bool showWeatherDetails = bool.fromEnvironment(
+    'SHOW_WEATHER_DETAILS',
+    defaultValue: AppConfig.isDev,
+  );
 }
