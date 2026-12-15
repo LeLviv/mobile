@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NotificationChannelConfig {
   const NotificationChannelConfig({
@@ -109,7 +110,7 @@ class NotificationService {
       await messaging.unsubscribeFromTopic(topic);
     } catch (e) {
       // Log and ignore so logout/cleanup never fails due to FCM/APNs state
-      print('Failed to unsubscribe from topic $topic: $e');
+      debugPrint('Failed to unsubscribe from topic $topic: $e');
     }
   }
 
