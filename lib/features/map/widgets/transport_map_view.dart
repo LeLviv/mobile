@@ -56,7 +56,7 @@ class _TransportMapViewState extends State<TransportMapView> {
         title: const Text('Map Data Attribution'),
         content: const SelectableText(
           'Map data © OpenStreetMap contributors, available under the Open '
-              'Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright',
+          'Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright',
         ),
         actions: [
           TextButton(
@@ -79,7 +79,7 @@ class _TransportMapViewState extends State<TransportMapView> {
         if (points.length < 2) continue;
 
         final shapeKey =
-        (variant.shapeId != null && variant.shapeId!.isNotEmpty)
+            (variant.shapeId != null && variant.shapeId!.isNotEmpty)
             ? variant.shapeId!
             : '${points.first.latitude}_${points.first.longitude}_${points.last.latitude}_${points.last.longitude}_${points.length}';
         if (!seenShapes.add(shapeKey)) continue;
@@ -106,7 +106,7 @@ class _TransportMapViewState extends State<TransportMapView> {
       }
       final isSameStop =
           (from.stopId.isNotEmpty && from.stopId == to.stopId) ||
-              (from.lat == to.lat && from.lon == to.lon);
+          (from.lat == to.lat && from.lon == to.lon);
       if (!isSameStop && to.lat != null && to.lon != null) {
         result.add(to);
       }
@@ -122,96 +122,96 @@ class _TransportMapViewState extends State<TransportMapView> {
 
     return stops
         .map((stop) {
-      final stopKey = stop.stopId.isNotEmpty
-          ? stop.stopId
-          : '${stop.lat}_${stop.lon}';
-      final isSelected = _activeStopKey == stopKey;
+          final stopKey = stop.stopId.isNotEmpty
+              ? stop.stopId
+              : '${stop.lat}_${stop.lon}';
+          final isSelected = _activeStopKey == stopKey;
 
-      return Marker(
-        point: LatLng(stop.lat!, stop.lon!),
-        width: isSelected ? 220 : pinWidth,
-        height: isSelected ? 60 : pinHeight,
-        alignment: Alignment.topCenter,
-        rotate: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.interactive
-              ? () {
-            setState(() {
-              _activeStopKey = isSelected ? null : stopKey;
-            });
-          }
-              : null,
-          child: Column(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (isSelected && stop.stopName.isNotEmpty)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 3),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.95),
-                    borderRadius: BorderRadius.circular(6),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black26,
-                        blurRadius: 3,
-                        offset: Offset(0, 1),
+          return Marker(
+            point: LatLng(stop.lat!, stop.lon!),
+            width: isSelected ? 220 : pinWidth,
+            height: isSelected ? 60 : pinHeight,
+            alignment: Alignment.topCenter,
+            rotate: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.interactive
+                  ? () {
+                      setState(() {
+                        _activeStopKey = isSelected ? null : stopKey;
+                      });
+                    }
+                  : null,
+              child: Column(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (isSelected && stop.stopName.isNotEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
                       ),
-                    ],
-                  ),
-                  child: Text(
-                    stop.stopName,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black87,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.95),
+                        borderRadius: BorderRadius.circular(6),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 3,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        stop.stopName,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.black87,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              const _StopPinIcon(width: pinWidth, height: pinHeight),
-            ],
-          ),
-        ),
-      );
-    })
+                  const _StopPinIcon(width: pinWidth, height: pinHeight),
+                ],
+              ),
+            ),
+          );
+        })
         .toList(growable: false);
   }
 
   List<Marker> _buildVehicleMarkers() {
     return widget.controller.filteredVehicles
         .map((vehicle) {
-      final pos = vehicle.position!;
-      final routeId = vehicle.trip?.routeId;
-      final route = routeId != null
-          ? widget.controller.routesById[routeId]
-          : null;
-      final shortName = route?.routeShortName?.trim();
+          final pos = vehicle.position!;
+          final routeId = vehicle.trip?.routeId;
+          final route = routeId != null
+              ? widget.controller.routesById[routeId]
+              : null;
+          final shortName = route?.routeShortName?.trim();
 
-      return Marker(
-        point: LatLng(pos.latitude!, pos.longitude!),
-        width: 46,
-        height: 46,
-        child: VehicleMarker(
-          category: route?.category ?? TransportCategory.bus,
-          bearingDegrees: pos.bearingDegrees,
-          routeLabel: (shortName != null && shortName.isNotEmpty)
-              ? shortName
-              : null,
-          onTap: widget.interactive
-              ? () => _showVehiclePopup(vehicle)
-              : () {},
-        ),
-      );
-    })
+          return Marker(
+            point: LatLng(pos.latitude!, pos.longitude!),
+            width: 46,
+            height: 46,
+            child: VehicleMarker(
+              category: route?.category ?? TransportCategory.bus,
+              bearingDegrees: pos.bearingDegrees,
+              routeLabel: (shortName != null && shortName.isNotEmpty)
+                  ? shortName
+                  : null,
+              onTap: widget.interactive
+                  ? () => _showVehiclePopup(vehicle)
+                  : () {},
+            ),
+          );
+        })
         .toList(growable: false);
   }
 
