@@ -164,8 +164,8 @@ abstract final class AppStrings {
   static const String mapDone = 'Готово';
   static const String mapApply = 'Застосувати';
 
-  static const String mapFromStopHint = 'Звідки (зупинка)...';
-  static const String mapToStopHint = 'Куди (зупинка)...';
+  static const String mapFromStopHint = 'Звідки';
+  static const String mapToStopHint = 'Куди';
   static const String mapClearStationsTooltip = 'Очистити зупинки';
   static const String mapNoConnectingRoutes = 'Немає маршрутів між зупинками';
 

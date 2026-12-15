@@ -1,83 +1,114 @@
 import 'dart:math' as math;
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/constants/app_assets.dart';
+import 'package:mobile/features/map/models/route_dto.dart';
 
 class VehicleMarker extends StatelessWidget {
   const VehicleMarker({
     super.key,
+    required this.category,
     required this.bearingDegrees,
     required this.onTap,
+    this.routeLabel,
   });
 
+  final TransportCategory category;
   final double? bearingDegrees;
   final VoidCallback onTap;
+  final String? routeLabel;
 
   @override
   Widget build(BuildContext context) {
-    final angleRadians = (bearingDegrees ?? 0.0) * (math.pi / 180.0);
-
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Center(
-        child: Transform.rotate(
-          angle: angleRadians,
-          child: CustomPaint(
-            size: const Size(26, 26),
-            painter: _ArrowTrianglePainter(
-              fillColor: bearingDegrees != null
-                  ? AppColors.blue
-                  : AppColors.primary,
-              borderColor: Colors.white,
-            ),
-          ),
+        child: TransportMarkerBadge(
+          category: category,
+          bearingDegrees: bearingDegrees,
+          label: routeLabel,
+          width: 31,
+          height: 36,
+          fontSize: 11,
         ),
       ),
     );
   }
 }
 
-class _ArrowTrianglePainter extends CustomPainter {
-  const _ArrowTrianglePainter({
-    required this.fillColor,
-    required this.borderColor,
+class TransportMarkerBadge extends StatelessWidget {
+  const TransportMarkerBadge({
+    super.key,
+    required this.category,
+    this.bearingDegrees = 180,
+    this.label,
+    this.width = 47,
+    this.height = 54,
+    this.fontSize = 15,
   });
 
-  final Color fillColor;
-  final Color borderColor;
+  final TransportCategory category;
+  final double? bearingDegrees;
+  final String? label;
+  final double width;
+  final double height;
+  final double fontSize;
+
+  // Center of the circle inside the 47x54 viewBox (cx: 23.2692, cy: 22.7363)
+  static const Alignment _circleCenterAlignment = Alignment(-0.01, -0.158);
+
+  String get _assetPath => switch (category) {
+    TransportCategory.tram => AppAssets.markerTram,
+    TransportCategory.bus => AppAssets.markerBus,
+    TransportCategory.trolleybus => AppAssets.markerTrolleybus,
+  };
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
+  Widget build(BuildContext context) {
+    // In the SVG, the pointer faces downward (180°).
+    final effectiveBearing = bearingDegrees ?? 180.0;
+    final angleRadians = (effectiveBearing - 180.0) * (math.pi / 180.0);
 
-    final path = Path()
-      ..moveTo(w * 0.5, h * 0.08) // Tip (North)
-      ..lineTo(w * 0.88, h * 0.88) // Bottom-right wing
-      ..lineTo(w * 0.5, h * 0.70) // Inner tail notch
-      ..lineTo(w * 0.12, h * 0.88) // Bottom-left wing
-      ..close();
-
-    canvas.drawShadow(path, Colors.black54, 3.0, false);
-
-    final fillPaint = Paint()
-      ..color = fillColor
-      ..style = PaintingStyle.fill;
-
-    final borderPaint = Paint()
-      ..color = borderColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeJoin = StrokeJoin.round;
-
-    canvas.drawPath(path, fillPaint);
-    canvas.drawPath(path, borderPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ArrowTrianglePainter oldDelegate) {
-    return oldDelegate.fillColor != fillColor ||
-        oldDelegate.borderColor != borderColor;
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Transform.rotate(
+              angle: angleRadians,
+              alignment: _circleCenterAlignment,
+              child: SvgPicture.asset(
+                _assetPath,
+                width: width,
+                height: height,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+          if (label != null && label!.isNotEmpty)
+            Align(
+              alignment: _circleCenterAlignment,
+              child: SizedBox(
+                width: width * 0.82,
+                child: Text(
+                  label!,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: const Color(0xFFFEF1EA),
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w600,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
