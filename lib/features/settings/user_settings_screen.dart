@@ -220,7 +220,11 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
   }
 
   Future<void> _clearSessionAndNavigateToLogin() async {
-    await AirRaidNotificationService.instance.resetOnLogout();
+    try {
+      await AirRaidNotificationService.instance.resetOnLogout();
+    } catch (e) {
+      debugPrint('Error resetting notifications on logout: $e');
+    }
     await TokenStorage().clearAll();
     await _profile.clear();
 

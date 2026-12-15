@@ -100,7 +100,17 @@ class NotificationService {
   }
 
   Future<void> unsubscribeFromTopic(String topic) async {
-    await FirebaseMessaging.instance.unsubscribeFromTopic(topic);
+    try {
+      final messaging = FirebaseMessaging.instance;
+      if (Platform.isIOS) {
+        final apnsToken = await messaging.getAPNSToken();
+        if (apnsToken == null) return;
+      }
+      await messaging.unsubscribeFromTopic(topic);
+    } catch (e) {
+      // Log and ignore so logout/cleanup never fails due to FCM/APNs state
+      print('Failed to unsubscribe from topic $topic: $e');
+    }
   }
 
   /// Configures FCM listeners. Only shows the OS permission dialog when
