@@ -1,15 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/features/map/map_screen.dart';
 
-import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/widgets/chat_fab.dart';
-import '../../core/widgets/placeholder_page.dart';
 import '../forms/forms_page.dart';
 import '../events/events_page.dart';
 import 'home_page.dart';
 import 'widgets/app_bottom_nav.dart';
+import '../news/news_page.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -23,7 +22,7 @@ class _MainScreenState extends State<MainScreen> {
 
   static const List<Widget> _pages = [
     TransportPage(),
-    PlaceholderPage(title: AppStrings.navNews),
+    NewsPage(),
     HomePage(),
     EventsPage(),
     FormsPage(),

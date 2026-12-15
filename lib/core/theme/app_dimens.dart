@@ -151,4 +151,7 @@ abstract final class AppDimens {
   static const double authButtonTextScale = 0.075;
   static const double authSwitchTextScale = 0.042;
   static const double authButtonPaddingScale = 0.04;
+
+  static const newsCardRadius = 28.0;
+  static const newsCardGap = 18.0;
 }

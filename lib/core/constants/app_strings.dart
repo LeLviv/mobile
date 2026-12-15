@@ -176,4 +176,9 @@ abstract final class AppStrings {
       'Оберіть групу відключень у налаштуваннях';
   static const String outagesLoadError =
       'Не вдалося завантажити графіки. Натисніть, щоб повторити';
+
+  static const newsTitle = 'новини дня';
+  static const newsEmpty = 'Новин поки немає';
+  static const newsLoadError =
+      'Не вдалося завантажити новини. Натисніть, щоб повторити';
 }
