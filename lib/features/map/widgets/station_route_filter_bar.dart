@@ -27,6 +27,14 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
   _StationField? _activeField;
   List<StopDto> _suggestions = const [];
 
+  static const Color _accentTerracotta = Color(0xFFD95338);
+  static const Color _cardBackground = Color(0xFFFDF1EC);
+  static const Color _inputFill = Color(0xFFFAF3F0);
+  static const Color _inputBorder = Color(0xFFB5AEAB);
+  static const Color _hintColor = Color(0xFFB0A8A5);
+
+  bool get _isFocused => _fromFocus.hasFocus || _toFocus.hasFocus;
+
   @override
   void initState() {
     super.initState();
@@ -59,12 +67,12 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
   }
 
   void _handleFocusChange() {
-    if (!_fromFocus.hasFocus && !_toFocus.hasFocus) {
-      setState(() {
+    setState(() {
+      if (!_isFocused) {
         _activeField = null;
         _suggestions = const [];
-      });
-    }
+      }
+    });
   }
 
   void _onQueryChanged(_StationField field, String query) {
@@ -105,16 +113,31 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
     }
   }
 
-  Future<void> _clearAll() async {
+  Future<void> _clearField(_StationField field) async {
     _debounce?.cancel();
-    _fromTextController.clear();
-    _toTextController.clear();
     setState(() {
       _activeField = null;
       _suggestions = const [];
     });
     FocusScope.of(context).unfocus();
-    await widget.controller.clearStationFilter();
+
+    if (field == _StationField.from) {
+      _fromTextController.clear();
+    } else {
+      _toTextController.clear();
+    }
+
+    if (_fromTextController.text.isEmpty && _toTextController.text.isEmpty) {
+      await widget.controller.clearStationFilter();
+    } else {
+      await widget.controller.clearStationFilter();
+      if (_fromTextController.text.isEmpty && widget.controller.toStop != null) {
+        await widget.controller.setToStop(widget.controller.toStop!);
+      } else if (_toTextController.text.isEmpty &&
+          widget.controller.fromStop != null) {
+        await widget.controller.setFromStop(widget.controller.fromStop!);
+      }
+    }
   }
 
   @override
@@ -122,73 +145,109 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
-        final hasAnyText =
-            _fromTextController.text.isNotEmpty ||
-            _toTextController.text.isNotEmpty ||
-            widget.controller.hasStationFilter;
+        final isLoading = widget.controller.isSearchingConnectingRoutes;
+        final focused = _isFocused;
 
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF3EE),
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Colors.black26,
-                    blurRadius: 8,
-                    offset: Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _StationInputField(
-                          controller: _fromTextController,
-                          focusNode: _fromFocus,
-                          hintText: AppStrings.mapFromStopHint,
-                          dotColor: const Color(0xFF33C24D),
-                          onChanged: (v) =>
-                              _onQueryChanged(_StationField.from, v),
-                        ),
-                        const Divider(height: 6, thickness: 0.8),
-                        _StationInputField(
-                          controller: _toTextController,
-                          focusNode: _toFocus,
-                          hintText: AppStrings.mapToStopHint,
-                          dotColor: const Color(0xFFF4362C),
-                          onChanged: (v) =>
-                              _onQueryChanged(_StationField.to, v),
-                        ),
-                      ],
+            AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              opacity: focused ? 1.0 : 0.68,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                decoration: BoxDecoration(
+                  color: _cardBackground.withValues(alpha: focused ? 0.98 : 0.86),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: _accentTerracotta.withValues(
+                      alpha: focused ? 1.0 : 0.75,
                     ),
+                    width: 1.4,
                   ),
-                  if (widget.controller.isSearchingConnectingRoutes)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: focused ? 0.14 : 0.06,
                       ),
-                    )
-                  else if (hasAnyText)
-                    IconButton(
-                      tooltip: AppStrings.mapClearStationsTooltip,
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: Color(0xFFD95338),
-                        size: 22,
-                      ),
-                      onPressed: _clearAll,
+                      blurRadius: focused ? 10 : 6,
+                      offset: const Offset(0, 3),
                     ),
-                ],
+                  ],
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 22,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CustomPaint(
+                            size: const Size(18, 18),
+                            painter: _NavigationArrowPainter(
+                              color: _accentTerracotta,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          CustomPaint(
+                            size: const Size(2, 16),
+                            painter: _DashedLinePainter(color: _hintColor),
+                          ),
+                          const SizedBox(height: 3),
+                          CustomPaint(
+                            size: const Size(18, 20),
+                            painter: _DestinationPinPainter(
+                              color: _accentTerracotta,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _StationPillInput(
+                            controller: _fromTextController,
+                            focusNode: _fromFocus,
+                            hintText: AppStrings.mapFromStopHint,
+                            borderColor: _inputBorder,
+                            fillColor: _inputFill.withValues(
+                              alpha: focused ? 1.0 : 0.78,
+                            ),
+                            hintColor: _hintColor,
+                            accentColor: _accentTerracotta,
+                            isLoading:
+                            isLoading && _activeField == _StationField.from,
+                            onChanged: (v) =>
+                                _onQueryChanged(_StationField.from, v),
+                            onClear: () => _clearField(_StationField.from),
+                          ),
+                          const SizedBox(height: 7),
+                          _StationPillInput(
+                            controller: _toTextController,
+                            focusNode: _toFocus,
+                            hintText: AppStrings.mapToStopHint,
+                            borderColor: _inputBorder,
+                            fillColor: _inputFill.withValues(
+                              alpha: focused ? 1.0 : 0.78,
+                            ),
+                            hintColor: _hintColor,
+                            accentColor: _accentTerracotta,
+                            isLoading:
+                            isLoading && _activeField == _StationField.to,
+                            onChanged: (v) =>
+                                _onQueryChanged(_StationField.to, v),
+                            onClear: () => _clearField(_StationField.to),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             if (_activeField != null && _suggestions.isNotEmpty)
@@ -197,7 +256,10 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                 constraints: const BoxConstraints(maxHeight: 190),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: _accentTerracotta.withValues(alpha: 0.45),
+                  ),
                   boxShadow: const [
                     BoxShadow(
                       color: Colors.black26,
@@ -219,7 +281,7 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                       leading: const Icon(
                         Icons.location_on_outlined,
                         size: 18,
-                        color: Color(0xFFF4362C),
+                        color: _accentTerracotta,
                       ),
                       title: Text(
                         stop.stopName,
@@ -243,54 +305,197 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
   }
 }
 
-class _StationInputField extends StatelessWidget {
-  const _StationInputField({
+class _StationPillInput extends StatelessWidget {
+  const _StationPillInput({
     required this.controller,
     required this.focusNode,
     required this.hintText,
-    required this.dotColor,
+    required this.borderColor,
+    required this.fillColor,
+    required this.hintColor,
+    required this.accentColor,
+    required this.isLoading,
     required this.onChanged,
+    required this.onClear,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final String hintText;
-  final Color dotColor;
+  final Color borderColor;
+  final Color fillColor;
+  final Color hintColor;
+  final Color accentColor;
+  final bool isLoading;
   final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          margin: const EdgeInsets.only(right: 8),
-          decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-        ),
-        Expanded(
-          child: TextField(
-            controller: controller,
-            focusNode: focusNode,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primary,
-            ),
-            decoration: InputDecoration(
-              hintText: hintText,
-              hintStyle: TextStyle(
+    return Container(
+      height: 36,
+      padding: const EdgeInsets.only(left: 12, right: 6),
+      decoration: BoxDecoration(
+        color: fillColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor, width: 1.1),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              style: const TextStyle(
                 fontSize: 13,
-                color: AppColors.primary.withValues(alpha: 0.5),
+                fontWeight: FontWeight.w500,
+                color: AppColors.primary,
               ),
-              isDense: true,
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 4),
+              decoration: InputDecoration(
+                filled: false,
+                hintText: hintText,
+                hintStyle: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                  color: hintColor,
+                ),
+                isDense: true,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 7),
+              ),
+              onChanged: onChanged,
             ),
-            onChanged: onChanged,
           ),
-        ),
-      ],
+          if (isLoading)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: accentColor,
+                ),
+              ),
+            )
+          else if (controller.text.isNotEmpty)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onClear,
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 16,
+                  color: accentColor,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
+}
+
+class _NavigationArrowPainter extends CustomPainter {
+  const _NavigationArrowPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final path = Path()
+      ..moveTo(w * 0.92, h * 0.08)
+      ..lineTo(w * 0.08, h * 0.44)
+      ..lineTo(w * 0.46, h * 0.54)
+      ..lineTo(w * 0.56, h * 0.92)
+      ..close();
+
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _NavigationArrowPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _DashedLinePainter extends CustomPainter {
+  const _DashedLinePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+
+    const dashHeight = 3.5;
+    const dashSpace = 3.0;
+    double startY = 0;
+
+    while (startY < size.height) {
+      final endY = (startY + dashHeight).clamp(0.0, size.height);
+      canvas.drawLine(
+        Offset(size.width / 2, startY),
+        Offset(size.width / 2, endY),
+        paint,
+      );
+      startY += dashHeight + dashSpace;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedLinePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _DestinationPinPainter extends CustomPainter {
+  const _DestinationPinPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final radius = w * 0.42;
+    final center = Offset(w / 2, radius + 1);
+
+    final pinPath = Path()
+      ..addOval(Rect.fromCircle(center: center, radius: radius))
+      ..moveTo(center.dx - radius * 0.78, center.dy + radius * 0.55)
+      ..lineTo(w / 2, h)
+      ..lineTo(center.dx + radius * 0.78, center.dy + radius * 0.55)
+      ..close();
+
+    canvas.drawPath(
+      pinPath,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.fill,
+    );
+
+    canvas.drawCircle(
+      center,
+      radius * 0.42,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.fill,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _DestinationPinPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

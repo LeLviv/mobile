@@ -38,4 +38,10 @@ abstract final class AppAssets {
 
   static const bolt = 'assets/images/bolt.svg';
   static const boltOff = 'assets/images/bolt_off.svg';
+
+  static const markerTram = '$_images/marker_tram.svg';
+  static const markerBus = '$_images/marker_bus.svg';
+  static const markerTrolleybus = '$_images/marker_trolleybus.svg';
+  static const markerStop = '$_images/marker_stop.svg';
+  static const markerStopInactive = '$_images/marker_stop_inactive.svg';
 }

@@ -1,9 +1,13 @@
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/core/constants/app_assets.dart';
 import 'package:mobile/core/constants/app_location.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/map/controllers/transport_map_controller.dart';
+import 'package:mobile/features/map/models/route_dto.dart';
+import 'package:mobile/features/map/models/route_geometry_dto.dart';
 import 'package:mobile/features/map/models/vehicle_feed.dart';
 import 'package:mobile/features/map/widgets/vehicle_details_sheet.dart';
 import 'package:mobile/features/map/widgets/vehicle_marker.dart';
@@ -26,6 +30,9 @@ class TransportMapView extends StatefulWidget {
 
 class _TransportMapViewState extends State<TransportMapView> {
   String? _activeStopKey;
+
+  bool get _hasTwoStationFilter =>
+      widget.controller.fromStop != null && widget.controller.toStop != null;
 
   void _showVehiclePopup(VehiclePosition vehicle) {
     final routeId = vehicle.trip?.routeId;
@@ -89,8 +96,27 @@ class _TransportMapViewState extends State<TransportMapView> {
     return lines;
   }
 
+  List<StopDto> _stopsToDisplay() {
+    if (_hasTwoStationFilter) {
+      final from = widget.controller.fromStop!;
+      final to = widget.controller.toStop!;
+      final result = <StopDto>[];
+      if (from.lat != null && from.lon != null) {
+        result.add(from);
+      }
+      final isSameStop =
+          (from.stopId.isNotEmpty && from.stopId == to.stopId) ||
+          (from.lat == to.lat && from.lon == to.lon);
+      if (!isSameStop && to.lat != null && to.lon != null) {
+        result.add(to);
+      }
+      return result;
+    }
+    return widget.controller.visibleStops;
+  }
+
   List<Marker> _buildStopMarkers() {
-    final stops = widget.controller.visibleStops;
+    final stops = _stopsToDisplay();
     const double pinWidth = 26.0;
     const double pinHeight = 32.5;
 
@@ -164,12 +190,22 @@ class _TransportMapViewState extends State<TransportMapView> {
     return widget.controller.filteredVehicles
         .map((vehicle) {
           final pos = vehicle.position!;
+          final routeId = vehicle.trip?.routeId;
+          final route = routeId != null
+              ? widget.controller.routesById[routeId]
+              : null;
+          final shortName = route?.routeShortName?.trim();
+
           return Marker(
             point: LatLng(pos.latitude!, pos.longitude!),
-            width: 34,
-            height: 34,
+            width: 46,
+            height: 46,
             child: VehicleMarker(
+              category: route?.category ?? TransportCategory.bus,
               bearingDegrees: pos.bearingDegrees,
+              routeLabel: (shortName != null && shortName.isNotEmpty)
+                  ? shortName
+                  : null,
               onTap: widget.interactive
                   ? () => _showVehiclePopup(vehicle)
                   : () {},
@@ -184,6 +220,9 @@ class _TransportMapViewState extends State<TransportMapView> {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
+        final shouldRenderStops =
+            _hasTwoStationFilter || widget.controller.showStops;
+
         return FlutterMap(
           options: MapOptions(
             initialCenter: AppLocation.lvivCenter,
@@ -199,6 +238,7 @@ class _TransportMapViewState extends State<TransportMapView> {
               bounds: AppLocation.lvivBounds,
             ),
             onTap: (_, _) {
+              FocusManager.instance.primaryFocus?.unfocus();
               if (_activeStopKey != null) {
                 setState(() => _activeStopKey = null);
               }
@@ -210,8 +250,7 @@ class _TransportMapViewState extends State<TransportMapView> {
               userAgentPackageName: 'com.lelviv.mobile',
             ),
             PolylineLayer(polylines: _buildRoutePolylines()),
-            if (widget.controller.showStops)
-              MarkerLayer(markers: _buildStopMarkers()),
+            if (shouldRenderStops) MarkerLayer(markers: _buildStopMarkers()),
             MarkerLayer(markers: _buildVehicleMarkers()),
             Padding(
               padding: EdgeInsets.only(bottom: widget.attributionBottomPadding),
@@ -241,7 +280,12 @@ class _StopPinIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(size: Size(width, height), painter: _StopPinPainter());
+    return SvgPicture.asset(
+      AppAssets.markerStop,
+      width: width,
+      height: height,
+      fit: BoxFit.contain,
+    );
   }
 }
 
