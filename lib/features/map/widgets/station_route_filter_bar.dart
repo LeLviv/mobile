@@ -131,7 +131,8 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
       await widget.controller.clearStationFilter();
     } else {
       await widget.controller.clearStationFilter();
-      if (_fromTextController.text.isEmpty && widget.controller.toStop != null) {
+      if (_fromTextController.text.isEmpty &&
+          widget.controller.toStop != null) {
         await widget.controller.setToStop(widget.controller.toStop!);
       } else if (_toTextController.text.isEmpty &&
           widget.controller.fromStop != null) {
@@ -158,7 +159,9 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 decoration: BoxDecoration(
-                  color: _cardBackground.withValues(alpha: focused ? 0.98 : 0.86),
+                  color: _cardBackground.withValues(
+                    alpha: focused ? 0.98 : 0.86,
+                  ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: _accentTerracotta.withValues(
@@ -221,7 +224,7 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                             hintColor: _hintColor,
                             accentColor: _accentTerracotta,
                             isLoading:
-                            isLoading && _activeField == _StationField.from,
+                                isLoading && _activeField == _StationField.from,
                             onChanged: (v) =>
                                 _onQueryChanged(_StationField.from, v),
                             onClear: () => _clearField(_StationField.from),
@@ -238,7 +241,7 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                             hintColor: _hintColor,
                             accentColor: _accentTerracotta,
                             isLoading:
-                            isLoading && _activeField == _StationField.to,
+                                isLoading && _activeField == _StationField.to,
                             onChanged: (v) =>
                                 _onQueryChanged(_StationField.to, v),
                             onClear: () => _clearField(_StationField.to),
@@ -386,11 +389,7 @@ class _StationPillInput extends StatelessWidget {
               onTap: onClear,
               child: Padding(
                 padding: const EdgeInsets.all(4),
-                child: Icon(
-                  Icons.close_rounded,
-                  size: 16,
-                  color: accentColor,
-                ),
+                child: Icon(Icons.close_rounded, size: 16, color: accentColor),
               ),
             ),
         ],
