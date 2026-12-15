@@ -288,35 +288,3 @@ class _StopPinIcon extends StatelessWidget {
     );
   }
 }
-
-class _StopPinPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final radius = w * 0.42;
-    final center = Offset(w / 2, radius + 1);
-
-    final pinPath = Path()
-      ..addOval(Rect.fromCircle(center: center, radius: radius))
-      ..moveTo(center.dx - radius * 0.78, center.dy + radius * 0.55)
-      ..lineTo(w / 2, h)
-      ..lineTo(center.dx + radius * 0.78, center.dy + radius * 0.55)
-      ..close();
-
-    canvas.drawShadow(pinPath, Colors.black38, 2.0, false);
-
-    final redPaint = Paint()
-      ..color = const Color(0xFFF4362C)
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(pinPath, redPaint);
-
-    final innerPaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, radius * 0.52, innerPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
