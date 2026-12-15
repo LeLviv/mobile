@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/core/constants/app_assets.dart';
 import 'package:mobile/core/constants/app_strings.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/map/controllers/transport_map_controller.dart';
@@ -27,7 +29,7 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
   _StationField? _activeField;
   List<StopDto> _suggestions = const [];
 
-  static const Color _accentTerracotta = Color(0xFFD95338);
+  static const Color _accentTerracotta = Color(0xFFD64027);
   static const Color _cardBackground = Color(0xFFFDF1EC);
   static const Color _inputFill = Color(0xFFFAF3F0);
   static const Color _inputBorder = Color(0xFFB5AEAB);
@@ -131,8 +133,7 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
       await widget.controller.clearStationFilter();
     } else {
       await widget.controller.clearStationFilter();
-      if (_fromTextController.text.isEmpty &&
-          widget.controller.toStop != null) {
+      if (_fromTextController.text.isEmpty && widget.controller.toStop != null) {
         await widget.controller.setToStop(widget.controller.toStop!);
       } else if (_toTextController.text.isEmpty &&
           widget.controller.fromStop != null) {
@@ -159,9 +160,7 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 decoration: BoxDecoration(
-                  color: _cardBackground.withValues(
-                    alpha: focused ? 0.98 : 0.86,
-                  ),
+                  color: _cardBackground.withValues(alpha: focused ? 0.98 : 0.86),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: _accentTerracotta.withValues(
@@ -187,23 +186,23 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          CustomPaint(
-                            size: const Size(18, 18),
-                            painter: _NavigationArrowPainter(
-                              color: _accentTerracotta,
-                            ),
+                          SvgPicture.asset(
+                            AppAssets.routeArrow,
+                            width: 20,
+                            height: 18,
+                            fit: BoxFit.contain,
                           ),
                           const SizedBox(height: 3),
                           CustomPaint(
-                            size: const Size(2, 16),
+                            size: const Size(2, 15),
                             painter: _DashedLinePainter(color: _hintColor),
                           ),
                           const SizedBox(height: 3),
-                          CustomPaint(
-                            size: const Size(18, 20),
-                            painter: _DestinationPinPainter(
-                              color: _accentTerracotta,
-                            ),
+                          SvgPicture.asset(
+                            AppAssets.routePin,
+                            width: 16,
+                            height: 23,
+                            fit: BoxFit.contain,
                           ),
                         ],
                       ),
@@ -224,7 +223,7 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                             hintColor: _hintColor,
                             accentColor: _accentTerracotta,
                             isLoading:
-                                isLoading && _activeField == _StationField.from,
+                            isLoading && _activeField == _StationField.from,
                             onChanged: (v) =>
                                 _onQueryChanged(_StationField.from, v),
                             onClear: () => _clearField(_StationField.from),
@@ -241,7 +240,7 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                             hintColor: _hintColor,
                             accentColor: _accentTerracotta,
                             isLoading:
-                                isLoading && _activeField == _StationField.to,
+                            isLoading && _activeField == _StationField.to,
                             onChanged: (v) =>
                                 _onQueryChanged(_StationField.to, v),
                             onClear: () => _clearField(_StationField.to),
@@ -389,42 +388,17 @@ class _StationPillInput extends StatelessWidget {
               onTap: onClear,
               child: Padding(
                 padding: const EdgeInsets.all(4),
-                child: Icon(Icons.close_rounded, size: 16, color: accentColor),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 16,
+                  color: accentColor,
+                ),
               ),
             ),
         ],
       ),
     );
   }
-}
-
-class _NavigationArrowPainter extends CustomPainter {
-  const _NavigationArrowPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final path = Path()
-      ..moveTo(w * 0.92, h * 0.08)
-      ..lineTo(w * 0.08, h * 0.44)
-      ..lineTo(w * 0.46, h * 0.54)
-      ..lineTo(w * 0.56, h * 0.92)
-      ..close();
-
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _NavigationArrowPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 class _DashedLinePainter extends CustomPainter {
@@ -456,45 +430,5 @@ class _DashedLinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DashedLinePainter oldDelegate) =>
-      oldDelegate.color != color;
-}
-
-class _DestinationPinPainter extends CustomPainter {
-  const _DestinationPinPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final radius = w * 0.42;
-    final center = Offset(w / 2, radius + 1);
-
-    final pinPath = Path()
-      ..addOval(Rect.fromCircle(center: center, radius: radius))
-      ..moveTo(center.dx - radius * 0.78, center.dy + radius * 0.55)
-      ..lineTo(w / 2, h)
-      ..lineTo(center.dx + radius * 0.78, center.dy + radius * 0.55)
-      ..close();
-
-    canvas.drawPath(
-      pinPath,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.fill,
-    );
-
-    canvas.drawCircle(
-      center,
-      radius * 0.42,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.fill,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _DestinationPinPainter oldDelegate) =>
       oldDelegate.color != color;
 }
