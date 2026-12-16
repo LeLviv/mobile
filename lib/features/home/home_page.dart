@@ -8,7 +8,7 @@ import '../../core/profile/profile_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_text_styles.dart';
-import '../../core/widgets/app_card.dart';
+import 'widgets/power_outages_card.dart';
 import 'data/weather_repository.dart';
 import 'data/weather_texts.dart';
 import 'models/weather_info.dart';
@@ -26,6 +26,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   static const String _userName = "Прізвище Ім'я";
   static const Duration _refreshInterval = Duration(minutes: 10);
+  final _outagesKey = GlobalKey<PowerOutagesSectionState>();
 
   final WeatherRepository _weatherRepository = WeatherRepository();
   late Future<WeatherInfo> _weather;
@@ -78,9 +79,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<void> _onRefresh() async {
     final future = _weatherRepository.fetchCurrent();
     setState(() => _weather = future);
-    try {
-      await future;
-    } catch (_) {}
+    await Future.wait([
+      future.then((_) {}, onError: (_) {}),
+      _outagesKey.currentState?.reload() ?? Future.value(),
+    ]);
   }
 
   Widget _buildWeather() {
@@ -153,7 +155,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           const SizedBox(height: AppDimens.homeAlertToWeatherGap),
           _buildWeather(),
           const SizedBox(height: AppDimens.homeWeatherToOutagesGap),
-          const AppCard(solid: true, height: AppDimens.homeOutagesCardHeight),
+          PowerOutagesSection(key: _outagesKey),
         ],
       ),
     );

@@ -12,8 +12,8 @@ abstract final class AppDimens {
   static const double formFieldGap = 8;
 
   static const double homeHeaderToAlertGap = 28;
-  static const double homeAlertToWeatherGap = 60;
-  static const double homeWeatherToOutagesGap = 60;
+  static const double homeAlertToWeatherGap = 30;
+  static const double homeWeatherToOutagesGap = 30;
   static const double homeCardRadius = 36;
   static const double homeAlertCardHeight = 140;
   static const double homeWeatherCardSize = 160;
@@ -123,9 +123,9 @@ abstract final class AppDimens {
   static const double authLoginButtonHeightFactor = 0.062;
   static const double authLoginButtonHeightMin = 44;
   static const double authLoginButtonHeightMax = 56;
-  static const double authLoginHeaderTopFactor = -0.06;
-  static const double authLoginFormTopFactor = 1.33;
-  static const double authLoginMaxFormTopHeightFactor = 0.60;
+  static const double authLoginHeaderTopFactor = -0.036;
+  static const double authLoginFormTopFactor = 1.28;
+  static const double authLoginMaxFormTopHeightFactor = 0.57;
 
   static const double authRegisterTitleScale = 0.085;
   static const double authRegisterTitleMin = 26;

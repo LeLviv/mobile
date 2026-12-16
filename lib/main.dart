@@ -2,6 +2,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/core/notifications/notification_service.dart';
+
+import 'dart:async';
+
+import 'package:mobile/features/map/map_screen.dart';
+import 'package:mobile/firebase_options.dart';
 
 import 'core/constants/app_routes.dart';
 import 'core/theme/app_theme.dart';
@@ -12,7 +18,6 @@ import 'features/chatbot/chatbot_page.dart';
 import 'features/home/main_screen.dart';
 import 'features/settings/user_settings_screen.dart';
 import 'features/splash/splash_screen.dart';
-import 'firebase_options.dart';
 
 class AppScrollBehavior extends MaterialScrollBehavior {
   @override
@@ -27,6 +32,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingHandler);
+  await NotificationService.instance.initializeLocalNotifications();
   LvivTime.init();
 
   runApp(
@@ -41,6 +47,7 @@ Future<void> main() async {
         AppRoutes.register: (_) => const RegisterScreen(),
         AppRoutes.home: (_) => const MainScreen(),
         AppRoutes.usersettings: (_) => const UserSettingsScreen(),
+        AppRoutes.map: (_) => const TransportPage(),
         AppRoutes.chatbot: (_) => const ChatbotPage(),
       },
     ),

@@ -43,7 +43,6 @@ abstract final class AppStrings {
   static const String greeting = 'вітаємо,';
   static const String alertMapButton = 'переглянути карту тривог';
   static const String weatherDetails = 'деталі';
-  static const String outagesTitle = 'Відключення світла';
   static const String outagesEmpty = 'Відключень не заплановано';
   static const String navTransport = 'рух';
   static const String navNews = 'новини';
@@ -144,4 +143,37 @@ abstract final class AppStrings {
   static const eventsEmpty = 'Подій не знайдено';
   static const eventsLoadError =
       'Не вдалося завантажити події. Натисніть, щоб повторити';
+
+  // Map & Transport
+  static const String mapRoute = 'Маршрут';
+  static const String mapSpeed = 'Швидкість';
+  static const String mapSpeedUnitKmh = 'км/год';
+
+  static const String mapTrams = 'трамваї';
+  static const String mapBuses = 'автобуси';
+  static const String mapTrolleybuses = 'тролейбуси';
+  static const String mapStops = 'зупинка';
+
+  static const String mapTramsTitle = 'Трамваї';
+  static const String mapBusesTitle = 'Автобуси';
+  static const String mapTrolleybusesTitle = 'Тролейбуси';
+
+  static const String mapClear = 'Очистити';
+  static const String mapSearchRouteHint = 'Пошук маршруту...';
+  static const String mapRoutesNotFound = 'Маршрути не знайдено';
+  static const String mapDone = 'Готово';
+  static const String mapApply = 'Застосувати';
+
+  static const String mapFromStopHint = 'Звідки';
+  static const String mapToStopHint = 'Куди';
+  static const String mapClearStationsTooltip = 'Очистити зупинки';
+  static const String mapNoConnectingRoutes = 'Немає маршрутів між зупинками';
+
+  static const String outagesTitle = 'графіки світла';
+  static const String outagesHasPower = 'є світло';
+  static const String outagesNoPower = 'немає світла';
+  static const String outagesNoGroups =
+      'Оберіть групу відключень у налаштуваннях';
+  static const String outagesLoadError =
+      'Не вдалося завантажити графіки. Натисніть, щоб повторити';
 }

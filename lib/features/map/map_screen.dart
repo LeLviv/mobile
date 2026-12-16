@@ -1,0 +1,116 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:mobile/core/theme/app_dimens.dart';
+import 'package:mobile/features/map/controllers/transport_map_controller.dart';
+import 'package:mobile/features/map/expanded_map_screen.dart';
+import 'package:mobile/features/map/services/vehicle_service.dart';
+import 'package:mobile/features/map/widgets/transport_map_view.dart';
+
+typedef MapPage = TransportPage;
+
+class TransportPage extends StatefulWidget {
+  const TransportPage({super.key, this.vehicleService});
+
+  final VehicleService? vehicleService;
+
+  @override
+  State<TransportPage> createState() => _TransportPageState();
+}
+
+class _TransportPageState extends State<TransportPage> {
+  late final TransportMapController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TransportMapController(vehicleService: widget.vehicleService)
+      ..init();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _openExpandedMap() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ExpandedMapScreen(controller: _controller),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomNavClearance =
+        AppDimens.navHeight + (AppDimens.navMargin * 2) + 10;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppDimens.screenPadding,
+        12,
+        AppDimens.screenPadding,
+        bottomNavClearance,
+      ),
+      child: Column(
+        children: [
+          // Reserved top section for LeoCard (implemented by another developer)
+          const Expanded(flex: 11, child: SizedBox.expand()),
+          const SizedBox(height: 12),
+          // Contracted live-updating map card
+          Expanded(
+            flex: 10,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 10,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: TransportMapView(
+                        controller: _controller,
+                        interactive: false,
+                        attributionBottomPadding: 4,
+                      ),
+                    ),
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: Material(
+                        color: Colors.white,
+                        elevation: 3,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: _openExpandedMap,
+                          child: const SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Icon(
+                              Icons.crop_free_rounded,
+                              color: Color(0xFFD95338),
+                              size: 26,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
