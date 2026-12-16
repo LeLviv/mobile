@@ -224,38 +224,9 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             if (FeatureFlags.showGoogleAuth) ...[
               SizedBox(height: sectionGap),
-              FractionallySizedBox(
-                widthFactor: 0.55,
-                child: SizedBox(
-                  height: s.w(0.12),
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    style:
-                        OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.fieldFill,
-                          foregroundColor: AppColors.primary,
-                          shape: const StadiumBorder(),
-                        ).copyWith(
-                          side: WidgetStateProperty.resolveWith((states) {
-                            if (states.contains(WidgetState.pressed) ||
-                                states.contains(WidgetState.focused)) {
-                              return const BorderSide(
-                                color: AppColors.primary,
-                                width: 2,
-                              );
-                            }
-                            return BorderSide.none;
-                          }),
-                        ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        AppStrings.loginWithGoogle,
-                        style: TextStyle(fontSize: s.font(0.04)),
-                      ),
-                    ),
-                  ),
-                ),
+              AuthGoogleButton(
+                label: AppStrings.loginWithGoogle,
+                onPressed: () {},
               ),
             ],
             SizedBox(height: sectionGap),

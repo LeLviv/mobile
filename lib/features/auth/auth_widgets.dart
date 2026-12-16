@@ -184,3 +184,46 @@ class AuthPrimaryButton extends StatelessWidget {
     );
   }
 }
+
+/// Shared Google authentication button for login and registration screens.
+class AuthGoogleButton extends StatelessWidget {
+  const AuthGoogleButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScale(context);
+    return FractionallySizedBox(
+      widthFactor: 0.55,
+      child: SizedBox(
+        height: s.w(0.12),
+        child: OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: AppColors.fieldFill,
+            foregroundColor: AppColors.primary,
+            shape: const StadiumBorder(),
+          ).copyWith(
+            side: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.pressed) ||
+                  states.contains(WidgetState.focused)) {
+                return const BorderSide(color: AppColors.primary, width: 2);
+              }
+              return BorderSide.none;
+            }),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, style: TextStyle(fontSize: s.font(0.04))),
+          ),
+        ),
+      ),
+    );
+  }
+}
