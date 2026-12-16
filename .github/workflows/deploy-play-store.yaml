@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - develop
+      - feature/LEV-163-prepare-for-publish
   workflow_dispatch:
 
 concurrency:
