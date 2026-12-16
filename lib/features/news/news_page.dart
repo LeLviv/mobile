@@ -3,12 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
-import '../../core/widgets/profile_header.dart';
+import '../../core/widgets/feed_page.dart';
 import 'controller/news_controller.dart';
 import 'data/news_repository.dart';
 import 'data/news_repository_factory.dart';
-import 'widgets/news_card.dart';
+import 'models/news_item.dart';
 import 'news_detail_page.dart';
+import 'widgets/news_card.dart';
 
 class NewsPage extends StatefulWidget {
   final NewsRepository? repository;
@@ -37,88 +38,33 @@ class _NewsPageState extends State<NewsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      color: AppColors.homePrimary,
+    return FeedPage<NewsItem>(
+      listenable: _controller,
       onRefresh: _controller.load,
-      child: ListenableBuilder(
-        listenable: _controller,
-        builder: (context, _) {
-          return ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppDimens.homeScreenPadding,
-              AppDimens.homeScreenPadding,
-              AppDimens.homeScreenPadding,
-              AppDimens.homeListBottomPadding,
-            ),
-            children: [
-              const ProfileHeader(),
-              const SizedBox(height: 20),
-              Text(
-                AppStrings.newsTitle.toUpperCase(),
-                style: const TextStyle(
-                  color: AppColors.homePrimary,
-                  fontSize: 32,
-                ),
-              ),
-              const SizedBox(height: 14),
-              ..._buildContent(),
-            ],
-          );
-        },
+      headerBuilder: (_) => [
+        Text(
+          AppStrings.newsTitle.toUpperCase(),
+          style: const TextStyle(color: AppColors.homePrimary, fontSize: 32),
+        ),
+        const SizedBox(height: 14),
+      ],
+      isLoading: () => _controller.isLoading,
+      hasError: () => _controller.hasError,
+      errorText: AppStrings.newsLoadError,
+      emptyText: AppStrings.newsEmpty,
+      items: () => _controller.items,
+      itemGap: AppDimens.newsCardGap,
+      itemBuilder: (context, item) => NewsCard(
+        item: item,
+        onSaveTap: () => _controller.toggleSaved(item),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                NewsDetailPage(controller: _controller, itemId: item.id),
+          ),
+        ),
       ),
     );
-  }
-
-  List<Widget> _buildContent() {
-    if (_controller.isLoading) {
-      return const [
-        Padding(
-          padding: EdgeInsets.only(top: 40),
-          child: Center(
-            child: CircularProgressIndicator(color: AppColors.homePrimary),
-          ),
-        ),
-      ];
-    }
-
-    if (_controller.hasError) {
-      return [
-        GestureDetector(
-          onTap: _controller.load,
-          child: const Padding(
-            padding: EdgeInsets.only(top: 40),
-            child: Text(AppStrings.newsLoadError, textAlign: TextAlign.center),
-          ),
-        ),
-      ];
-    }
-
-    final items = _controller.items;
-    if (items.isEmpty) {
-      return const [
-        Padding(
-          padding: EdgeInsets.only(top: 40),
-          child: Text(AppStrings.newsEmpty, textAlign: TextAlign.center),
-        ),
-      ];
-    }
-
-    return [
-      for (final item in items) ...[
-        NewsCard(
-          item: item,
-          onSaveTap: () => _controller.toggleSaved(item),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) =>
-                  NewsDetailPage(controller: _controller, itemId: item.id),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppDimens.newsCardGap),
-      ],
-    ];
   }
 }
