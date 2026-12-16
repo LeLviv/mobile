@@ -1,9 +1,9 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/widgets/bookmark_button.dart';
+import '../../../core/widgets/smart_image.dart';
 import '../models/news_item.dart';
 
 class NewsCard extends StatelessWidget {
@@ -105,58 +105,16 @@ class _Photo extends StatelessWidget {
 
   const _Photo({required this.item, required this.onSaveTap});
 
-  static const double _buttonSize = 44;
-  static const double _iconWidth = 17;
-  static const double _iconHeight = 22;
-
   @override
   Widget build(BuildContext context) {
-    const placeholder = ColoredBox(color: AppColors.hint);
-
-    final Widget image;
-    if (item.imageAsset != null) {
-      image = Image.asset(
-        item.imageAsset!,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => placeholder,
-      );
-    } else if (item.imageUrl != null) {
-      image = Image.network(
-        item.imageUrl!,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => placeholder,
-        loadingBuilder: (_, child, progress) =>
-            progress == null ? child : placeholder,
-      );
-    } else {
-      image = placeholder;
-    }
-
     return Stack(
       fit: StackFit.expand,
       children: [
-        image,
+        SmartImage(asset: item.imageAsset, url: item.imageUrl),
         Positioned(
           right: 8,
           bottom: 8,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onSaveTap,
-            child: Container(
-              width: _buttonSize,
-              height: _buttonSize,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: AppColors.homePrimary,
-                shape: BoxShape.circle,
-              ),
-              child: SvgPicture.asset(
-                item.isSaved ? AppAssets.bookmarkFilled : AppAssets.bookmark,
-                width: _iconWidth,
-                height: _iconHeight,
-              ),
-            ),
-          ),
+          child: BookmarkButton(saved: item.isSaved, onTap: onSaveTap),
         ),
       ],
     );

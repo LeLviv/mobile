@@ -2,16 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-class SavedEventsStorage {
-  static const _key = 'saved_event_ids';
-
+class SavedIdsStorage {
+  final String key;
   final FlutterSecureStorage _storage;
 
-  SavedEventsStorage({FlutterSecureStorage? storage})
+  SavedIdsStorage(this.key, {FlutterSecureStorage? storage})
     : _storage = storage ?? const FlutterSecureStorage();
 
   Future<Set<String>> read() async {
-    final raw = await _storage.read(key: _key);
+    final raw = await _storage.read(key: key);
     if (raw == null || raw.isEmpty) return {};
     try {
       final list = jsonDecode(raw);
@@ -27,8 +26,8 @@ class SavedEventsStorage {
     } else {
       ids.remove(id);
     }
-    await _storage.write(key: _key, value: jsonEncode(ids.toList()));
+    await _storage.write(key: key, value: jsonEncode(ids.toList()));
   }
 
-  Future<void> clear() => _storage.delete(key: _key);
+  Future<void> clear() => _storage.delete(key: key);
 }

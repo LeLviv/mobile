@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
-import '../../core/profile/profile_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
-import '../home/widgets/home_header.dart';
+import '../../core/widgets/profile_header.dart';
 import 'controller/events_controller.dart';
 import 'data/events_repository.dart';
 import 'data/events_repository_factory.dart';
@@ -79,22 +77,7 @@ class _EventsPageState extends State<EventsPage> {
               AppDimens.homeListBottomPadding,
             ),
             children: [
-              ListenableBuilder(
-                listenable: ProfileController.instance,
-                builder: (context, _) {
-                  final profile = ProfileController.instance;
-                  return HomeHeader(
-                    userName: profile.name.isEmpty
-                        ? AppStrings.settingsDefaultName
-                        : profile.name,
-                    avatar: profile.avatar,
-                    avatarUrl: profile.avatarUrl,
-                    onNotificationsTap: () {},
-                    onAvatarTap: () =>
-                        Navigator.pushNamed(context, AppRoutes.usersettings),
-                  );
-                },
-              ),
+              const ProfileHeader(),
               const SizedBox(height: 20),
               EventsSearchField(onChanged: _controller.setQuery),
               const SizedBox(height: 14),

@@ -1,13 +1,15 @@
 import '../../../core/constants/app_assets.dart';
+import '../../../core/storage/saved_ids_storage.dart';
 import '../models/news_item.dart';
 import 'news_repository.dart';
-import 'saved_news_storage.dart';
 
 class MockNewsRepository implements NewsRepository {
-  final SavedNewsStorage _saved;
+  static const _savedKey = 'saved_news_ids';
 
-  MockNewsRepository({SavedNewsStorage? savedStorage})
-    : _saved = savedStorage ?? SavedNewsStorage();
+  final SavedIdsStorage _saved;
+
+  MockNewsRepository({SavedIdsStorage? savedStorage})
+    : _saved = savedStorage ?? SavedIdsStorage(_savedKey);
 
   static const _items = <NewsItem>[
     NewsItem(
