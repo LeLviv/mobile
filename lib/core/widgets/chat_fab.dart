@@ -1,8 +1,10 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../config/app_config.dart';
 import '../constants/app_assets.dart';
 import '../constants/app_routes.dart';
+import '../dev_tools/dev_menu_sheet.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 
@@ -31,6 +33,7 @@ class ChatFab extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: () => Navigator.pushNamed(context, AppRoutes.chatbot),
+          onLongPress: AppConfig.isDev ? () => showDevMenu(context) : null,
           child: Center(
             child: SvgPicture.asset(
               AppAssets.chatPaw,
