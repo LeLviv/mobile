@@ -71,19 +71,20 @@ jobs:
           tracks: internal # internal | alpha | beta | production
           status: completed # use 'draft' if the app has never been published yet
 
-      - name: Upload AAB to Internal App Sharing
-        id: internal_sharing
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: ua.lelviv.app
-          releaseFiles: build/app/outputs/bundle/prodRelease/app-prod-release.aab
-          tracks: internalsharing
+      # Uncomment after the first release passes Google Play review
+      # - name: Upload AAB to Internal App Sharing
+      #   id: internal_sharing
+      #   uses: r0adkll/upload-google-play@v1
+      #   with:
+      #     serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+      #     packageName: ua.lelviv.app
+      #     releaseFiles: build/app/outputs/bundle/prodRelease/app-prod-release.aab
+      #     tracks: internalsharing
 
       - name: Publish APK to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          INTERNAL_SHARING_URL: ${{ steps.internal_sharing.outputs.internalSharingDownloadUrl }}
+          # INTERNAL_SHARING_URL: ${{ steps.internal_sharing.outputs.internalSharingDownloadUrl }}
         run: |
           VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
           BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 3))
@@ -91,6 +92,5 @@ jobs:
           gh release create "$TAG" \
             build/app/outputs/flutter-apk/app-prod-release.apk \
             --title "Internal $TAG" \
-            --notes "Google Play Internal App Sharing: ${INTERNAL_SHARING_URL}" \
             --generate-notes \
             --prerelease
