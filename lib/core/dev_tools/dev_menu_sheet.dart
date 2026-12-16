@@ -114,19 +114,20 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
 
     setState(() => _urlError = null);
     await _service.applyBaseUrl(preset: _selectedPreset, url: raw);
-    await _loadTokensAndTopics();
-    _showSnack('Base URL оновлено: ${AppConfig.apiBaseUrl}');
+    if (!mounted) return;
+    _restartToSplash();
   }
 
   Future<void> _resetUrl() async {
     await _service.resetBaseUrl();
-    setState(() {
-      _selectedPreset = DevEnvironmentPreset.defaultEnv;
-      _urlController.text = AppConfig.apiBaseUrl;
-      _urlError = null;
-    });
-    await _loadTokensAndTopics();
-    _showSnack('Base URL скинуто до значення за замовчуванням');
+    if (!mounted) return;
+    _restartToSplash();
+  }
+
+  void _restartToSplash() {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.pushNamedAndRemoveUntil(AppRoutes.splash, (_) => false);
   }
 
   @override
