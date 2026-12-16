@@ -220,6 +220,11 @@ flutter build apk --release --flavor prod \
 ```
 Output: `build/app/outputs/flutter-apk/app-prod-release.apk`
 
+**Run release on a connected device:**
+```bash
+flutter run --release --flavor prod --dart-define-from-file=.env.prod
+```
+
 *(You can replace `--dart-define=API_BASE_URL=...` with `--dart-define-from-file=.env.prod`.)*
 
 ---
