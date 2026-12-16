@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/feature_flags.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/storage/token_storage.dart';
@@ -265,6 +266,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
             ),
+            if (FeatureFlags.showGoogleAuth) ...[
+              SizedBox(height: sectionGap),
+              FractionallySizedBox(
+                widthFactor: 0.55,
+                child: SizedBox(
+                  height: s.w(0.12),
+                  child: OutlinedButton(
+                    onPressed: () {},
+                    style:
+                        OutlinedButton.styleFrom(
+                          backgroundColor: AppColors.fieldFill,
+                          foregroundColor: AppColors.primary,
+                          shape: const StadiumBorder(),
+                        ).copyWith(
+                          side: WidgetStateProperty.resolveWith((states) {
+                            if (states.contains(WidgetState.pressed) ||
+                                states.contains(WidgetState.focused)) {
+                              return const BorderSide(
+                                color: AppColors.primary,
+                                width: 2,
+                              );
+                            }
+                            return BorderSide.none;
+                          }),
+                        ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        AppStrings.registerWithGoogle,
+                        style: TextStyle(fontSize: s.font(0.04)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
             SizedBox(height: sectionGap),
             AuthPrimaryButton(
               label: AppStrings.registerButton,

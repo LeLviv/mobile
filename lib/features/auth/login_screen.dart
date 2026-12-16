@@ -8,6 +8,7 @@ import '../../core/widgets/app_message.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/feature_flags.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/network/user_info_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -221,6 +222,42 @@ class _LoginScreenState extends State<LoginScreen> {
               isLoading: _isLoading,
               onPressed: _login,
             ),
+            if (FeatureFlags.showGoogleAuth) ...[
+              SizedBox(height: sectionGap),
+              FractionallySizedBox(
+                widthFactor: 0.55,
+                child: SizedBox(
+                  height: s.w(0.12),
+                  child: OutlinedButton(
+                    onPressed: () {},
+                    style:
+                        OutlinedButton.styleFrom(
+                          backgroundColor: AppColors.fieldFill,
+                          foregroundColor: AppColors.primary,
+                          shape: const StadiumBorder(),
+                        ).copyWith(
+                          side: WidgetStateProperty.resolveWith((states) {
+                            if (states.contains(WidgetState.pressed) ||
+                                states.contains(WidgetState.focused)) {
+                              return const BorderSide(
+                                color: AppColors.primary,
+                                width: 2,
+                              );
+                            }
+                            return BorderSide.none;
+                          }),
+                        ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        AppStrings.loginWithGoogle,
+                        style: TextStyle(fontSize: s.font(0.04)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
             SizedBox(height: sectionGap),
             Align(
               alignment: Alignment.centerLeft,
