@@ -2,18 +2,16 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
-import '../../core/profile/profile_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/widgets/profile_header.dart';
 import 'widgets/power_outages_card.dart';
 import 'data/weather_repository.dart';
 import 'data/weather_texts.dart';
 import 'models/weather_info.dart';
 import 'widgets/alert_section.dart';
-import 'widgets/home_header.dart';
 import 'widgets/weather_card.dart';
 
 class HomePage extends StatefulWidget {
@@ -24,7 +22,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
-  static const String _userName = "Прізвище Ім'я";
   static const Duration _refreshInterval = Duration(minutes: 10);
   final _outagesKey = GlobalKey<PowerOutagesSectionState>();
 
@@ -133,23 +130,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           AppDimens.homeListBottomPadding,
         ),
         children: [
-          ListenableBuilder(
-            listenable: ProfileController.instance,
-            builder: (context, _) {
-              final name = ProfileController.instance.name;
-              final avatar = ProfileController.instance.avatar;
-              final avatarUrl = ProfileController.instance.avatarUrl;
-
-              return HomeHeader(
-                userName: name.isEmpty ? _userName : name,
-                avatar: avatar,
-                avatarUrl: avatarUrl,
-                onNotificationsTap: () {},
-                onAvatarTap: () =>
-                    Navigator.pushNamed(context, AppRoutes.usersettings),
-              );
-            },
-          ),
+          const ProfileHeader(),
           const SizedBox(height: AppDimens.homeHeaderToAlertGap),
           const AlertSection(),
           const SizedBox(height: AppDimens.homeAlertToWeatherGap),

@@ -46,4 +46,10 @@ abstract final class AppAssets {
   static const markerStopInactive = '$_images/marker_stop_inactive.svg';
   static const routeArrow = '$_images/route_arrow.svg';
   static const routePin = '$_images/route_pin.svg';
+
+  static const news1 = 'assets/images/news_1.jpg';
+  static const news2 = 'assets/images/news_2.jpg';
+  static const news3 = 'assets/images/news_3.jpg';
+  static const news4 = 'assets/images/news_4.jpg';
+  static const news5 = 'assets/images/news_5.jpg';
 }

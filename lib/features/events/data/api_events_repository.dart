@@ -3,26 +3,27 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../../core/network/api_endpoints.dart';
+import '../../../core/storage/saved_ids_storage.dart';
 import '../models/event.dart';
 import 'event_mapper.dart';
 import 'events_repository.dart';
-import 'saved_events_storage.dart';
 
 class ApiEventsRepository implements EventsRepository {
   static const _timeout = Duration(seconds: 15);
+  static const _savedKey = 'saved_event_ids';
 
   final http.Client _client;
   final bool _ownsClient;
-  final SavedEventsStorage _saved;
+  final SavedIdsStorage _saved;
   final Future<String?> Function()? tokenProvider;
 
   ApiEventsRepository({
     http.Client? client,
-    SavedEventsStorage? savedStorage,
+    SavedIdsStorage? savedStorage,
     this.tokenProvider,
   }) : _client = client ?? http.Client(),
        _ownsClient = client == null,
-       _saved = savedStorage ?? SavedEventsStorage();
+       _saved = savedStorage ?? SavedIdsStorage(_savedKey);
 
   Future<Map<String, String>> _headers() async {
     final token = await tokenProvider?.call();

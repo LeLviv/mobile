@@ -1,9 +1,9 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/widgets/bookmark_button.dart';
+import '../../../core/widgets/smart_image.dart';
 import '../models/event.dart';
 
 class EventCard extends StatelessWidget {
@@ -129,14 +129,8 @@ class _Poster extends StatelessWidget {
     required this.onSaveTap,
   });
 
-  static const double _buttonSize = 44;
-  static const double _iconWidth = 17;
-  static const double _iconHeight = 22;
-
   @override
   Widget build(BuildContext context) {
-    const placeholder = ColoredBox(color: AppColors.hint);
-
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -144,37 +138,12 @@ class _Poster extends StatelessWidget {
           borderRadius: const BorderRadius.horizontal(
             left: Radius.circular(EventCard._imageRadius),
           ),
-          child: imageUrl == null
-              ? placeholder
-              : Image.network(
-                  imageUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => placeholder,
-                  loadingBuilder: (_, child, progress) =>
-                      progress == null ? child : placeholder,
-                ),
+          child: SmartImage(url: imageUrl),
         ),
         Positioned(
           right: 8,
           bottom: 8,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onSaveTap,
-            child: Container(
-              width: _buttonSize,
-              height: _buttonSize,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: AppColors.homePrimary,
-                shape: BoxShape.circle,
-              ),
-              child: SvgPicture.asset(
-                saved ? AppAssets.bookmarkFilled : AppAssets.bookmark,
-                width: _iconWidth,
-                height: _iconHeight,
-              ),
-            ),
-          ),
+          child: BookmarkButton(saved: saved, onTap: onSaveTap),
         ),
       ],
     );
