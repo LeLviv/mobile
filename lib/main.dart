@@ -13,6 +13,9 @@ import 'package:mobile/firebase_options_prod.dart' as prod_firebase;
 
 import 'core/config/app_config.dart';
 import 'core/constants/app_routes.dart';
+import 'core/dev_tools/dev_logger.dart';
+import 'core/dev_tools/dev_menu_trigger.dart';
+import 'core/dev_tools/dev_tools_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/lviv_time.dart';
 import 'features/auth/login_screen.dart';
@@ -31,8 +34,14 @@ class AppScrollBehavior extends MaterialScrollBehavior {
   };
 }
 
+final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (AppConfig.isDev) {
+    DevLogger.instance.install();
+    await DevToolsService.instance.initialize();
+  }
   await NotificationService.instance.initializeLocalNotifications();
   LvivTime.init();
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
@@ -45,9 +54,16 @@ Future<void> main() async {
 
   runApp(
     MaterialApp(
+      navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       scrollBehavior: AppScrollBehavior(),
+      builder: AppConfig.isDev
+          ? (context, child) => DevMenuTrigger(
+              navigatorKey: _navigatorKey,
+              child: child ?? const SizedBox.shrink(),
+            )
+          : null,
       initialRoute: AppRoutes.splash,
       routes: {
         AppRoutes.splash: (_) => const SplashScreen(),

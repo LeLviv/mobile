@@ -1,0 +1,177 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../config/app_config.dart';
+import '../storage/token_storage.dart';
+import 'dev_logger.dart';
+
+enum DevEnvironmentPreset {
+  defaultEnv('Default (.env)'),
+  dev('Dev'),
+  stage('Stage'),
+  custom('Custom URL');
+
+  const DevEnvironmentPreset(this.label);
+
+  final String label;
+}
+
+/// Manages dev-only runtime configuration, token inspection, and cache clearing.
+/// Excluded from prod binaries via compile-time `AppConfig.isDev` tree-shaking.
+class DevToolsService {
+  DevToolsService._();
+
+  static final DevToolsService instance = DevToolsService._();
+
+  static const _keyBaseUrlOverride = 'dev_tools_api_base_url';
+  static const _keyPreset = 'dev_tools_env_preset';
+
+  static const String devPresetUrl = String.fromEnvironment(
+    'DEV_API_BASE_URL',
+    defaultValue: AppConfig.defaultApiBaseUrl,
+  );
+  static const String stagePresetUrl = String.fromEnvironment(
+    'STAGE_API_BASE_URL',
+    defaultValue: 'https://stage.lelviv.example.com',
+  );
+
+  DevEnvironmentPreset _currentPreset = DevEnvironmentPreset.defaultEnv;
+  DevEnvironmentPreset get currentPreset => _currentPreset;
+
+  Future<void> initialize() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedUrl = prefs.getString(_keyBaseUrlOverride);
+    final savedPresetName = prefs.getString(_keyPreset);
+
+    if (savedPresetName != null) {
+      _currentPreset = DevEnvironmentPreset.values.firstWhere(
+        (preset) => preset.name == savedPresetName,
+        orElse: () => DevEnvironmentPreset.defaultEnv,
+      );
+    }
+
+    if (savedUrl != null && savedUrl.isNotEmpty) {
+      AppConfig.setDevApiBaseUrlOverride(savedUrl);
+      DevLogger.instance.log('Loaded dev API Base URL override: $savedUrl');
+    }
+  }
+
+  String? presetUrlFor(DevEnvironmentPreset preset) {
+    return switch (preset) {
+      DevEnvironmentPreset.defaultEnv => AppConfig.defaultApiBaseUrl,
+      DevEnvironmentPreset.dev => devPresetUrl,
+      DevEnvironmentPreset.stage => stagePresetUrl,
+      DevEnvironmentPreset.custom => null,
+    };
+  }
+
+  String? validateUrl(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return 'URL не може бути порожнім';
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null ||
+        !(uri.isScheme('http') || uri.isScheme('https')) ||
+        uri.host.isEmpty) {
+      return 'Введіть коректний URL (http:// або https://)';
+    }
+    return null;
+  }
+
+  Future<void> applyBaseUrl({
+    required DevEnvironmentPreset preset,
+    required String url,
+  }) async {
+    final normalized = url.trim().replaceAll(RegExp(r'/+$'), '');
+    final prefs = await SharedPreferences.getInstance();
+
+    _currentPreset = preset;
+    await prefs.setString(_keyPreset, preset.name);
+
+    if (preset == DevEnvironmentPreset.defaultEnv) {
+      await prefs.remove(_keyBaseUrlOverride);
+      AppConfig.setDevApiBaseUrlOverride(null);
+      DevLogger.instance.log(
+        'Reset API Base URL to default: ${AppConfig.defaultApiBaseUrl}',
+      );
+    } else {
+      await prefs.setString(_keyBaseUrlOverride, normalized);
+      AppConfig.setDevApiBaseUrlOverride(normalized);
+      DevLogger.instance.log(
+        'Applied API Base URL (${preset.label}): $normalized',
+      );
+    }
+  }
+
+  Future<void> resetBaseUrl() async {
+    await applyBaseUrl(
+      preset: DevEnvironmentPreset.defaultEnv,
+      url: AppConfig.defaultApiBaseUrl,
+    );
+  }
+
+  Future<String?> getFcmToken() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return null;
+    }
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      DevLogger.instance.log('Fetched FCM token (${token?.length ?? 0} chars)');
+      return token;
+    } catch (e) {
+      DevLogger.instance.log(
+        'Failed to fetch FCM token: $e',
+        level: DevLogLevel.error,
+      );
+      return null;
+    }
+  }
+
+  Future<String?> readCurrentAuthToken() async {
+    try {
+      return await TokenStorage().read();
+    } catch (e) {
+      DevLogger.instance.log(
+        'Failed to read auth token: $e',
+        level: DevLogLevel.error,
+      );
+      return null;
+    }
+  }
+
+  Future<void> clearAuthTokens() async {
+    await TokenStorage().clearAll();
+    DevLogger.instance.log('Cleared all auth tokens from secure storage');
+  }
+
+  Future<void> clearSharedPreferences({bool keepDevOverride = true}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedUrl = keepDevOverride
+        ? prefs.getString(_keyBaseUrlOverride)
+        : null;
+    final savedPreset = keepDevOverride ? prefs.getString(_keyPreset) : null;
+
+    await prefs.clear();
+
+    if (savedUrl != null) {
+      await prefs.setString(_keyBaseUrlOverride, savedUrl);
+    }
+    if (savedPreset != null) {
+      await prefs.setString(_keyPreset, savedPreset);
+    }
+    DevLogger.instance.log('Cleared SharedPreferences');
+  }
+
+  void clearImageCache() {
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
+    DevLogger.instance.log('Cleared Flutter image cache');
+  }
+
+  Future<void> clearAllCache({bool keepDevOverride = true}) async {
+    await clearAuthTokens();
+    await clearSharedPreferences(keepDevOverride: keepDevOverride);
+    clearImageCache();
+  }
+}
