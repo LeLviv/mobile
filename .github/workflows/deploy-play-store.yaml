@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - develop
+    paths:
+      - 'lib/**'
+      - 'android/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
   workflow_dispatch:
 
 concurrency:
