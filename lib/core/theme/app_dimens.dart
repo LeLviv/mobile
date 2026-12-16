@@ -142,9 +142,9 @@ abstract final class AppDimens {
   static const double authRegisterButtonHeightFactor = 0.06;
   static const double authRegisterButtonHeightMin = 42;
   static const double authRegisterButtonHeightMax = 54;
-  static const double authRegisterHeaderTopFactor = -0.17;
-  static const double authRegisterFormTopFactor = 1.12;
-  static const double authRegisterMaxFormTopHeightFactor = 0.45;
+  static const double authRegisterHeaderTopFactor = -0.22;
+  static const double authRegisterFormTopFactor = 1.29;
+  static const double authRegisterMaxFormTopHeightFactor = 0.56;
 
   static const double authHeaderAspectRatio = 1188 / 886;
   static const double authMinFormTopHeightFactor = 0.30;
