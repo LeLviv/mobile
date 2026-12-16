@@ -21,12 +21,12 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _navIndex = FeatureFlags.showNews ? 2 : 1;
 
-  static const List<Widget> _pages = [
-    TransportPage(),
-    if (FeatureFlags.showNews) NewsPage(),
-    HomePage(),
-    EventsPage(),
-    FormsPage(),
+  late final List<Widget> _pages = [
+    const TransportPage(),
+    if (FeatureFlags.showNews) const NewsPage(),
+    const HomePage(),
+    const EventsPage(),
+    const FormsPage(),
   ];
 
   @override

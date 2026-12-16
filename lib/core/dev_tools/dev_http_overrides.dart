@@ -8,9 +8,11 @@ import 'dev_logger.dart';
 /// flavor and records method, URL, status code, duration, and error body
 /// snippets into [DevLogger].
 class DevHttpOverrides extends HttpOverrides {
-  DevHttpOverrides({HttpOverrides? previous}) : _previous = previous;
+  DevHttpOverrides({HttpOverrides? previous}) : super() {
+    _previous = previous;
+  }
 
-  final HttpOverrides? _previous;
+  late final HttpOverrides? _previous;
 
   static void install() {
     final current = HttpOverrides.current;
@@ -200,6 +202,7 @@ class _LoggingHttpClientRequest implements HttpClientRequest {
   });
 
   final HttpClientRequest _inner;
+  @override
   final String method;
   final Uri url;
   final Stopwatch stopwatch;
