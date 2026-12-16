@@ -15,10 +15,10 @@ class TokenStorage {
       _authTokenKey = _buildKey(baseUrl ?? AppConfig.apiBaseUrl);
 
   static String _buildKey(String baseUrl) {
-    final normalized = baseUrl
-        .trim()
-        .toLowerCase()
-        .replaceAll(RegExp(r'/+$'), '');
+    final normalized = baseUrl.trim().toLowerCase().replaceAll(
+      RegExp(r'/+$'),
+      '',
+    );
     if (normalized.isEmpty) return _authTokenKeyPrefix;
     final encoded = base64Url
         .encode(utf8.encode(normalized))

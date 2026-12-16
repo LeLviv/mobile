@@ -30,8 +30,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-  late final TapGestureRecognizer _privacyTapRecognizer =
-      TapGestureRecognizer()..onTap = _openPrivacyPolicy;
+  late final TapGestureRecognizer _privacyTapRecognizer = TapGestureRecognizer()
+    ..onTap = _openPrivacyPolicy;
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
