@@ -157,12 +157,12 @@ You don't need to use the terminal every time - you can configure the environmen
 
 ## Flavors
 
-The app defines two product flavors (`--flavor dev` / `--flavor prod`). Flutter passes the active flavor via `FLUTTER_APP_FLAVOR`.
+The app defines two product flavors (`--flavor dev` / `--flavor prod`). Default flavor is `dev`. Flutter passes the active flavor via `FLUTTER_APP_FLAVOR`.
 
 | Flavor | Application ID | App Name | Default Feature Flags |
 | --- | --- | --- | --- |
-| `dev` | `ua.lelviv.app.dev` | `LeLviv Dev` | All enabled |
-| `prod` | `ua.lelviv.app` | `LeLviv` | Only `SHOW_POWER_OUTAGES` enabled |
+| `dev` *(default)* | `ua.lelviv.app.dev` | `LeLviv Dev` | All enabled |
+| `prod` | `ua.lelviv.app` | `LeLviv` | Only `SHOW_POWER_OUTAGES` and `SHOW_NEWS` enabled |
 
 ```bash
 flutter run --flavor dev --dart-define-from-file=.env.dev
@@ -178,7 +178,7 @@ Feature flags are configured at compile time in [`lib/core/constants/feature_fla
 | Flag | Default (`dev`) | Default (`prod`) |
 | --- | --- | --- |
 | `SHOW_POWER_OUTAGES` | `true` | `true` |
-| `SHOW_NEWS` | `true` | `false` |
+| `SHOW_NEWS` | `true` | `true` |
 | `SHOW_GOOGLE_AUTH` | `true` | `false` |
 | `SHOW_NOTIFICATIONS` | `true` | `false` |
 | `SHOW_PHONE` | `true` | `false` |
@@ -188,7 +188,7 @@ Feature flags are configured at compile time in [`lib/core/constants/feature_fla
 
 Example:
 ```bash
-flutter run --flavor prod --dart-define-from-file=.env.prod --dart-define=SHOW_NEWS=true
+flutter run --flavor prod --dart-define-from-file=.env.prod --dart-define=SHOW_CNAP=true
 ```
 
 ---

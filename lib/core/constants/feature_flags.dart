@@ -5,7 +5,7 @@ class FeatureFlags {
 
   static const bool showNews = bool.fromEnvironment(
     'SHOW_NEWS',
-    defaultValue: AppConfig.isDev,
+    defaultValue: true,
   );
   static const bool showPowerOutages = bool.fromEnvironment(
     'SHOW_POWER_OUTAGES',
