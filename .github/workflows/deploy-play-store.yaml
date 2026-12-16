@@ -68,7 +68,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ua.lelviv.app
           releaseFiles: build/app/outputs/bundle/prodRelease/app-prod-release.aab
-          track: internal # internal | alpha | beta | production
+          tracks: internal # internal | alpha | beta | production
           status: completed # use 'draft' if the app has never been published yet
 
       - name: Upload AAB to Internal App Sharing
@@ -78,7 +78,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ua.lelviv.app
           releaseFiles: build/app/outputs/bundle/prodRelease/app-prod-release.aab
-          track: internalsharing
+          tracks: internalsharing
 
       - name: Publish APK to GitHub Releases
         env:
