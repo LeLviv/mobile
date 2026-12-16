@@ -2,7 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 
-enum DevLogLevel { info, warning, error }
+enum DevLogLevel { info, warning, error, network }
 
 class DevLogEntry {
   const DevLogEntry({

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../config/app_config.dart';
 import '../constants/app_routes.dart';
+import '../constants/feature_flags.dart';
 import '../storage/token_storage.dart';
 import 'dev_logger.dart';
 import 'dev_tools_service.dart';
@@ -27,6 +29,7 @@ class _DevMenuSheet extends StatefulWidget {
 class _DevMenuSheetState extends State<_DevMenuSheet> {
   final _service = DevToolsService.instance;
   late final TextEditingController _urlController;
+  late final TextEditingController _topicController;
   late DevEnvironmentPreset _selectedPreset;
   String? _urlError;
 
@@ -36,6 +39,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   String? _authToken;
   bool _loadingAuth = false;
 
+  List<String> _topics = <String>[];
   DevLogLevel? _logFilter;
 
   @override
@@ -43,16 +47,18 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
     super.initState();
     _selectedPreset = _service.currentPreset;
     _urlController = TextEditingController(text: AppConfig.apiBaseUrl);
-    _loadTokens();
+    _topicController = TextEditingController();
+    _loadTokensAndTopics();
   }
 
   @override
   void dispose() {
     _urlController.dispose();
+    _topicController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadTokens() async {
+  Future<void> _loadTokensAndTopics() async {
     setState(() {
       _loadingFcm = true;
       _loadingAuth = true;
@@ -60,11 +66,13 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
 
     final fcm = await _service.getFcmToken();
     final auth = await _service.readCurrentAuthToken();
+    final topics = await _service.getTrackedTopics();
     if (!mounted) return;
 
     setState(() {
       _fcmToken = fcm;
       _authToken = auth;
+      _topics = topics;
       _loadingFcm = false;
       _loadingAuth = false;
     });
@@ -106,7 +114,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
 
     setState(() => _urlError = null);
     await _service.applyBaseUrl(preset: _selectedPreset, url: raw);
-    await _loadTokens();
+    await _loadTokensAndTopics();
     _showSnack('Base URL оновлено: ${AppConfig.apiBaseUrl}');
   }
 
@@ -117,7 +125,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
       _urlController.text = AppConfig.apiBaseUrl;
       _urlError = null;
     });
-    await _loadTokens();
+    await _loadTokensAndTopics();
     _showSnack('Base URL скинуто до значення за замовчуванням');
   }
 
@@ -125,9 +133,9 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return FractionallySizedBox(
-      heightFactor: 0.88,
+      heightFactor: 0.9,
       child: DefaultTabController(
-        length: 4,
+        length: 6,
         child: Column(
           children: [
             Padding(
@@ -159,18 +167,22 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
               tabAlignment: TabAlignment.start,
               tabs: [
                 Tab(icon: Icon(Icons.dns_outlined), text: 'API / Env'),
-                Tab(icon: Icon(Icons.vpn_key_outlined), text: 'Токени'),
+                Tab(icon: Icon(Icons.flag_outlined), text: 'Flags'),
+                Tab(icon: Icon(Icons.notifications_outlined), text: 'Токени / Push'),
                 Tab(icon: Icon(Icons.cleaning_services_outlined), text: 'Кеш'),
-                Tab(icon: Icon(Icons.article_outlined), text: 'Логи'),
+                Tab(icon: Icon(Icons.article_outlined), text: 'Логи / HTTP'),
+                Tab(icon: Icon(Icons.info_outline), text: 'Інфо'),
               ],
             ),
             Expanded(
               child: TabBarView(
                 children: [
                   _buildEnvironmentTab(theme),
-                  _buildTokensTab(theme),
+                  _buildFeatureFlagsTab(theme),
+                  _buildTokensAndPushTab(theme),
                   _buildCacheTab(theme),
                   _buildLogsTab(theme),
+                  _buildDeviceInfoTab(theme),
                 ],
               ),
             ),
@@ -254,7 +266,72 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
     );
   }
 
-  Widget _buildTokensTab(ThemeData theme) {
+  Widget _buildFeatureFlagsTab(ThemeData theme) {
+    return ValueListenableBuilder<int>(
+      valueListenable: _service.flagsVersion,
+      builder: (context, _, _) {
+        final values = FeatureFlags.allValues;
+        final defaults = FeatureFlags.defaultValues;
+
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Runtime Feature Flags',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () async {
+                    await _service.resetFeatureFlags();
+                    _showSnack('FeatureFlags скинуто до дефолтних');
+                  },
+                  icon: const Icon(Icons.restore, size: 18),
+                  label: const Text('Скинути'),
+                ),
+              ],
+            ),
+            Text(
+              'Зміни зберігаються локально. Для оновлення вже побудованих екранів перейдіть на інший екран або перезапустіть навігацію.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            ...values.entries.map((entry) {
+              final defaultVal = defaults[entry.key] ?? false;
+              final isOverridden = entry.value != defaultVal;
+              return SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(entry.key),
+                subtitle: Text(
+                  isOverridden
+                      ? 'Перевизначено (дефолт: $defaultVal)'
+                      : 'Дефолт: $defaultVal',
+                ),
+                value: entry.value,
+                onChanged: (val) => _service.setFeatureFlag(entry.key, val),
+              );
+            }),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
+              },
+              icon: const Icon(Icons.refresh),
+              label: const Text('Перевідкрити Home з новими прапорцями'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildTokensAndPushTab(ThemeData theme) {
     final authToken = _authToken;
     final hasAuth = authToken != null && authToken.isNotEmpty;
     final isExpired = hasAuth && TokenStorage.isJwtExpired(authToken);
@@ -262,13 +339,78 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Text('Швидкі дії для сповіщень', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          onPressed: () async {
+            try {
+              await _service.sendTestNotification();
+              _showSnack('Тестове сповіщення надіслано');
+            } catch (e) {
+              _showSnack('Помилка сповіщення: $e');
+            }
+          },
+          icon: const Icon(Icons.notifications_active_outlined),
+          label: const Text('Надіслати тестове локальне сповіщення'),
+        ),
+        const SizedBox(height: 16),
+        Text('FCM топіки', style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _topicController,
+                decoration: const InputDecoration(
+                  labelText: 'Назва топіку (напр. air_raid)',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton.tonal(
+              onPressed: () async {
+                final topic = _topicController.text.trim();
+                if (topic.isEmpty) return;
+                await _service.subscribeTopic(topic);
+                _topicController.clear();
+                await _loadTokensAndTopics();
+                _showSnack('Підписано на "$topic"');
+              },
+              child: const Text('Підписатись'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (_topics.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _topics.map((topic) {
+              return InputChip(
+                label: Text(topic),
+                avatar: const Icon(Icons.sync, size: 16),
+                onPressed: () async {
+                  await _service.subscribeTopic(topic);
+                  _showSnack('Перепідписано на "$topic"');
+                },
+                onDeleted: () async {
+                  await _service.unsubscribeTopic(topic);
+                  await _loadTokensAndTopics();
+                  _showSnack('Відписано від "$topic"');
+                },
+              );
+            }).toList(),
+          ),
+        const Divider(height: 28),
         Row(
           children: [
             Expanded(
               child: Text('FCM Token', style: theme.textTheme.titleMedium),
             ),
             IconButton(
-              onPressed: _loadingFcm ? null : _loadTokens,
+              onPressed: _loadingFcm ? null : _loadTokensAndTopics,
               icon: const Icon(Icons.refresh),
               tooltip: 'Оновити',
             ),
@@ -290,11 +432,12 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
           child: _loadingFcm
               ? const Center(child: CircularProgressIndicator())
               : SelectableText(
-                  _fcmToken ?? 'Недоступно (не Android або Firebase не ініціалізовано)',
+                  _fcmToken ??
+                      'Недоступно (не Android або Firebase не ініціалізовано)',
                   style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
                 ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         Row(
           children: [
             Expanded(
@@ -321,7 +464,9 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
           child: _loadingAuth
               ? const Center(child: CircularProgressIndicator())
               : SelectableText(
-                  hasAuth ? authToken : 'Не авторизовано для поточного Base URL',
+                  hasAuth
+                      ? authToken
+                      : 'Не авторизовано для поточного Base URL',
                   style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
                   maxLines: 6,
                 ),
@@ -340,7 +485,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
           subtitle: const Text('Видаляє всі JWT з FlutterSecureStorage'),
           onTap: () async {
             await _service.clearAuthTokens();
-            await _loadTokens();
+            await _loadTokensAndTopics();
             _showSnack('Auth-токени очищено');
           },
         ),
@@ -396,6 +541,13 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
               ),
               const SizedBox(width: 6),
               ChoiceChip(
+                label: const Text('HTTP'),
+                selected: _logFilter == DevLogLevel.network,
+                onSelected: (_) =>
+                    setState(() => _logFilter = DevLogLevel.network),
+              ),
+              const SizedBox(width: 6),
+              ChoiceChip(
                 label: const Text('Error'),
                 selected: _logFilter == DevLogLevel.error,
                 onSelected: (_) =>
@@ -439,6 +591,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
                   final color = switch (entry.level) {
                     DevLogLevel.error => theme.colorScheme.error,
                     DevLogLevel.warning => Colors.orange,
+                    DevLogLevel.network => theme.colorScheme.primary,
                     DevLogLevel.info => theme.colorScheme.onSurface,
                   };
                   return SelectableText(
@@ -452,6 +605,91 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
                 },
               );
             },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDeviceInfoTab(ThemeData theme) {
+    final mq = MediaQuery.of(context);
+    final buildMode = kReleaseMode
+        ? 'release'
+        : kProfileMode
+        ? 'profile'
+        : 'debug';
+    const appVersion = String.fromEnvironment(
+      'APP_VERSION',
+      defaultValue: '0.1.0+1',
+    );
+
+    final rows = <MapEntry<String, String>>[
+      MapEntry('Flavor', appFlavor ?? 'dev'),
+      MapEntry('Build mode', buildMode),
+      const MapEntry('App version', appVersion),
+      MapEntry('Active API_BASE_URL', AppConfig.apiBaseUrl),
+      const MapEntry('Default API_BASE_URL', AppConfig.defaultApiBaseUrl),
+      MapEntry('Platform', kIsWeb ? 'web' : defaultTargetPlatform.name),
+      MapEntry(
+        'Screen size (dp)',
+        '${mq.size.width.toStringAsFixed(1)} × ${mq.size.height.toStringAsFixed(1)}',
+      ),
+      MapEntry(
+        'Physical size (px)',
+        '${(mq.size.width * mq.devicePixelRatio).round()} × ${(mq.size.height * mq.devicePixelRatio).round()}',
+      ),
+      MapEntry('Device pixel ratio', mq.devicePixelRatio.toStringAsFixed(2)),
+      MapEntry(
+        'Text scale',
+        mq.textScaler.scale(1.0).toStringAsFixed(2),
+      ),
+      MapEntry('Platform brightness', mq.platformBrightness.name),
+    ];
+
+    final exportText = rows.map((e) => '${e.key}: ${e.value}').join('\n');
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Інфо про збірку та пристрій',
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+            IconButton(
+              onPressed: () => _copyToClipboard('Інфо про пристрій', exportText),
+              icon: const Icon(Icons.copy),
+              tooltip: 'Копіювати все',
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ...rows.map(
+          (row) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 150,
+                  child: Text(
+                    row.key,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: SelectableText(
+                    row.value,
+                    style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],

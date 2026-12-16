@@ -13,6 +13,7 @@ import 'package:mobile/firebase_options_prod.dart' as prod_firebase;
 
 import 'core/config/app_config.dart';
 import 'core/constants/app_routes.dart';
+import 'core/dev_tools/dev_http_overrides.dart';
 import 'core/dev_tools/dev_logger.dart';
 import 'core/dev_tools/dev_menu_trigger.dart';
 import 'core/dev_tools/dev_tools_service.dart';
@@ -40,6 +41,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (AppConfig.isDev) {
     DevLogger.instance.install();
+    DevHttpOverrides.install();
     await DevToolsService.instance.initialize();
   }
   await NotificationService.instance.initializeLocalNotifications();
