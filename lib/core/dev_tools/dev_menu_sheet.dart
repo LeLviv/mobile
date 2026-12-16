@@ -173,10 +173,13 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
               tabs: [
                 Tab(icon: Icon(Icons.dns_outlined), text: 'API / Env'),
                 Tab(icon: Icon(Icons.flag_outlined), text: 'Flags'),
-                Tab(icon: Icon(Icons.notifications_outlined), text: 'Токени / Push'),
-                Tab(icon: Icon(Icons.cleaning_services_outlined), text: 'Кеш'),
                 Tab(icon: Icon(Icons.article_outlined), text: 'Логи / HTTP'),
                 Tab(icon: Icon(Icons.info_outline), text: 'Інфо'),
+                Tab(
+                  icon: Icon(Icons.notifications_outlined),
+                  text: 'Токени / Push',
+                ),
+                Tab(icon: Icon(Icons.cleaning_services_outlined), text: 'Кеш'),
               ],
             ),
             Expanded(
@@ -184,10 +187,10 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
                 children: [
                   _buildEnvironmentTab(theme),
                   _buildFeatureFlagsTab(theme),
-                  _buildTokensAndPushTab(theme),
-                  _buildCacheTab(theme),
                   _buildLogsTab(theme),
                   _buildDeviceInfoTab(theme),
+                  _buildTokensAndPushTab(theme),
+                  _buildCacheTab(theme),
                 ],
               ),
             ),
