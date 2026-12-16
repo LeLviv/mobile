@@ -9,11 +9,13 @@ class DevLogEntry {
     required this.timestamp,
     required this.level,
     required this.message,
+    this.details,
   });
 
   final DateTime timestamp;
   final DevLogLevel level;
   final String message;
+  final String? details;
 
   String get formattedTime {
     final h = timestamp.hour.toString().padLeft(2, '0');
@@ -22,8 +24,11 @@ class DevLogEntry {
     return '$h:$m:$s';
   }
 
-  String toFormattedString() =>
-      '[$formattedTime][${level.name.toUpperCase()}] $message';
+  String toFormattedString() {
+    final header = '[$formattedTime][${level.name.toUpperCase()}] $message';
+    if (details == null || details!.isEmpty) return header;
+    return '$header\n$details';
+  }
 }
 
 /// In-memory ring-buffer logger for the dev flavor.
@@ -59,20 +64,29 @@ class DevLogger {
       log(
         'FlutterError: ${details.exceptionAsString()}',
         level: DevLogLevel.error,
+        details: details.stack?.toString(),
       );
       previousFlutterError?.call(details);
     };
 
     final previousPlatformError = PlatformDispatcher.instance.onError;
     PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-      log('Uncaught error: $error', level: DevLogLevel.error);
+      log(
+        'Uncaught error: $error',
+        level: DevLogLevel.error,
+        details: stack.toString(),
+      );
       return previousPlatformError?.call(error, stack) ?? false;
     };
 
     log('DevLogger initialized');
   }
 
-  void log(String message, {DevLogLevel level = DevLogLevel.info}) {
+  void log(
+    String message, {
+    DevLogLevel level = DevLogLevel.info,
+    String? details,
+  }) {
     if (_entries.length >= _maxEntries) {
       _entries.removeFirst();
     }
@@ -81,6 +95,7 @@ class DevLogger {
         timestamp: DateTime.now(),
         level: level,
         message: message,
+        details: details,
       ),
     );
     version.value++;
@@ -92,5 +107,5 @@ class DevLogger {
   }
 
   String exportAll() =>
-      _entries.map((entry) => entry.toFormattedString()).join('\n');
+      _entries.map((entry) => entry.toFormattedString()).join('\n\n');
 }

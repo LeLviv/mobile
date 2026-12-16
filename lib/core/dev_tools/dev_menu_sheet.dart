@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../config/app_config.dart';
 import '../constants/app_routes.dart';
@@ -30,6 +30,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   final _service = DevToolsService.instance;
   late final TextEditingController _urlController;
   late final TextEditingController _topicController;
+  late final TextEditingController _logSearchController;
   late DevEnvironmentPreset _selectedPreset;
   String? _urlError;
 
@@ -41,6 +42,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
 
   List<String> _topics = <String>[];
   DevLogLevel? _logFilter;
+  String _logSearchQuery = '';
 
   @override
   void initState() {
@@ -48,6 +50,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
     _selectedPreset = _service.currentPreset;
     _urlController = TextEditingController(text: AppConfig.apiBaseUrl);
     _topicController = TextEditingController();
+    _logSearchController = TextEditingController();
     _loadTokensAndTopics();
   }
 
@@ -55,6 +58,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   void dispose() {
     _urlController.dispose();
     _topicController.dispose();
+    _logSearchController.dispose();
     super.dispose();
   }
 
@@ -533,6 +537,33 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+          child: TextField(
+            controller: _logSearchController,
+            decoration: InputDecoration(
+              hintText: 'Пошук по логах...',
+              prefixIcon: const Icon(Icons.search, size: 20),
+              suffixIcon: _logSearchQuery.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear, size: 18),
+                      onPressed: () {
+                        _logSearchController.clear();
+                        setState(() => _logSearchQuery = '');
+                      },
+                    )
+                  : null,
+              border: const OutlineInputBorder(),
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+            ),
+            onChanged: (value) =>
+                setState(() => _logSearchQuery = value.trim().toLowerCase()),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
           child: Row(
             children: [
               ChoiceChip(
@@ -574,13 +605,18 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
           child: ValueListenableBuilder<int>(
             valueListenable: DevLogger.instance.version,
             builder: (context, _, _) {
-              final all = DevLogger.instance.entries.reversed.toList();
-              final filtered = _logFilter == null
-                  ? all
-                  : all.where((e) => e.level == _logFilter).toList();
+              final all = DevLogger.instance.entries.reversed;
+              final filtered = all.where((e) {
+                if (_logFilter != null && e.level != _logFilter) return false;
+                if (_logSearchQuery.isNotEmpty) {
+                  final haystack = e.toFormattedString().toLowerCase();
+                  if (!haystack.contains(_logSearchQuery)) return false;
+                }
+                return true;
+              }).toList();
 
               if (filtered.isEmpty) {
-                return const Center(child: Text('Логів поки немає'));
+                return const Center(child: Text('Логів немає'));
               }
 
               return ListView.separated(
@@ -595,13 +631,62 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
                     DevLogLevel.network => theme.colorScheme.primary,
                     DevLogLevel.info => theme.colorScheme.onSurface,
                   };
-                  return SelectableText(
-                    entry.toFormattedString(),
-                    style: TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12,
-                      color: color,
-                    ),
+                  final hasDetails =
+                      entry.details != null && entry.details!.isNotEmpty;
+
+                  if (hasDetails) {
+                    return ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      childrenPadding: const EdgeInsets.only(bottom: 8),
+                      title: Text(
+                        '[${entry.formattedTime}][${entry.level.name.toUpperCase()}] ${entry.message}',
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 12,
+                          color: color,
+                        ),
+                      ),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.copy, size: 16),
+                        onPressed: () => _copyToClipboard(
+                          'Запис логу',
+                          entry.toFormattedString(),
+                        ),
+                      ),
+                      children: [
+                        SelectableText(
+                          entry.details!,
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: SelectableText(
+                          entry.toFormattedString(),
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 12,
+                            color: color,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.copy, size: 16),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _copyToClipboard(
+                          'Запис логу',
+                          entry.toFormattedString(),
+                        ),
+                      ),
+                    ],
                   );
                 },
               );
