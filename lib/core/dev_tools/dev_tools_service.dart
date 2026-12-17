@@ -282,8 +282,12 @@ class DevToolsService {
       return null;
     }
     try {
-      final token = await FirebaseMessaging.instance.getToken();
-      DevLogger.instance.log('Fetched FCM token (${token?.length ?? 0} chars)');
+      final tokenFuture = FirebaseMessaging.instance.onRegistered.first.timeout(
+        const Duration(seconds: 5),
+      );
+      await FirebaseMessaging.instance.register();
+      final token = await tokenFuture;
+      DevLogger.instance.log('Fetched FCM token (${token.length} chars)');
       return token;
     } catch (e) {
       DevLogger.instance.log(
