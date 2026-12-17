@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/features/map/map_screen.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/constants/feature_flags.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
@@ -18,15 +19,31 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
-  int _navIndex = FeatureFlags.showNews ? 2 : 1;
+enum _MainTab { transport, news, home, events, forms }
 
-  static const List<Widget> _pages = [
-    TransportPage(),
-    if (FeatureFlags.showNews) NewsPage(),
-    HomePage(),
-    EventsPage(),
-    FormsPage(),
+class _MainScreenState extends State<MainScreen> {
+  static _MainTab _lastTab = _MainTab.home;
+
+  late final List<_MainTab> _tabs = [
+    _MainTab.transport,
+    if (FeatureFlags.showNews) _MainTab.news,
+    _MainTab.home,
+    _MainTab.events,
+    _MainTab.forms,
+  ];
+
+  late int _navIndex = () {
+    if (!AppConfig.isDev) return FeatureFlags.showNews ? 2 : 1;
+    final idx = _tabs.indexOf(_lastTab);
+    return idx >= 0 ? idx : _tabs.indexOf(_MainTab.home);
+  }();
+
+  late final List<Widget> _pages = [
+    const TransportPage(),
+    if (FeatureFlags.showNews) const NewsPage(),
+    const HomePage(),
+    const EventsPage(),
+    const FormsPage(),
   ];
 
   @override
@@ -49,7 +66,12 @@ class _MainScreenState extends State<MainScreen> {
               bottom: AppDimens.navMargin,
               child: AppBottomNav(
                 currentIndex: _navIndex,
-                onTap: (i) => setState(() => _navIndex = i),
+                onTap: (i) => setState(() {
+                  _navIndex = i;
+                  if (AppConfig.isDev) {
+                    _lastTab = _tabs[i];
+                  }
+                }),
               ),
             ),
           ],

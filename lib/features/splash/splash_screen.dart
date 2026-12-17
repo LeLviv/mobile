@@ -33,6 +33,47 @@ Future<void> firebaseMessagingHandler(RemoteMessage message) async {
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
+  /// Resolves the initial route (`home` or `login`) and synchronizes
+  /// `ProfileController` with the stored JWT for the current `AppConfig.apiBaseUrl`.
+  static Future<String> resolveInitialRoute() async {
+    final tokenStorage = TokenStorage();
+    try {
+      final token = await tokenStorage.read();
+      if (token == null || token.isEmpty) {
+        await ProfileController.instance.clear();
+        return AppRoutes.login;
+      }
+
+      if (TokenStorage.isJwtExpired(token)) {
+        await tokenStorage.clear();
+        await ProfileController.instance.clear();
+        return AppRoutes.login;
+      }
+
+      await ProfileController.instance.restoreProfile();
+      ProfileController.instance.setToken(token);
+
+      unawaited(_refreshUserInfo(token));
+
+      return AppRoutes.home;
+    } catch (e) {
+      debugPrint('Session restore error: $e');
+      return AppRoutes.login;
+    }
+  }
+
+  static Future<void> _refreshUserInfo(String token) async {
+    final userInfo = await UserInfoService.fetchUserInfo(token);
+    if (ProfileController.instance.name.isEmpty &&
+        userInfo.username != null &&
+        userInfo.username!.isNotEmpty) {
+      ProfileController.instance.setName(userInfo.username!);
+    }
+    if (userInfo.photoUrl != null && userInfo.photoUrl!.isNotEmpty) {
+      ProfileController.instance.setAvatarUrl(userInfo.photoUrl);
+    }
+  }
+
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
@@ -75,45 +116,7 @@ class _SplashScreenState extends State<SplashScreen> {
       debugPrint('Notification initialization failed: $e\n$stackTrace');
     }
 
-    return _resolveInitialRoute();
-  }
-
-  Future<void> _refreshUserInfo(String token) async {
-    final userInfo = await UserInfoService.fetchUserInfo(token);
-    if (ProfileController.instance.name.isEmpty &&
-        userInfo.username != null &&
-        userInfo.username!.isNotEmpty) {
-      ProfileController.instance.setName(userInfo.username!);
-    }
-    if (userInfo.photoUrl != null && userInfo.photoUrl!.isNotEmpty) {
-      ProfileController.instance.setAvatarUrl(userInfo.photoUrl);
-    }
-  }
-
-  Future<String> _resolveInitialRoute() async {
-    final tokenStorage = TokenStorage();
-    try {
-      final token = await tokenStorage.read();
-      if (token == null || token.isEmpty) {
-        return AppRoutes.login;
-      }
-
-      if (TokenStorage.isJwtExpired(token)) {
-        await tokenStorage.clearAll();
-        await ProfileController.instance.clear();
-        return AppRoutes.login;
-      }
-
-      await ProfileController.instance.restoreProfile();
-      ProfileController.instance.setToken(token);
-
-      unawaited(_refreshUserInfo(token));
-
-      return AppRoutes.home;
-    } catch (e) {
-      debugPrint('Session restore error: $e');
-      return AppRoutes.login;
-    }
+    return SplashScreen.resolveInitialRoute();
   }
 
   @override
