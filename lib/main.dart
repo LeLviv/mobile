@@ -16,6 +16,7 @@ import 'core/constants/app_routes.dart';
 import 'core/dev_tools/dev_http_overrides.dart';
 import 'core/dev_tools/dev_logger.dart';
 import 'core/dev_tools/dev_menu_trigger.dart';
+import 'core/dev_tools/dev_route_observer.dart';
 import 'core/dev_tools/dev_tools_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/lviv_time.dart';
@@ -57,6 +58,9 @@ Future<void> main() async {
   runApp(
     MaterialApp(
       navigatorKey: _navigatorKey,
+      navigatorObservers: AppConfig.isDev
+          ? [DevRouteObserver.instance]
+          : const [],
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       scrollBehavior: AppScrollBehavior(),

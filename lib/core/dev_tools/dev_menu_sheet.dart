@@ -8,6 +8,7 @@ import '../constants/app_routes.dart';
 import '../constants/feature_flags.dart';
 import '../storage/token_storage.dart';
 import 'dev_logger.dart';
+import 'dev_route_observer.dart';
 import 'dev_tools_service.dart';
 
 Future<void> showDevMenu(BuildContext context) {
@@ -146,12 +147,22 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   }
 
   Future<void> _reloadAfterUrlChange() async {
+    final previousRoute = DevRouteObserver.instance.lastRouteName;
     final targetRoute = await SplashScreen.resolveInitialRoute();
     if (!mounted) return;
 
     final navigator = Navigator.of(context);
     navigator.pop();
     navigator.pushNamedAndRemoveUntil(targetRoute, (_) => false);
+
+    if (targetRoute == AppRoutes.home &&
+        previousRoute != null &&
+        previousRoute != AppRoutes.home &&
+        previousRoute != AppRoutes.splash &&
+        previousRoute != AppRoutes.login &&
+        previousRoute != AppRoutes.register) {
+      navigator.pushNamed(previousRoute);
+    }
   }
 
   @override
