@@ -11,15 +11,30 @@ import '../notifications/notification_service.dart';
 import '../storage/token_storage.dart';
 import 'dev_logger.dart';
 
-enum DevEnvironmentPreset {
-  defaultEnv('Default (.env)'),
-  dev('Dev'),
-  stage('Stage'),
-  custom('Custom URL');
+class DevUrlPreset {
+  const DevUrlPreset({
+    required this.name,
+    required this.url,
+    this.isCustom = false,
+  });
 
-  const DevEnvironmentPreset(this.label);
+  final String name;
+  final String url;
+  final bool isCustom;
 
-  final String label;
+  Map<String, dynamic> toJson() => {'name': name, 'url': url};
+
+  static DevUrlPreset? fromJson(Object? raw) {
+    if (raw is! Map<String, dynamic>) return null;
+    final name = raw['name'];
+    final url = raw['url'];
+    if (name is! String || url is! String || url.trim().isEmpty) return null;
+    return DevUrlPreset(
+      name: name.trim().isEmpty ? url.trim() : name.trim(),
+      url: url.trim(),
+      isCustom: true,
+    );
+  }
 }
 
 /// Manages dev-only runtime configuration, token inspection, and cache clearing.
@@ -30,39 +45,82 @@ class DevToolsService {
   static final DevToolsService instance = DevToolsService._();
 
   static const _keyBaseUrlOverride = 'dev_tools_api_base_url';
-  static const _keyPreset = 'dev_tools_env_preset';
+  static const _keySavedUrlPresets = 'dev_tools_saved_url_presets';
   static const _keyFeatureFlags = 'dev_tools_feature_flags';
   static const _keyTrackedTopics = 'dev_tools_fcm_topics';
 
+  /// Predefined presets from `.env` via `--dart-define-from-file`:
+  /// Format: `Label1=https://host1/api/v1,Label2=https://host2/api/v1`
+  /// or comma-separated URLs: `https://host1/api/v1,https://host2/api/v1`.
+  static const String _envPresetsRaw = String.fromEnvironment(
+    'DEV_API_URL_PRESETS',
+  );
+
   final ValueNotifier<int> flagsVersion = ValueNotifier<int>(0);
 
-  static const String devPresetUrl = String.fromEnvironment(
-    'DEV_API_BASE_URL',
-    defaultValue: AppConfig.defaultApiBaseUrl,
-  );
-  static const String stagePresetUrl = String.fromEnvironment(
-    'STAGE_API_BASE_URL',
-    defaultValue: 'https://stage.lelviv.example.com',
-  );
+  List<DevUrlPreset> _savedPresets = <DevUrlPreset>[];
 
-  DevEnvironmentPreset _currentPreset = DevEnvironmentPreset.defaultEnv;
-  DevEnvironmentPreset get currentPreset => _currentPreset;
+  List<DevUrlPreset> get envPresets {
+    final result = <DevUrlPreset>[
+      if (AppConfig.defaultApiBaseUrl.isNotEmpty)
+        const DevUrlPreset(
+          name: 'Default (.env)',
+          url: AppConfig.defaultApiBaseUrl,
+        ),
+    ];
+
+    if (_envPresetsRaw.trim().isEmpty) return result;
+
+    for (final rawItem in _envPresetsRaw.split(',')) {
+      final item = rawItem.trim();
+      if (item.isEmpty) continue;
+      final eqIndex = item.indexOf('=');
+      if (eqIndex > 0) {
+        final name = item.substring(0, eqIndex).trim();
+        final url = item
+            .substring(eqIndex + 1)
+            .trim()
+            .replaceAll(RegExp(r'/+$'), '');
+        if (url.isNotEmpty) {
+          result.add(DevUrlPreset(name: name.isEmpty ? url : name, url: url));
+        }
+      } else {
+        final url = item.replaceAll(RegExp(r'/+$'), '');
+        final uri = Uri.tryParse(url);
+        final label = (uri != null && uri.host.isNotEmpty) ? uri.host : url;
+        result.add(DevUrlPreset(name: label, url: url));
+      }
+    }
+    return result;
+  }
+
+  List<DevUrlPreset> get savedPresets => List.unmodifiable(_savedPresets);
 
   Future<void> initialize() async {
     final prefs = await SharedPreferences.getInstance();
     final savedUrl = prefs.getString(_keyBaseUrlOverride);
-    final savedPresetName = prefs.getString(_keyPreset);
-
-    if (savedPresetName != null) {
-      _currentPreset = DevEnvironmentPreset.values.firstWhere(
-        (preset) => preset.name == savedPresetName,
-        orElse: () => DevEnvironmentPreset.defaultEnv,
-      );
-    }
 
     if (savedUrl != null && savedUrl.isNotEmpty) {
       AppConfig.setDevApiBaseUrlOverride(savedUrl);
       DevLogger.instance.log('Loaded dev API Base URL override: $savedUrl');
+    }
+
+    final savedPresetsJson = prefs.getString(_keySavedUrlPresets);
+    if (savedPresetsJson != null && savedPresetsJson.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(savedPresetsJson);
+        if (decoded is List) {
+          _savedPresets = decoded
+              .map(DevUrlPreset.fromJson)
+              .whereType<DevUrlPreset>()
+              .toList();
+        }
+      } catch (e) {
+        DevLogger.instance.log(
+          'Failed to parse saved URL presets: $e',
+          level: DevLogLevel.warning,
+        );
+      }
     }
 
     final savedFlagsJson = prefs.getString(_keyFeatureFlags);
@@ -144,15 +202,6 @@ class DevToolsService {
     DevLogger.instance.log('Unsubscribed from FCM topic: $normalized');
   }
 
-  String? presetUrlFor(DevEnvironmentPreset preset) {
-    return switch (preset) {
-      DevEnvironmentPreset.defaultEnv => AppConfig.defaultApiBaseUrl,
-      DevEnvironmentPreset.dev => devPresetUrl,
-      DevEnvironmentPreset.stage => stagePresetUrl,
-      DevEnvironmentPreset.custom => null,
-    };
-  }
-
   String? validateUrl(String rawUrl) {
     final trimmed = rawUrl.trim();
     if (trimmed.isEmpty) return 'URL не може бути порожнім';
@@ -165,17 +214,15 @@ class DevToolsService {
     return null;
   }
 
-  Future<void> applyBaseUrl({
-    required DevEnvironmentPreset preset,
-    required String url,
-  }) async {
+  Future<void> applyBaseUrl(String url) async {
     final normalized = url.trim().replaceAll(RegExp(r'/+$'), '');
+    final defaultNormalized = AppConfig.defaultApiBaseUrl.trim().replaceAll(
+      RegExp(r'/+$'),
+      '',
+    );
     final prefs = await SharedPreferences.getInstance();
 
-    _currentPreset = preset;
-    await prefs.setString(_keyPreset, preset.name);
-
-    if (preset == DevEnvironmentPreset.defaultEnv) {
+    if (normalized == defaultNormalized) {
       await prefs.remove(_keyBaseUrlOverride);
       AppConfig.setDevApiBaseUrlOverride(null);
       DevLogger.instance.log(
@@ -184,16 +231,49 @@ class DevToolsService {
     } else {
       await prefs.setString(_keyBaseUrlOverride, normalized);
       AppConfig.setDevApiBaseUrlOverride(normalized);
-      DevLogger.instance.log(
-        'Applied API Base URL (${preset.label}): $normalized',
-      );
+      DevLogger.instance.log('Applied API Base URL: $normalized');
     }
   }
 
   Future<void> resetBaseUrl() async {
-    await applyBaseUrl(
-      preset: DevEnvironmentPreset.defaultEnv,
-      url: AppConfig.defaultApiBaseUrl,
+    await applyBaseUrl(AppConfig.defaultApiBaseUrl);
+  }
+
+  Future<void> saveCustomPreset({
+    required String name,
+    required String url,
+  }) async {
+    final normalizedUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
+    final uri = Uri.tryParse(normalizedUrl);
+    final normalizedName = name.trim().isNotEmpty
+        ? name.trim()
+        : (uri != null && uri.host.isNotEmpty ? uri.host : normalizedUrl);
+
+    _savedPresets.removeWhere(
+      (p) => p.url == normalizedUrl || p.name == normalizedName,
+    );
+    _savedPresets.add(
+      DevUrlPreset(name: normalizedName, url: normalizedUrl, isCustom: true),
+    );
+    await _persistSavedPresets();
+    DevLogger.instance.log(
+      'Saved custom URL preset "$normalizedName": $normalizedUrl',
+    );
+  }
+
+  Future<void> removeCustomPreset(DevUrlPreset preset) async {
+    _savedPresets.removeWhere(
+      (p) => p.name == preset.name && p.url == preset.url,
+    );
+    await _persistSavedPresets();
+    DevLogger.instance.log('Removed custom URL preset "${preset.name}"');
+  }
+
+  Future<void> _persistSavedPresets() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _keySavedUrlPresets,
+      jsonEncode(_savedPresets.map((p) => p.toJson()).toList()),
     );
   }
 
@@ -236,15 +316,17 @@ class DevToolsService {
     final savedUrl = keepDevOverride
         ? prefs.getString(_keyBaseUrlOverride)
         : null;
-    final savedPreset = keepDevOverride ? prefs.getString(_keyPreset) : null;
+    final savedPresetsJson = keepDevOverride
+        ? prefs.getString(_keySavedUrlPresets)
+        : null;
 
     await prefs.clear();
 
     if (savedUrl != null) {
       await prefs.setString(_keyBaseUrlOverride, savedUrl);
     }
-    if (savedPreset != null) {
-      await prefs.setString(_keyPreset, savedPreset);
+    if (savedPresetsJson != null) {
+      await prefs.setString(_keySavedUrlPresets, savedPresetsJson);
     }
     DevLogger.instance.log('Cleared SharedPreferences');
   }

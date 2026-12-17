@@ -29,9 +29,9 @@ class _DevMenuSheet extends StatefulWidget {
 class _DevMenuSheetState extends State<_DevMenuSheet> {
   final _service = DevToolsService.instance;
   late final TextEditingController _urlController;
+  late final TextEditingController _presetNameController;
   late final TextEditingController _topicController;
   late final TextEditingController _logSearchController;
-  late DevEnvironmentPreset _selectedPreset;
   String? _urlError;
 
   String? _fcmToken;
@@ -47,8 +47,8 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   @override
   void initState() {
     super.initState();
-    _selectedPreset = _service.currentPreset;
     _urlController = TextEditingController(text: AppConfig.apiBaseUrl);
+    _presetNameController = TextEditingController();
     _topicController = TextEditingController();
     _logSearchController = TextEditingController();
     _loadTokensAndTopics();
@@ -57,6 +57,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   @override
   void dispose() {
     _urlController.dispose();
+    _presetNameController.dispose();
     _topicController.dispose();
     _logSearchController.dispose();
     super.dispose();
@@ -97,15 +98,30 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
     _showSnack('$label скопійовано');
   }
 
-  void _onPresetSelected(DevEnvironmentPreset preset) {
+  void _onPresetSelected(DevUrlPreset preset) {
     setState(() {
-      _selectedPreset = preset;
       _urlError = null;
-      final presetUrl = _service.presetUrlFor(preset);
-      if (presetUrl != null) {
-        _urlController.text = presetUrl;
-      }
+      _urlController.text = preset.url;
     });
+  }
+
+  Future<void> _saveCurrentAsPreset() async {
+    final raw = _urlController.text;
+    final error = _service.validateUrl(raw);
+    if (error != null) {
+      setState(() => _urlError = error);
+      return;
+    }
+
+    setState(() => _urlError = null);
+    await _service.saveCustomPreset(
+      name: _presetNameController.text,
+      url: raw,
+    );
+    _presetNameController.clear();
+    if (!mounted) return;
+    setState(() {});
+    _showSnack('Варіант URL збережено');
   }
 
   Future<void> _applyUrl() async {
@@ -117,7 +133,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
     }
 
     setState(() => _urlError = null);
-    await _service.applyBaseUrl(preset: _selectedPreset, url: raw);
+    await _service.applyBaseUrl(raw);
     if (!mounted) return;
     _restartToSplash();
   }
@@ -201,6 +217,13 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   }
 
   Widget _buildEnvironmentTab(ThemeData theme) {
+    final currentText = _urlController.text.trim().replaceAll(
+      RegExp(r'/+$'),
+      '',
+    );
+    final envPresets = _service.envPresets;
+    final savedPresets = _service.savedPresets;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -217,35 +240,74 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
             style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
           ),
         ),
-        const SizedBox(height: 16),
-        Text('Середовище', style: theme.textTheme.labelLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: DevEnvironmentPreset.values.map((preset) {
-            return ChoiceChip(
-              label: Text(preset.label),
-              selected: _selectedPreset == preset,
-              onSelected: (_) => _onPresetSelected(preset),
-            );
-          }).toList(),
-        ),
+        if (envPresets.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('Варіанти з .env', style: theme.textTheme.labelLarge),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: envPresets.map((preset) {
+              return ChoiceChip(
+                label: Text(preset.name),
+                selected: currentText == preset.url,
+                onSelected: (_) => _onPresetSelected(preset),
+              );
+            }).toList(),
+          ),
+        ],
+        if (savedPresets.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('Збережені варіанти', style: theme.textTheme.labelLarge),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: savedPresets.map((preset) {
+              return InputChip(
+                label: Text(preset.name),
+                selected: currentText == preset.url,
+                onPressed: () => _onPresetSelected(preset),
+                onDeleted: () async {
+                  await _service.removeCustomPreset(preset);
+                  if (mounted) setState(() {});
+                },
+              );
+            }).toList(),
+          ),
+        ],
         const SizedBox(height: 16),
         TextField(
           controller: _urlController,
           decoration: InputDecoration(
             labelText: 'Base URL',
-            hintText: 'https://api.example.com',
+            hintText: 'https://api.example.com/api/v1',
             errorText: _urlError,
             border: const OutlineInputBorder(),
           ),
           keyboardType: TextInputType.url,
-          onChanged: (_) {
-            if (_selectedPreset != DevEnvironmentPreset.custom) {
-              setState(() => _selectedPreset = DevEnvironmentPreset.custom);
-            }
-          },
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _presetNameController,
+                decoration: const InputDecoration(
+                  labelText: 'Назва для збереження (опційно)',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              onPressed: _saveCurrentAsPreset,
+              icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+              label: const Text('Зберегти'),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         Row(
@@ -266,8 +328,8 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
         ),
         const SizedBox(height: 12),
         Text(
-          'Зміна URL застосовується одразу для всіх нових запитів. '
-          'JWT-токени зберігаються окремо для кожного Base URL.',
+          'У .env можна задати наперед визначені варіанти через '
+          'DEV_API_URL_PRESETS=Staging=https://.../api/v1,Local=http://10.0.2.2:8080/api/v1',
           style: theme.textTheme.bodySmall,
         ),
       ],
