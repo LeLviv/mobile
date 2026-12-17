@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/core/constants/feature_flags.dart';
 import 'package:mobile/core/theme/app_dimens.dart';
 import 'package:mobile/features/map/controllers/transport_map_controller.dart';
 import 'package:mobile/features/map/expanded_map_screen.dart';
@@ -54,9 +55,11 @@ class _TransportPageState extends State<TransportPage> {
       ),
       child: Column(
         children: [
-          // Reserved top section for LeoCard (implemented by another developer)
-          const Expanded(flex: 11, child: SizedBox.expand()),
-          const SizedBox(height: 12),
+          if (FeatureFlags.showLeoCard) ...const [
+            // Reserved top section for LeoCard (implemented by another developer)
+            Expanded(flex: 11, child: SizedBox.expand()),
+            SizedBox(height: 12),
+          ],
           // Contracted live-updating map card
           Expanded(
             flex: 10,

@@ -8,6 +8,7 @@ import '../../core/widgets/app_message.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/feature_flags.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/network/user_info_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -221,6 +222,13 @@ class _LoginScreenState extends State<LoginScreen> {
               isLoading: _isLoading,
               onPressed: _login,
             ),
+            if (FeatureFlags.showGoogleAuth) ...[
+              SizedBox(height: sectionGap),
+              AuthGoogleButton(
+                label: AppStrings.loginWithGoogle,
+                onPressed: () {},
+              ),
+            ],
             SizedBox(height: sectionGap),
             Align(
               alignment: Alignment.centerLeft,

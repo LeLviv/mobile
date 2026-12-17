@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/feature_flags.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -135,8 +136,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           const AlertSection(),
           const SizedBox(height: AppDimens.homeAlertToWeatherGap),
           _buildWeather(),
-          const SizedBox(height: AppDimens.homeWeatherToOutagesGap),
-          PowerOutagesSection(key: _outagesKey),
+          if (FeatureFlags.showPowerOutages) ...[
+            const SizedBox(height: AppDimens.homeWeatherToOutagesGap),
+            PowerOutagesSection(key: _outagesKey),
+          ],
         ],
       ),
     );

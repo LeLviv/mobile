@@ -6,8 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 import 'package:mobile/features/air_raid/air_raid_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/feature_flags.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_scale.dart';
@@ -255,13 +257,49 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
     );
 
     if (!ok || !mounted) return;
-    await _clearSessionAndNavigateToLogin();
+    await _openExternalUrl(
+      AppStrings.deleteAccountUrl,
+      AppStrings.deleteAccountOpenError,
+    );
   }
 
   Future<void> _editGroup() async {
     final result = await showGroupSheet(context, _profile.outageGroups);
     if (result != null) {
       _profile.setOutageGroups(result);
+    }
+  }
+
+  Future<void> _openPrivacyPolicy() async {
+    await _openExternalUrl(
+      AppStrings.privacyPolicyUrl,
+      AppStrings.privacyPolicyOpenError,
+    );
+  }
+
+  Future<void> _openExternalUrl(String url, String errorMessage) async {
+    final uri = Uri.parse(url);
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        showAppMessage(
+          context,
+          errorMessage,
+          variant: AppMessageVariant.errorThreePaws,
+        );
+      }
+    } catch (e) {
+      debugPrint('Failed to launch $url: $e');
+      if (mounted) {
+        showAppMessage(
+          context,
+          errorMessage,
+          variant: AppMessageVariant.errorThreePaws,
+        );
+      }
     }
   }
 
@@ -365,15 +403,16 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                       _Card(
                         child: Column(
                           children: [
-                            _InfoRow(
-                              label: AppStrings.settingsPhone,
-                              value: _profile.phone.isEmpty
-                                  ? AppStrings.settingsAddPhone
-                                  : _profile.phone,
-                              muted: _profile.phone.isEmpty,
-                              fontScale: s,
-                              onTap: _editPhone,
-                            ),
+                            if (FeatureFlags.showPhone)
+                              _InfoRow(
+                                label: AppStrings.settingsPhone,
+                                value: _profile.phone.isEmpty
+                                    ? AppStrings.settingsAddPhone
+                                    : _profile.phone,
+                                muted: _profile.phone.isEmpty,
+                                fontScale: s,
+                                onTap: _editPhone,
+                              ),
                             _InfoRow(
                               label: AppStrings.settingsEmail,
                               value: _profile.email.isEmpty
@@ -440,6 +479,14 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                               onChanged: _toggleSkipSplash,
                             ),
                           ],
+                        ),
+                      ),
+                      SizedBox(height: s.w(0.05)),
+                      _Card(
+                        child: _LinkRow(
+                          label: AppStrings.settingsPrivacyPolicy,
+                          fontScale: s,
+                          onTap: _openPrivacyPolicy,
                         ),
                       ),
                       SizedBox(height: s.w(0.07)),
@@ -615,6 +662,42 @@ class _SwitchRow extends StatelessWidget {
             }),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.label,
+    required this.fontScale,
+    required this.onTap,
+  });
+
+  final String label;
+  final AppScale fontScale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: fontScale.font(0.055),
+                  color: AppColors.loginAccent,
+                ),
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Colors.black),
+          ],
+        ),
       ),
     );
   }

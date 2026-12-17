@@ -247,7 +247,7 @@ class _TransportMapViewState extends State<TransportMapView> {
           children: [
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.lelviv.mobile',
+              userAgentPackageName: 'ua.lelviv.app',
             ),
             PolylineLayer(polylines: _buildRoutePolylines()),
             if (shouldRenderStops) MarkerLayer(markers: _buildStopMarkers()),

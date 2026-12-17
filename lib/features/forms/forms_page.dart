@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/feature_flags.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
@@ -71,14 +72,17 @@ class _FormsPageState extends State<FormsPage> {
                   MaterialPageRoute(builder: (_) => const ComplaintScreen()),
                 ),
               ),
-              const SizedBox(height: 16),
-              FormOptionCard(
-                iconAsset: AppAssets.formCnap,
-                title: AppStrings.formsCnapTitle,
-                description: AppStrings.formsCnapDescription,
-                isSelected: _isCnapSelected,
-                onTap: () => setState(() => _isCnapSelected = !_isCnapSelected),
-              ),
+              if (FeatureFlags.showCnap) ...[
+                const SizedBox(height: 16),
+                FormOptionCard(
+                  iconAsset: AppAssets.formCnap,
+                  title: AppStrings.formsCnapTitle,
+                  description: AppStrings.formsCnapDescription,
+                  isSelected: _isCnapSelected,
+                  onTap: () =>
+                      setState(() => _isCnapSelected = !_isCnapSelected),
+                ),
+              ],
               const SizedBox(height: 16),
               FormOptionCard(
                 iconAsset: AppAssets.formSurveys,

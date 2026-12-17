@@ -2,13 +2,29 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../config/app_config.dart';
+
 class TokenStorage {
-  static const _authTokenKey = 'auth_token';
+  static const _authTokenKeyPrefix = 'auth_token';
 
   final FlutterSecureStorage _storage;
+  final String _authTokenKey;
 
-  TokenStorage({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+  TokenStorage({FlutterSecureStorage? storage, String? baseUrl})
+    : _storage = storage ?? const FlutterSecureStorage(),
+      _authTokenKey = _buildKey(baseUrl ?? AppConfig.apiBaseUrl);
+
+  static String _buildKey(String baseUrl) {
+    final normalized = baseUrl.trim().toLowerCase().replaceAll(
+      RegExp(r'/+$'),
+      '',
+    );
+    if (normalized.isEmpty) return _authTokenKeyPrefix;
+    final encoded = base64Url
+        .encode(utf8.encode(normalized))
+        .replaceAll('=', '');
+    return '${_authTokenKeyPrefix}_$encoded';
+  }
 
   // --- Auth JWT Tokens ---
 

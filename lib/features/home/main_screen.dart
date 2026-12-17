@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/features/map/map_screen.dart';
 
+import '../../core/constants/feature_flags.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/widgets/chat_fab.dart';
@@ -18,11 +19,11 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int _navIndex = 2;
+  int _navIndex = FeatureFlags.showNews ? 2 : 1;
 
   static const List<Widget> _pages = [
     TransportPage(),
-    NewsPage(),
+    if (FeatureFlags.showNews) NewsPage(),
     HomePage(),
     EventsPage(),
     FormsPage(),

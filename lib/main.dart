@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/core/notifications/notification_service.dart';
@@ -7,8 +8,10 @@ import 'package:mobile/core/notifications/notification_service.dart';
 import 'dart:async';
 
 import 'package:mobile/features/map/map_screen.dart';
-import 'package:mobile/firebase_options.dart';
+import 'package:mobile/firebase_options_dev.dart' as dev_firebase;
+import 'package:mobile/firebase_options_prod.dart' as prod_firebase;
 
+import 'core/config/app_config.dart';
 import 'core/constants/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/lviv_time.dart';
@@ -30,10 +33,15 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingHandler);
   await NotificationService.instance.initializeLocalNotifications();
   LvivTime.init();
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    final firebaseOptions = AppConfig.isProd
+        ? prod_firebase.DefaultFirebaseOptions.currentPlatform
+        : dev_firebase.DefaultFirebaseOptions.currentPlatform;
+    await Firebase.initializeApp(options: firebaseOptions);
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingHandler);
+  }
 
   runApp(
     MaterialApp(
