@@ -153,9 +153,12 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return FractionallySizedBox(
-      heightFactor: 0.9,
-      child: DefaultTabController(
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: FractionallySizedBox(
+        heightFactor: 0.9,
+        child: DefaultTabController(
         length: 6,
         child: Column(
           children: [
@@ -212,6 +215,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
