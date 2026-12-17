@@ -183,9 +183,9 @@ class DevToolsService {
     if (normalized.isEmpty) return;
     await NotificationService.instance.subscribeToTopic(normalized);
     final prefs = await SharedPreferences.getInstance();
-    final topics = (prefs.getStringList(_keyTrackedTopics) ?? <String>[])
-        .toSet()
-      ..add(normalized);
+    final topics =
+        (prefs.getStringList(_keyTrackedTopics) ?? <String>[]).toSet()
+          ..add(normalized);
     await prefs.setStringList(_keyTrackedTopics, topics.toList());
     DevLogger.instance.log('Subscribed to FCM topic: $normalized');
   }
@@ -195,9 +195,9 @@ class DevToolsService {
     if (normalized.isEmpty) return;
     await NotificationService.instance.unsubscribeFromTopic(normalized);
     final prefs = await SharedPreferences.getInstance();
-    final topics = (prefs.getStringList(_keyTrackedTopics) ?? <String>[])
-        .toSet()
-      ..remove(normalized);
+    final topics =
+        (prefs.getStringList(_keyTrackedTopics) ?? <String>[]).toSet()
+          ..remove(normalized);
     await prefs.setStringList(_keyTrackedTopics, topics.toList());
     DevLogger.instance.log('Unsubscribed from FCM topic: $normalized');
   }

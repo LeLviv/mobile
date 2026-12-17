@@ -88,10 +88,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
   void _showSnack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-      ),
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
     );
   }
 
@@ -116,10 +113,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
     }
 
     setState(() => _urlError = null);
-    await _service.saveCustomPreset(
-      name: _presetNameController.text,
-      url: raw,
-    );
+    await _service.saveCustomPreset(name: _presetNameController.text, url: raw);
     _presetNameController.clear();
     if (!mounted) return;
     setState(() {});
@@ -174,63 +168,66 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
       child: FractionallySizedBox(
         heightFactor: 0.9,
         child: DefaultTabController(
-        length: 6,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Row(
-                children: [
-                  const Icon(Icons.bug_report_outlined),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Dev Tools',
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  Chip(
-                    label: Text(
-                      'DEV',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
+          length: 6,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.bug_report_outlined),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Dev Tools',
+                        style: theme.textTheme.titleLarge,
                       ),
                     ),
-                    visualDensity: VisualDensity.compact,
+                    Chip(
+                      label: Text(
+                        'DEV',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
+                ),
+              ),
+              const TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: [
+                  Tab(icon: Icon(Icons.dns_outlined), text: 'API / Env'),
+                  Tab(icon: Icon(Icons.flag_outlined), text: 'Flags'),
+                  Tab(icon: Icon(Icons.article_outlined), text: 'Логи / HTTP'),
+                  Tab(icon: Icon(Icons.info_outline), text: 'Інфо'),
+                  Tab(
+                    icon: Icon(Icons.notifications_outlined),
+                    text: 'Токени / Push',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.cleaning_services_outlined),
+                    text: 'Кеш',
                   ),
                 ],
               ),
-            ),
-            const TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              tabs: [
-                Tab(icon: Icon(Icons.dns_outlined), text: 'API / Env'),
-                Tab(icon: Icon(Icons.flag_outlined), text: 'Flags'),
-                Tab(icon: Icon(Icons.article_outlined), text: 'Логи / HTTP'),
-                Tab(icon: Icon(Icons.info_outline), text: 'Інфо'),
-                Tab(
-                  icon: Icon(Icons.notifications_outlined),
-                  text: 'Токени / Push',
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _buildEnvironmentTab(theme),
+                    _buildFeatureFlagsTab(theme),
+                    _buildLogsTab(theme),
+                    _buildDeviceInfoTab(theme),
+                    _buildTokensAndPushTab(theme),
+                    _buildCacheTab(theme),
+                  ],
                 ),
-                Tab(icon: Icon(Icons.cleaning_services_outlined), text: 'Кеш'),
-              ],
-            ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _buildEnvironmentTab(theme),
-                  _buildFeatureFlagsTab(theme),
-                  _buildLogsTab(theme),
-                  _buildDeviceInfoTab(theme),
-                  _buildTokensAndPushTab(theme),
-                  _buildCacheTab(theme),
-                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -339,10 +336,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
               ),
             ),
             const SizedBox(width: 8),
-            OutlinedButton(
-              onPressed: _resetUrl,
-              child: const Text('Скинути'),
-            ),
+            OutlinedButton(onPressed: _resetUrl, child: const Text('Скинути')),
           ],
         ),
         const SizedBox(height: 12),
@@ -407,9 +401,8 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
             OutlinedButton.icon(
               onPressed: () {
                 Navigator.of(context).pop();
-                Navigator.of(
-                  context,
-                ).pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
               },
               icon: const Icon(Icons.refresh),
               label: const Text('Перевідкрити Home з новими прапорцями'),
@@ -531,7 +524,11 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
           children: [
             Expanded(
               child: Text(
-                'Auth JWT (${!hasAuth ? 'відсутній' : isExpired ? 'прострочений' : 'активний'})',
+                'Auth JWT (${!hasAuth
+                    ? 'відсутній'
+                    : isExpired
+                    ? 'прострочений'
+                    : 'активний'})',
                 style: theme.textTheme.titleMedium,
               ),
             ),
@@ -605,9 +602,8 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
             await _service.clearAllCache(keepDevOverride: true);
             if (!mounted) return;
             Navigator.of(context).pop();
-            Navigator.of(
-              context,
-            ).pushNamedAndRemoveUntil(AppRoutes.splash, (_) => false);
+            Navigator.of(context)
+                .pushNamedAndRemoveUntil(AppRoutes.splash, (_) => false);
           },
           icon: const Icon(Icons.delete_forever_outlined),
           label: const Text('Очистити все та перейти на Splash'),
@@ -809,10 +805,7 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
         '${(mq.size.width * mq.devicePixelRatio).round()} × ${(mq.size.height * mq.devicePixelRatio).round()}',
       ),
       MapEntry('Device pixel ratio', mq.devicePixelRatio.toStringAsFixed(2)),
-      MapEntry(
-        'Text scale',
-        mq.textScaler.scale(1.0).toStringAsFixed(2),
-      ),
+      MapEntry('Text scale', mq.textScaler.scale(1.0).toStringAsFixed(2)),
       MapEntry('Platform brightness', mq.platformBrightness.name),
     ];
 
@@ -830,7 +823,8 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
               ),
             ),
             IconButton(
-              onPressed: () => _copyToClipboard('Інфо про пристрій', exportText),
+              onPressed: () =>
+                  _copyToClipboard('Інфо про пристрій', exportText),
               icon: const Icon(Icons.copy),
               tooltip: 'Копіювати все',
             ),
@@ -855,7 +849,10 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
                 Expanded(
                   child: SelectableText(
                     row.value,
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ],
