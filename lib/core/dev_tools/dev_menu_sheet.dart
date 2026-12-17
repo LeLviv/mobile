@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/splash/splash_screen.dart';
 import '../config/app_config.dart';
 import '../constants/app_routes.dart';
 import '../constants/feature_flags.dart';
@@ -135,19 +136,22 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
     setState(() => _urlError = null);
     await _service.applyBaseUrl(raw);
     if (!mounted) return;
-    _restartToSplash();
+    await _reloadAfterUrlChange();
   }
 
   Future<void> _resetUrl() async {
     await _service.resetBaseUrl();
     if (!mounted) return;
-    _restartToSplash();
+    await _reloadAfterUrlChange();
   }
 
-  void _restartToSplash() {
+  Future<void> _reloadAfterUrlChange() async {
+    final targetRoute = await SplashScreen.resolveInitialRoute();
+    if (!mounted) return;
+
     final navigator = Navigator.of(context);
     navigator.pop();
-    navigator.pushNamedAndRemoveUntil(AppRoutes.splash, (_) => false);
+    navigator.pushNamedAndRemoveUntil(targetRoute, (_) => false);
   }
 
   @override
