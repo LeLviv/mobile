@@ -1,81 +1,60 @@
 import '../config/app_config.dart';
 
+/// All application feature flags.
+/// Adding a new value here automatically exposes it in the dev-only Flags menu.
+enum FeatureFlag {
+  showNews(bool.fromEnvironment('SHOW_NEWS', defaultValue: true)),
+  showPowerOutages(
+    bool.fromEnvironment('SHOW_POWER_OUTAGES', defaultValue: true),
+  ),
+  showGoogleAuth(
+    bool.fromEnvironment('SHOW_GOOGLE_AUTH', defaultValue: AppConfig.isDev),
+  ),
+  showNotifications(
+    bool.fromEnvironment('SHOW_NOTIFICATIONS', defaultValue: AppConfig.isDev),
+  ),
+  showPhone(bool.fromEnvironment('SHOW_PHONE', defaultValue: AppConfig.isDev)),
+  showLeoCard(
+    bool.fromEnvironment('SHOW_LEO_CARD', defaultValue: AppConfig.isDev),
+  ),
+  showWeatherDetails(
+    bool.fromEnvironment('SHOW_WEATHER_DETAILS', defaultValue: AppConfig.isDev),
+  ),
+  showCnap(bool.fromEnvironment('SHOW_CNAP', defaultValue: AppConfig.isDev));
+
+  const FeatureFlag(this.defaultValue);
+
+  final bool defaultValue;
+
+  bool get isEnabled => FeatureFlags.isEnabled(this);
+}
+
 class FeatureFlags {
   FeatureFlags._();
 
-  static const bool _defaultShowNews = bool.fromEnvironment(
-    'SHOW_NEWS',
-    defaultValue: true,
-  );
-  static const bool _defaultShowPowerOutages = bool.fromEnvironment(
-    'SHOW_POWER_OUTAGES',
-    defaultValue: true,
-  );
-  static const bool _defaultShowGoogleAuth = bool.fromEnvironment(
-    'SHOW_GOOGLE_AUTH',
-    defaultValue: AppConfig.isDev,
-  );
-  static const bool _defaultShowNotifications = bool.fromEnvironment(
-    'SHOW_NOTIFICATIONS',
-    defaultValue: AppConfig.isDev,
-  );
-  static const bool _defaultShowPhone = bool.fromEnvironment(
-    'SHOW_PHONE',
-    defaultValue: AppConfig.isDev,
-  );
-  static const bool _defaultShowLeoCard = bool.fromEnvironment(
-    'SHOW_LEO_CARD',
-    defaultValue: AppConfig.isDev,
-  );
-  static const bool _defaultShowWeatherDetails = bool.fromEnvironment(
-    'SHOW_WEATHER_DETAILS',
-    defaultValue: AppConfig.isDev,
-  );
-  static const bool _defaultShowCnap = bool.fromEnvironment(
-    'SHOW_CNAP',
-    defaultValue: AppConfig.isDev,
-  );
-
   static final Map<String, bool> _devOverrides = <String, bool>{};
 
-  static bool _resolve(String key, bool defaultValue) {
-    if (!AppConfig.isDev) return defaultValue;
-    return _devOverrides[key] ?? defaultValue;
+  static bool isEnabled(FeatureFlag flag) {
+    if (!AppConfig.isDev) return flag.defaultValue;
+    return _devOverrides[flag.name] ?? flag.defaultValue;
   }
 
-  static bool get showNews => _resolve('showNews', _defaultShowNews);
-  static bool get showPowerOutages =>
-      _resolve('showPowerOutages', _defaultShowPowerOutages);
-  static bool get showGoogleAuth =>
-      _resolve('showGoogleAuth', _defaultShowGoogleAuth);
-  static bool get showNotifications =>
-      _resolve('showNotifications', _defaultShowNotifications);
-  static bool get showPhone => _resolve('showPhone', _defaultShowPhone);
-  static bool get showLeoCard => _resolve('showLeoCard', _defaultShowLeoCard);
+  static bool get showNews => isEnabled(FeatureFlag.showNews);
+  static bool get showPowerOutages => isEnabled(FeatureFlag.showPowerOutages);
+  static bool get showGoogleAuth => isEnabled(FeatureFlag.showGoogleAuth);
+  static bool get showNotifications => isEnabled(FeatureFlag.showNotifications);
+  static bool get showPhone => isEnabled(FeatureFlag.showPhone);
+  static bool get showLeoCard => isEnabled(FeatureFlag.showLeoCard);
   static bool get showWeatherDetails =>
-      _resolve('showWeatherDetails', _defaultShowWeatherDetails);
-  static bool get showCnap => _resolve('showCnap', _defaultShowCnap);
+      isEnabled(FeatureFlag.showWeatherDetails);
+  static bool get showCnap => isEnabled(FeatureFlag.showCnap);
 
   static Map<String, bool> get allValues => {
-    'showNews': showNews,
-    'showPowerOutages': showPowerOutages,
-    'showGoogleAuth': showGoogleAuth,
-    'showNotifications': showNotifications,
-    'showPhone': showPhone,
-    'showLeoCard': showLeoCard,
-    'showWeatherDetails': showWeatherDetails,
-    'showCnap': showCnap,
+    for (final flag in FeatureFlag.values) flag.name: isEnabled(flag),
   };
 
-  static Map<String, bool> get defaultValues => const {
-    'showNews': _defaultShowNews,
-    'showPowerOutages': _defaultShowPowerOutages,
-    'showGoogleAuth': _defaultShowGoogleAuth,
-    'showNotifications': _defaultShowNotifications,
-    'showPhone': _defaultShowPhone,
-    'showLeoCard': _defaultShowLeoCard,
-    'showWeatherDetails': _defaultShowWeatherDetails,
-    'showCnap': _defaultShowCnap,
+  static Map<String, bool> get defaultValues => {
+    for (final flag in FeatureFlag.values) flag.name: flag.defaultValue,
   };
 
   static void setDevOverride(String key, bool? value) {
