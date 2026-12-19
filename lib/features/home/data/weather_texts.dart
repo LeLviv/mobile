@@ -14,9 +14,6 @@ abstract final class WeatherTexts {
       category = AdviceCategory.rain;
     }
 
-    for (final entry in WeatherAdviceTable.entries) {
-      if (entry.matches(category, t)) return entry.text;
-    }
-    return AppStrings.adviceFallback;
+    return WeatherAdviceTable.find(category, t) ?? AppStrings.adviceFallback;
   }
 }
