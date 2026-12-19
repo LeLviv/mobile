@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_colors.dart';
 
 class Picked<T> {
@@ -9,21 +10,38 @@ class Picked<T> {
   const Picked(this.value);
 }
 
-const _months = [
-  'Січень',
-  'Лютий',
-  'Березень',
-  'Квітень',
-  'Травень',
-  'Червень',
-  'Липень',
-  'Серпень',
-  'Вересень',
-  'Жовтень',
-  'Листопад',
-  'Грудень',
-];
-const _weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+List<String> get _months => LocaleController.instance.isEnglish
+    ? const [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ]
+    : const [
+        'Січень',
+        'Лютий',
+        'Березень',
+        'Квітень',
+        'Травень',
+        'Червень',
+        'Липень',
+        'Серпень',
+        'Вересень',
+        'Жовтень',
+        'Листопад',
+        'Грудень',
+      ];
+List<String> get _weekdays => LocaleController.instance.isEnglish
+    ? const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+    : const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
 class _DialogFrame extends StatelessWidget {
   final String title;
@@ -187,7 +205,7 @@ Future<Picked<int>?> showHourDialog(
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(context, Picked<int>(null)),
-            child: const Text(
+            child: Text(
               AppStrings.eventsReset,
               style: TextStyle(color: AppColors.homePrimary, fontSize: 18),
             ),
@@ -362,20 +380,20 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
         children: [
           if (_calendar) _buildCalendar() else _buildInputs(),
           if (_error)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
                 AppStrings.eventsDateInvalid,
                 style: TextStyle(color: AppColors.homePrimary, fontSize: 14),
               ),
             ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Row(
             children: [
               TextButton(
                 onPressed: () =>
                     Navigator.pop(context, Picked<DateTimeRange>(null)),
-                child: const Text(
+                child: Text(
                   AppStrings.eventsReset,
                   style: TextStyle(color: AppColors.homePrimary, fontSize: 18),
                 ),
@@ -383,14 +401,14 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
               const Spacer(),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text(
+                child: Text(
                   AppStrings.eventsCancel,
                   style: TextStyle(color: Colors.black54, fontSize: 18),
                 ),
               ),
               TextButton(
                 onPressed: _confirm,
-                child: const Text(
+                child: Text(
                   AppStrings.eventsOk,
                   style: TextStyle(color: AppColors.homePrimary, fontSize: 18),
                 ),

@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/feature_flags.dart';
+import '../../core/localization/locale_controller.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/storage/token_storage.dart';
@@ -199,138 +200,141 @@ class _RegisterScreenState extends State<RegisterScreen> {
       AppDimens.authRegisterButtonHeightMax,
     );
 
-    return AuthScaffold(
-      headerTopFactor: AppDimens.authRegisterHeaderTopFactor,
-      formTopFactor: AppDimens.authRegisterFormTopFactor,
-      maxFormTopHeightFactor: AppDimens.authRegisterMaxFormTopHeightFactor,
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              AppStrings.registerTitle,
-              style: TextStyle(fontSize: titleSize, color: AppColors.text),
-            ),
-            SizedBox(height: fieldGap),
-            TextFormField(
-              controller: _usernameController,
-              validator: _validateUsername,
-              decoration: InputDecoration(
-                hintText: AppStrings.usernameHint,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: AppDimens.fieldPaddingH,
-                  vertical: fieldPaddingV,
+    return ListenableBuilder(
+      listenable: LocaleController.instance,
+      builder: (context, _) => AuthScaffold(
+        headerTopFactor: AppDimens.authRegisterHeaderTopFactor,
+        formTopFactor: AppDimens.authRegisterFormTopFactor,
+        maxFormTopHeightFactor: AppDimens.authRegisterMaxFormTopHeightFactor,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                AppStrings.registerTitle,
+                style: TextStyle(fontSize: titleSize, color: AppColors.text),
+              ),
+              SizedBox(height: fieldGap),
+              TextFormField(
+                controller: _usernameController,
+                validator: _validateUsername,
+                decoration: InputDecoration(
+                  hintText: AppStrings.usernameHint,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: AppDimens.fieldPaddingH,
+                    vertical: fieldPaddingV,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: fieldGap),
-            TextFormField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              autocorrect: false,
-              validator: _validateEmail,
-              decoration: InputDecoration(
-                hintText: AppStrings.emailHint,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: AppDimens.fieldPaddingH,
-                  vertical: fieldPaddingV,
+              SizedBox(height: fieldGap),
+              TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                validator: _validateEmail,
+                decoration: InputDecoration(
+                  hintText: AppStrings.emailHint,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: AppDimens.fieldPaddingH,
+                    vertical: fieldPaddingV,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: fieldGap),
-            TextFormField(
-              controller: _passwordController,
-              obscureText: true,
-              validator: _validatePassword,
-              decoration: InputDecoration(
-                hintText: AppStrings.passwordHint,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: AppDimens.fieldPaddingH,
-                  vertical: fieldPaddingV,
+              SizedBox(height: fieldGap),
+              TextFormField(
+                controller: _passwordController,
+                obscureText: true,
+                validator: _validatePassword,
+                decoration: InputDecoration(
+                  hintText: AppStrings.passwordHint,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: AppDimens.fieldPaddingH,
+                    vertical: fieldPaddingV,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: fieldGap),
-            TextFormField(
-              controller: _confirmController,
-              obscureText: true,
-              validator: _validateConfirm,
-              decoration: InputDecoration(
-                hintText: AppStrings.confirmPasswordHint,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: AppDimens.fieldPaddingH,
-                  vertical: fieldPaddingV,
+              SizedBox(height: fieldGap),
+              TextFormField(
+                controller: _confirmController,
+                obscureText: true,
+                validator: _validateConfirm,
+                decoration: InputDecoration(
+                  hintText: AppStrings.confirmPasswordHint,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: AppDimens.fieldPaddingH,
+                    vertical: fieldPaddingV,
+                  ),
                 ),
               ),
-            ),
-            if (FeatureFlags.showGoogleAuth) ...[
+              if (FeatureFlags.showGoogleAuth) ...[
+                SizedBox(height: sectionGap),
+                AuthGoogleButton(
+                  label: AppStrings.registerWithGoogle,
+                  onPressed: () {},
+                ),
+              ],
               SizedBox(height: sectionGap),
-              AuthGoogleButton(
-                label: AppStrings.registerWithGoogle,
-                onPressed: () {},
+              AuthPrimaryButton(
+                label: AppStrings.registerButton,
+                height: buttonHeight,
+                isLoading: _isLoading,
+                onPressed: _register,
+              ),
+              SizedBox(height: s.w(0.03)),
+              Text.rich(
+                TextSpan(
+                  style: TextStyle(
+                    fontSize: s.font(0.036),
+                    color: AppColors.loginAccent,
+                  ),
+                  children: [
+                    TextSpan(text: AppStrings.registerPrivacyPrefix),
+                    TextSpan(
+                      text: AppStrings.registerPrivacyLink,
+                      style: const TextStyle(
+                        color: AppColors.blue,
+                        decoration: TextDecoration.underline,
+                        decorationColor: AppColors.blue,
+                      ),
+                      recognizer: _privacyTapRecognizer,
+                    ),
+                  ],
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: sectionGap),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text.rich(
+                      TextSpan(
+                        style: TextStyle(
+                          fontSize: s.font(AppDimens.authSwitchTextScale),
+                          color: AppColors.loginAccent,
+                        ),
+                        children: [
+                          TextSpan(
+                            text:
+                                '${AppStrings.haveAccountQuestion}\n'
+                                '${AppStrings.haveAccountTap} ',
+                          ),
+                          TextSpan(
+                            text: AppStrings.haveAccountLogin,
+                            style: const TextStyle(color: AppColors.blue),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
-            SizedBox(height: sectionGap),
-            AuthPrimaryButton(
-              label: AppStrings.registerButton,
-              height: buttonHeight,
-              isLoading: _isLoading,
-              onPressed: _register,
-            ),
-            SizedBox(height: s.w(0.03)),
-            Text.rich(
-              TextSpan(
-                style: TextStyle(
-                  fontSize: s.font(0.036),
-                  color: AppColors.loginAccent,
-                ),
-                children: [
-                  const TextSpan(text: AppStrings.registerPrivacyPrefix),
-                  TextSpan(
-                    text: AppStrings.registerPrivacyLink,
-                    style: const TextStyle(
-                      color: AppColors.blue,
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppColors.blue,
-                    ),
-                    recognizer: _privacyTapRecognizer,
-                  ),
-                ],
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: sectionGap),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text.rich(
-                    TextSpan(
-                      style: TextStyle(
-                        fontSize: s.font(AppDimens.authSwitchTextScale),
-                        color: AppColors.loginAccent,
-                      ),
-                      children: [
-                        const TextSpan(
-                          text:
-                              '${AppStrings.haveAccountQuestion}\n'
-                              '${AppStrings.haveAccountTap} ',
-                        ),
-                        TextSpan(
-                          text: AppStrings.haveAccountLogin,
-                          style: const TextStyle(color: AppColors.blue),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

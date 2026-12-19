@@ -9,6 +9,7 @@ import '../../core/profile/profile_controller.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/feature_flags.dart';
+import '../../core/localization/locale_controller.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/network/user_info_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -174,100 +175,103 @@ class _LoginScreenState extends State<LoginScreen> {
       AppDimens.authLoginButtonHeightMax,
     );
 
-    return AuthScaffold(
-      headerTopFactor: AppDimens.authLoginHeaderTopFactor,
-      formTopFactor: AppDimens.authLoginFormTopFactor,
-      maxFormTopHeightFactor: AppDimens.authLoginMaxFormTopHeightFactor,
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              AppStrings.loginTitle,
-              style: TextStyle(fontSize: titleSize, color: AppColors.text),
-            ),
-            SizedBox(height: fieldGap),
-            TextFormField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              textCapitalization: TextCapitalization.none,
-              autocorrect: false,
-              validator: _validateRequired,
-              decoration: InputDecoration(
-                hintText: AppStrings.emailaddress,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: AppDimens.fieldPaddingH,
-                  vertical: fieldPaddingV,
+    return ListenableBuilder(
+      listenable: LocaleController.instance,
+      builder: (context, _) => AuthScaffold(
+        headerTopFactor: AppDimens.authLoginHeaderTopFactor,
+        formTopFactor: AppDimens.authLoginFormTopFactor,
+        maxFormTopHeightFactor: AppDimens.authLoginMaxFormTopHeightFactor,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                AppStrings.loginTitle,
+                style: TextStyle(fontSize: titleSize, color: AppColors.text),
+              ),
+              SizedBox(height: fieldGap),
+              TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                textCapitalization: TextCapitalization.none,
+                autocorrect: false,
+                validator: _validateRequired,
+                decoration: InputDecoration(
+                  hintText: AppStrings.emailaddress,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: AppDimens.fieldPaddingH,
+                    vertical: fieldPaddingV,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: fieldGap),
-            TextFormField(
-              controller: _passwordController,
-              obscureText: true,
-              validator: _validateRequired,
-              decoration: InputDecoration(
-                hintText: AppStrings.passwordHint,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: AppDimens.fieldPaddingH,
-                  vertical: fieldPaddingV,
+              SizedBox(height: fieldGap),
+              TextFormField(
+                controller: _passwordController,
+                obscureText: true,
+                validator: _validateRequired,
+                decoration: InputDecoration(
+                  hintText: AppStrings.passwordHint,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: AppDimens.fieldPaddingH,
+                    vertical: fieldPaddingV,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: sectionGap),
-            AuthPrimaryButton(
-              label: AppStrings.loginButton,
-              height: buttonHeight,
-              isLoading: _isLoading,
-              onPressed: _login,
-            ),
-            if (FeatureFlags.showGoogleAuth) ...[
               SizedBox(height: sectionGap),
-              AuthGoogleButton(
-                label: AppStrings.loginWithGoogle,
-                onPressed: () {},
+              AuthPrimaryButton(
+                label: AppStrings.loginButton,
+                height: buttonHeight,
+                isLoading: _isLoading,
+                onPressed: _login,
               ),
-            ],
-            SizedBox(height: sectionGap),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: GestureDetector(
-                onTap: () async {
-                  final registered = await Navigator.pushNamed(
-                    context,
-                    AppRoutes.register,
-                  );
-                  if (registered == true && mounted) {
-                    _showMessage(AppStrings.registerSuccess);
-                  }
-                },
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text.rich(
-                    TextSpan(
-                      style: TextStyle(
-                        fontSize: s.font(AppDimens.authSwitchTextScale),
-                        color: AppColors.loginAccent,
+              if (FeatureFlags.showGoogleAuth) ...[
+                SizedBox(height: sectionGap),
+                AuthGoogleButton(
+                  label: AppStrings.loginWithGoogle,
+                  onPressed: () {},
+                ),
+              ],
+              SizedBox(height: sectionGap),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: GestureDetector(
+                  onTap: () async {
+                    final registered = await Navigator.pushNamed(
+                      context,
+                      AppRoutes.register,
+                    );
+                    if (registered == true && mounted) {
+                      _showMessage(AppStrings.registerSuccess);
+                    }
+                  },
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text.rich(
+                      TextSpan(
+                        style: TextStyle(
+                          fontSize: s.font(AppDimens.authSwitchTextScale),
+                          color: AppColors.loginAccent,
+                        ),
+                        children: [
+                          TextSpan(
+                            text:
+                                '${AppStrings.noAccountQuestion}\n'
+                                '${AppStrings.noAccountTap} ',
+                          ),
+                          TextSpan(
+                            text: AppStrings.noAccountRegister,
+                            style: const TextStyle(color: AppColors.blue),
+                          ),
+                        ],
                       ),
-                      children: [
-                        const TextSpan(
-                          text:
-                              '${AppStrings.noAccountQuestion}\n'
-                              '${AppStrings.noAccountTap} ',
-                        ),
-                        TextSpan(
-                          text: AppStrings.noAccountRegister,
-                          style: const TextStyle(color: AppColors.blue),
-                        ),
-                      ],
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -37,7 +37,7 @@ class ChatInput extends StatelessWidget {
         textInputAction: TextInputAction.send,
         onSubmitted: onSubmitted,
         style: const TextStyle(fontSize: 15, color: Colors.black),
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           filled: true,
           fillColor: AppColors.bubble,
           hintText: AppStrings.chatInputHint,

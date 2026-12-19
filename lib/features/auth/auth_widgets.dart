@@ -1,15 +1,14 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/locale_controller.dart';
+
 import '../../core/constants/app_assets.dart';
-import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_scale.dart';
-import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/loading_dots.dart';
 
-/// Shared responsive layout for login and registration screens with the lion
-/// header at the top and a non-overlapping form below on [AppColors.background].
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
@@ -27,7 +26,6 @@ class AuthScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final s = AppScale(context);
     final w = media.size.width;
     final h = media.size.height;
 
@@ -43,9 +41,6 @@ class AuthScaffold extends StatelessWidget {
       AppDimens.authBottomPaddingMin,
       AppDimens.authBottomPaddingMax,
     );
-    final langFontSize = s
-        .font(AppDimens.authLangFontSizeScale)
-        .clamp(AppDimens.authLangFontSizeMin, AppDimens.authLangFontSizeMax);
 
     return Scaffold(
       backgroundColor: AppColors.headerRed,
@@ -87,28 +82,17 @@ class AuthScaffold extends StatelessWidget {
                 right: AppDimens.authLangRightOffset,
                 child: GestureDetector(
                   onTap: () {},
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppDimens.authLangPaddingH,
-                      vertical: AppDimens.authLangPaddingV,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.fieldFill,
-                      borderRadius: BorderRadius.circular(AppDimens.langRadius),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black45,
-                          blurRadius: AppDimens.authLangShadowBlur,
-                          offset: Offset(0, AppDimens.authLangShadowOffsetY),
-                        ),
-                      ],
-                    ),
-                    child: Text(
-                      AppStrings.languageCode,
-                      style: AppTextStyles.authLanguageBadge.copyWith(
-                        fontSize: langFontSize,
-                      ),
-                    ),
+                  child: ListenableBuilder(
+                    listenable: LocaleController.instance,
+                    builder: (context, _) {
+                      final asset = LocaleController.instance.isEnglish
+                          ? 'assets/images/eng_button.svg'
+                          : 'assets/images/ua_button.svg';
+                      return GestureDetector(
+                        onTap: LocaleController.instance.toggle,
+                        child: SvgPicture.asset(asset, height: 32),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -136,7 +120,6 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-/// Shared primary blue action button for login and registration screens.
 class AuthPrimaryButton extends StatelessWidget {
   const AuthPrimaryButton({
     super.key,
@@ -185,7 +168,6 @@ class AuthPrimaryButton extends StatelessWidget {
   }
 }
 
-/// Shared Google authentication button for login and registration screens.
 class AuthGoogleButton extends StatelessWidget {
   const AuthGoogleButton({
     super.key,

@@ -117,7 +117,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
                 backgroundColor: AppColors.homePrimary,
                 foregroundColor: AppColors.homeOnPrimary,
               ),
-              child: const Text(AppStrings.retry),
+              child: Text(AppStrings.retry),
             ),
           ],
         ),
@@ -125,7 +125,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
     }
 
     if (_surveys.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           AppStrings.surveysEmpty,
           style: TextStyle(color: Colors.black54, fontSize: 15),

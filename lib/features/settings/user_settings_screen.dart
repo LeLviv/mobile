@@ -10,11 +10,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/feature_flags.dart';
+import '../../core/localization/locale_controller.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_scale.dart';
 import '../../core/widgets/edit_sheets.dart';
 import '../../core/widgets/app_message.dart';
+import '../../core/widgets/language_pill_button.dart';
 import '../../core/network/user_info_service.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/constants/app_routes.dart';
@@ -194,7 +196,9 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
         final unmasked = phoneMask.getUnmaskedText();
         if (unmasked.isEmpty) return null;
         if (unmasked.length != 9) {
-          return 'Введіть номер повністю';
+          return LocaleController.instance.isEnglish
+              ? 'Enter the full phone number'
+              : 'Введіть номер повністю';
         }
         return null;
       },
@@ -305,243 +309,276 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScale(context);
-    final avatarSize = s.w(0.46);
+    return ListenableBuilder(
+      listenable: LocaleController.instance,
+      builder: (context, _) {
+        final s = AppScale(context);
+        final avatarSize = s.w(0.46);
 
-    return Scaffold(
-      backgroundColor: AppColors.fieldSolid,
-      appBar: AppBar(
-        backgroundColor: AppColors.fieldSolid,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.loginAccent,
-          ),
-        ),
-      ),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: s.w(0.07)),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: ListenableBuilder(
-                listenable: _profile,
-                builder: (context, _) {
-                  return Column(
-                    children: [
-                      SizedBox(
-                        width: avatarSize,
-                        height: avatarSize,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            ProfileAvatar(
-                              size: avatarSize,
-                              avatar: _profile.avatar,
-                              avatarUrl: _profile.avatarUrl,
-                              shadow: true,
-                            ),
-                            Positioned(
-                              right: 0,
-                              bottom: 0,
-                              child: GestureDetector(
-                                onTap: _pickAvatar,
-                                child: Container(
-                                  width: avatarSize * 0.26,
-                                  height: avatarSize * 0.26,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: AppColors.loginAccent,
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    Icons.photo_camera_outlined,
-                                    size: avatarSize * 0.13,
-                                    color: AppColors.loginAccent,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: s.w(0.03)),
-                      GestureDetector(
-                        onTap: _editName,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                _profile.name.isEmpty
-                                    ? AppStrings.settingsDefaultName
-                                    : _profile.name,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: s.font(0.075),
-                                  color: AppColors.loginAccent,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Icon(
-                              Icons.edit_outlined,
-                              size: 20,
-                              color: AppColors.loginAccent,
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: s.w(0.06)),
-                      _Card(
-                        child: Column(
-                          children: [
-                            if (FeatureFlags.showPhone)
-                              _InfoRow(
-                                label: AppStrings.settingsPhone,
-                                value: _profile.phone.isEmpty
-                                    ? AppStrings.settingsAddPhone
-                                    : _profile.phone,
-                                muted: _profile.phone.isEmpty,
-                                fontScale: s,
-                                onTap: _editPhone,
-                              ),
-                            _InfoRow(
-                              label: AppStrings.settingsEmail,
-                              value: _profile.email.isEmpty
-                                  ? AppStrings.settingsAddEmail
-                                  : _profile.email,
-                              muted: _profile.email.isEmpty,
-                              fontScale: s,
-                              onTap: _editEmail,
-                            ),
-                            _InfoRow(
-                              label: AppStrings.settingsOutageGroup,
-                              value: _profile.outageGroups.isEmpty
-                                  ? AppStrings.settingsChooseGroup
-                                  : _profile.outageGroups.join(', '),
-                              muted: _profile.outageGroups.isEmpty,
-                              fontScale: s,
-                              onTap: _editGroup,
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: s.w(0.07)),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          AppStrings.settingsNotifications,
-                          style: TextStyle(
-                            fontSize: s.font(0.065),
-                            color: AppColors.loginAccent,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: s.w(0.025)),
-                      _Card(
-                        child: Column(
-                          children: [
-                            _SwitchRow(
-                              label: AppStrings.settingsAirAlert,
-                              value: _airAlert,
-                              fontScale: s,
-                              onChanged:
-                                  (_isLoadingAirAlert || _isUpdatingAirAlert)
-                                  ? null
-                                  : _toggleAirAlert,
-                            ),
-                            _SwitchRow(
-                              label: AppStrings.settingsSiren,
-                              value: _sirenSound,
-                              fontScale: s,
-                              onChanged: (_isLoadingSiren || _isUpdatingSiren)
-                                  ? null
-                                  : _toggleSirenSound,
-                            ),
-                            _SwitchRow(
-                              label: AppStrings.settingsOutages,
-                              value: _outages,
-                              fontScale: s,
-                              onChanged: (v) => setState(() => _outages = v),
-                            ),
-                            _SwitchRow(
-                              label: 'вимкнути екран завантаження',
-                              value: _skipSplash,
-                              fontScale: s,
-                              onChanged: _toggleSkipSplash,
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: s.w(0.05)),
-                      _Card(
-                        child: _LinkRow(
-                          label: AppStrings.settingsPrivacyPolicy,
-                          fontScale: s,
-                          onTap: _openPrivacyPolicy,
-                        ),
-                      ),
-                      SizedBox(height: s.w(0.07)),
-                      SizedBox(
-                        width: double.infinity,
-                        height: s.w(0.13),
-                        child: OutlinedButton(
-                          onPressed: _logout,
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: AppColors.fieldSolid,
-                            foregroundColor: AppColors.loginAccent,
-                            shape: const StadiumBorder(),
-                            side: const BorderSide(
-                              color: AppColors.loginAccent,
-                              width: 2,
-                            ),
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              AppStrings.settingsLogout,
-                              style: TextStyle(fontSize: s.font(0.055)),
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: s.w(0.03)),
-                      SizedBox(
-                        width: double.infinity,
-                        height: s.w(0.13),
-                        child: ElevatedButton(
-                          onPressed: _deleteAccount,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.loginAccent,
-                            foregroundColor: Colors.white,
-                            shape: const StadiumBorder(),
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              AppStrings.settingsDeleteAccount,
-                              style: TextStyle(fontSize: s.font(0.055)),
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: s.w(0.08)),
-                    ],
-                  );
-                },
+        return Scaffold(
+          backgroundColor: AppColors.fieldSolid,
+          appBar: AppBar(
+            backgroundColor: AppColors.fieldSolid,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            leading: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                color: AppColors.loginAccent,
               ),
             ),
           ),
-        ),
-      ),
+          body: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: s.w(0.07)),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: ListenableBuilder(
+                    listenable: _profile,
+                    builder: (context, _) {
+                      return Column(
+                        children: [
+                          SizedBox(
+                            width: avatarSize,
+                            height: avatarSize,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                ProfileAvatar(
+                                  size: avatarSize,
+                                  avatar: _profile.avatar,
+                                  avatarUrl: _profile.avatarUrl,
+                                  shadow: true,
+                                ),
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: GestureDetector(
+                                    onTap: _pickAvatar,
+                                    child: Container(
+                                      width: avatarSize * 0.26,
+                                      height: avatarSize * 0.26,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: AppColors.loginAccent,
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        Icons.photo_camera_outlined,
+                                        size: avatarSize * 0.13,
+                                        color: AppColors.loginAccent,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.03)),
+                          GestureDetector(
+                            onTap: _editName,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _profile.name.isEmpty
+                                        ? AppStrings.settingsDefaultName
+                                        : _profile.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: s.font(0.075),
+                                      color: AppColors.loginAccent,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(
+                                  Icons.edit_outlined,
+                                  size: 20,
+                                  color: AppColors.loginAccent,
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.06)),
+                          _Card(
+                            child: Column(
+                              children: [
+                                if (FeatureFlags.showPhone)
+                                  _InfoRow(
+                                    label: AppStrings.settingsPhone,
+                                    value: _profile.phone.isEmpty
+                                        ? AppStrings.settingsAddPhone
+                                        : _profile.phone,
+                                    muted: _profile.phone.isEmpty,
+                                    fontScale: s,
+                                    onTap: _editPhone,
+                                  ),
+                                _InfoRow(
+                                  label: AppStrings.settingsEmail,
+                                  value: _profile.email.isEmpty
+                                      ? AppStrings.settingsAddEmail
+                                      : _profile.email,
+                                  muted: _profile.email.isEmpty,
+                                  fontScale: s,
+                                  onTap: _editEmail,
+                                ),
+                                _InfoRow(
+                                  label: AppStrings.settingsOutageGroup,
+                                  value: _profile.outageGroups.isEmpty
+                                      ? AppStrings.settingsChooseGroup
+                                      : _profile.outageGroups.join(', '),
+                                  muted: _profile.outageGroups.isEmpty,
+                                  fontScale: s,
+                                  onTap: _editGroup,
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.07)),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              AppStrings.settingsNotifications,
+                              style: TextStyle(
+                                fontSize: s.font(0.065),
+                                color: AppColors.loginAccent,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.025)),
+                          _Card(
+                            child: Column(
+                              children: [
+                                _SwitchRow(
+                                  label: AppStrings.settingsAirAlert,
+                                  value: _airAlert,
+                                  fontScale: s,
+                                  onChanged:
+                                      (_isLoadingAirAlert ||
+                                          _isUpdatingAirAlert)
+                                      ? null
+                                      : _toggleAirAlert,
+                                ),
+                                _SwitchRow(
+                                  label: AppStrings.settingsSiren,
+                                  value: _sirenSound,
+                                  fontScale: s,
+                                  onChanged:
+                                      (_isLoadingSiren || _isUpdatingSiren)
+                                      ? null
+                                      : _toggleSirenSound,
+                                ),
+                                _SwitchRow(
+                                  label: AppStrings.settingsOutages,
+                                  value: _outages,
+                                  fontScale: s,
+                                  onChanged: (v) =>
+                                      setState(() => _outages = v),
+                                ),
+                                _SwitchRow(
+                                  label: AppStrings.settingsDisableSplash,
+                                  value: _skipSplash,
+                                  fontScale: s,
+                                  onChanged: _toggleSkipSplash,
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: s.font(0.018),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          AppStrings.settingsLanguage,
+                                          style: TextStyle(
+                                            color: AppColors.loginAccent,
+                                            fontSize: s.font(0.046),
+                                          ),
+                                        ),
+                                      ),
+                                      LanguagePillButton(
+                                        width: s.w(0.15),
+                                        height: s.w(0.08),
+                                        fontSize: s.font(0.042),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.05)),
+                          _Card(
+                            child: _LinkRow(
+                              label: AppStrings.settingsPrivacyPolicy,
+                              fontScale: s,
+                              onTap: _openPrivacyPolicy,
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.07)),
+                          SizedBox(
+                            width: double.infinity,
+                            height: s.w(0.13),
+                            child: OutlinedButton(
+                              onPressed: _logout,
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: AppColors.fieldSolid,
+                                foregroundColor: AppColors.loginAccent,
+                                shape: const StadiumBorder(),
+                                side: const BorderSide(
+                                  color: AppColors.loginAccent,
+                                  width: 2,
+                                ),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  AppStrings.settingsLogout,
+                                  style: TextStyle(fontSize: s.font(0.055)),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.03)),
+                          SizedBox(
+                            width: double.infinity,
+                            height: s.w(0.13),
+                            child: ElevatedButton(
+                              onPressed: _deleteAccount,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.loginAccent,
+                                foregroundColor: Colors.white,
+                                shape: const StadiumBorder(),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  AppStrings.settingsDeleteAccount,
+                                  style: TextStyle(fontSize: s.font(0.055)),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.08)),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
