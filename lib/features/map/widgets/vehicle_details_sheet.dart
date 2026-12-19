@@ -5,6 +5,7 @@ import 'package:mobile/core/theme/app_dimens.dart';
 import 'package:mobile/core/theme/app_text_styles.dart';
 import 'package:mobile/features/map/models/route_dto.dart';
 import 'package:mobile/features/map/models/vehicle_feed.dart';
+import 'package:mobile/features/map/widgets/map_bottom_sheet_container.dart';
 
 class VehicleDetailsSheet extends StatelessWidget {
   const VehicleDetailsSheet({super.key, required this.vehicle, this.route});
@@ -43,92 +44,55 @@ class VehicleDetailsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final headerColor = route?.category.color ?? AppColors.blue;
-    final bottomPadding =
-        AppDimens.mapSheetPaddingBottom + MediaQuery.paddingOf(context).bottom;
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        AppDimens.mapSheetPaddingH,
-        AppDimens.mapSheetPaddingTop,
-        AppDimens.mapSheetPaddingH,
-        bottomPadding,
-      ),
-      decoration: const BoxDecoration(
-        color: AppColors.homeCard,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimens.mapSheetRadius),
+    return MapBottomSheetContainer(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.mapDetailsPaddingH,
+            vertical: AppDimens.mapDetailsPaddingV,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.fieldFill,
+            borderRadius: BorderRadius.circular(AppDimens.mapDetailsCardRadius),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.homeShadow,
+                blurRadius: 8,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _VehicleHeader(
+                title: _formatHeaderRouteName(),
+                accentColor: headerColor,
+              ),
+              const Divider(
+                height: AppDimens.spaceL,
+                thickness: 1,
+                color: AppColors.mapDivider,
+              ),
+              _DetailRow(
+                icon: Icons.directions_bus_rounded,
+                iconColor: headerColor,
+                label: AppStrings.mapRoute,
+                value: _formatFullRoute(),
+              ),
+              const SizedBox(height: AppDimens.smallGap),
+              _DetailRow(
+                icon: Icons.speed_rounded,
+                iconColor: headerColor,
+                label: AppStrings.mapSpeed,
+                value: _formatSpeed(),
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: AppDimens.mapSheetHandleWidth,
-            height: AppDimens.mapSheetHandleHeight,
-            decoration: BoxDecoration(
-              color: AppColors.homePrimary,
-              borderRadius: BorderRadius.circular(
-                AppDimens.mapSheetHandleRadius,
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.homeShadow,
-                  blurRadius: 6,
-                  offset: Offset(0, 3),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppDimens.spaceM),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimens.mapDetailsPaddingH,
-              vertical: AppDimens.mapDetailsPaddingV,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.fieldFill,
-              borderRadius: BorderRadius.circular(
-                AppDimens.mapDetailsCardRadius,
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.homeShadow,
-                  blurRadius: 8,
-                  offset: Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _VehicleHeader(
-                  title: _formatHeaderRouteName(),
-                  accentColor: headerColor,
-                ),
-                const Divider(
-                  height: AppDimens.spaceL,
-                  thickness: 1,
-                  color: AppColors.mapDivider,
-                ),
-                _DetailRow(
-                  icon: Icons.directions_bus_rounded,
-                  iconColor: headerColor,
-                  label: AppStrings.mapRoute,
-                  value: _formatFullRoute(),
-                ),
-                const SizedBox(height: AppDimens.smallGap),
-                _DetailRow(
-                  icon: Icons.speed_rounded,
-                  iconColor: headerColor,
-                  label: AppStrings.mapSpeed,
-                  value: _formatSpeed(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

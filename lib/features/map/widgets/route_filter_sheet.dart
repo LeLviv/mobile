@@ -7,6 +7,7 @@ import 'package:mobile/core/theme/app_dimens.dart';
 import 'package:mobile/core/theme/app_text_styles.dart';
 import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/map/models/route_dto.dart';
+import 'package:mobile/features/map/widgets/map_bottom_sheet_container.dart';
 
 class RouteFilterSheet extends StatefulWidget {
   const RouteFilterSheet({
@@ -79,196 +80,160 @@ class _RouteFilterSheetState extends State<RouteFilterSheet> {
         (viewInsets.bottom > 0
             ? AppDimens.mapSheetKeyboardMaxHeightFactor
             : AppDimens.mapSheetMaxHeightFactor);
-    final bottomPadding = viewInsets.bottom > 0
-        ? AppDimens.smallGap
-        : AppDimens.mapSheetPaddingBottom +
-              MediaQuery.paddingOf(context).bottom;
     final hasChanges = _hasChanges;
 
     return Padding(
       padding: EdgeInsets.only(bottom: viewInsets.bottom),
-      child: Container(
-        constraints: BoxConstraints(maxHeight: maxSheetHeight),
-        padding: EdgeInsets.fromLTRB(
-          AppDimens.mapSheetPaddingH,
-          AppDimens.mapSheetPaddingTop,
-          AppDimens.mapSheetPaddingH,
-          bottomPadding,
-        ),
-        decoration: const BoxDecoration(
-          color: AppColors.homeCard,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppDimens.mapSheetRadius),
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: AppDimens.mapSheetHandleWidth,
-              height: AppDimens.mapSheetHandleHeight,
-              decoration: BoxDecoration(
-                color: AppColors.homePrimary,
-                borderRadius: BorderRadius.circular(
-                  AppDimens.mapSheetHandleRadius,
+      child: MapBottomSheetContainer(
+        maxHeight: maxSheetHeight,
+        bottomPadding: viewInsets.bottom > 0 ? AppDimens.smallGap : null,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  widget.category.titleUk,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.mapSheetTitle,
                 ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.homeShadow,
-                    blurRadius: 6,
-                    offset: Offset(0, 3),
-                  ),
-                ],
               ),
+              const SizedBox(width: AppDimens.smallGap),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  setState(() => _draftSelection.clear());
+                },
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    AppStrings.mapClear,
+                    style: AppTextStyles.mapSheetAction,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppDimens.smallGap),
+          Container(
+            height: AppDimens.mapSearchHeight,
+            padding: const EdgeInsets.only(left: 18, right: 14),
+            decoration: BoxDecoration(
+              color: AppColors.fieldFill,
+              borderRadius: BorderRadius.circular(AppDimens.fieldRadiusPill),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.homeShadow,
+                  blurRadius: 8,
+                  offset: Offset(0, 3),
+                ),
+              ],
             ),
-            const SizedBox(height: AppDimens.spaceM),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    widget.category.titleUk,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.mapSheetTitle,
+                  child: TextField(
+                    cursorColor: AppColors.homePrimary,
+                    style: AppTextStyles.mapSearchInput,
+                    decoration: AppTheme.mapPlainInputDecoration(
+                      hintText: AppStrings.mapSearchRouteHint,
+                      hintStyle: AppTextStyles.mapSearchHint,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 9),
+                    ),
+                    onChanged: (value) {
+                      setState(() => _searchQuery = value);
+                    },
                   ),
                 ),
-                const SizedBox(width: AppDimens.smallGap),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    setState(() => _draftSelection.clear());
-                  },
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
-                      AppStrings.mapClear,
-                      style: AppTextStyles.mapSheetAction,
-                    ),
+                const SizedBox(width: AppDimens.formFieldGap),
+                SvgPicture.asset(
+                  AppAssets.searchIcon,
+                  width: AppDimens.mapSearchIconSize,
+                  height: AppDimens.mapSearchIconSize,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.hint,
+                    BlendMode.srcIn,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppDimens.smallGap),
-            Container(
-              height: AppDimens.mapSearchHeight,
-              padding: const EdgeInsets.only(left: 18, right: 14),
-              decoration: BoxDecoration(
-                color: AppColors.fieldFill,
-                borderRadius: BorderRadius.circular(AppDimens.fieldRadiusPill),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.homeShadow,
-                    blurRadius: 8,
-                    offset: Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      cursorColor: AppColors.homePrimary,
-                      style: AppTextStyles.mapSearchInput,
-                      decoration: AppTheme.mapPlainInputDecoration(
-                        hintText: AppStrings.mapSearchRouteHint,
-                        hintStyle: AppTextStyles.mapSearchHint,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 9),
-                      ),
-                      onChanged: (value) {
-                        setState(() => _searchQuery = value);
-                      },
+          ),
+          const SizedBox(height: AppDimens.smallGap),
+          Flexible(
+            child: filtered.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppDimens.spaceL),
+                    child: Text(
+                      AppStrings.mapRoutesNotFound,
+                      style: AppTextStyles.mapEmptyState,
                     ),
-                  ),
-                  const SizedBox(width: AppDimens.formFieldGap),
-                  SvgPicture.asset(
-                    AppAssets.searchIcon,
-                    width: AppDimens.mapSearchIconSize,
-                    height: AppDimens.mapSearchIconSize,
-                    colorFilter: const ColorFilter.mode(
-                      AppColors.hint,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppDimens.smallGap),
-            Flexible(
-              child: filtered.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(vertical: AppDimens.spaceL),
-                      child: Text(
-                        AppStrings.mapRoutesNotFound,
-                        style: AppTextStyles.mapEmptyState,
-                      ),
-                    )
-                  : Stack(
-                      children: [
-                        ListView.builder(
-                          shrinkWrap: true,
-                          padding: const EdgeInsets.only(
-                            top: 4,
-                            bottom: AppDimens.mapSheetListFadeHeight,
-                          ),
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          itemCount: filtered.length,
-                          itemBuilder: (context, index) {
-                            final route = filtered[index];
-                            final isSelected = _draftSelection.contains(
-                              route.key,
-                            );
-                            final subtitle = route.longName;
-                            return _RouteCheckboxTile(
-                              title: route.displayName,
-                              subtitle:
-                                  (subtitle.isNotEmpty &&
-                                      subtitle != route.displayName)
-                                  ? subtitle
-                                  : null,
-                              selected: isSelected,
-                              onTap: () => _toggleRoute(route.key),
-                            );
-                          },
+                  )
+                : Stack(
+                    children: [
+                      ListView.builder(
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.only(
+                          top: 4,
+                          bottom: AppDimens.mapSheetListFadeHeight,
                         ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: AppDimens.mapSheetListFadeHeight,
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    AppColors.homeCard.withValues(alpha: 0),
-                                    AppColors.homeCard,
-                                  ],
-                                ),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final route = filtered[index];
+                          final isSelected = _draftSelection.contains(
+                            route.key,
+                          );
+                          final subtitle = route.longName;
+                          return _RouteCheckboxTile(
+                            title: route.displayName,
+                            subtitle:
+                                (subtitle.isNotEmpty &&
+                                    subtitle != route.displayName)
+                                ? subtitle
+                                : null,
+                            selected: isSelected,
+                            onTap: () => _toggleRoute(route.key),
+                          );
+                        },
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: AppDimens.mapSheetListFadeHeight,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  AppColors.homeCard.withValues(alpha: 0),
+                                  AppColors.homeCard,
+                                ],
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-            ),
-            const SizedBox(height: AppDimens.formFieldGap),
-            ElevatedButton(
-              style: AppTheme.mapApplyButtonStyle(),
-              onPressed: hasChanges
-                  ? () {
-                      widget.onApply(Set<String>.from(_draftSelection));
-                      Navigator.of(context).pop();
-                    }
-                  : null,
-              child: const Text(AppStrings.mapApply),
-            ),
-          ],
-        ),
+                      ),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: AppDimens.formFieldGap),
+          ElevatedButton(
+            style: AppTheme.mapApplyButtonStyle(),
+            onPressed: hasChanges
+                ? () {
+                    widget.onApply(Set<String>.from(_draftSelection));
+                    Navigator.of(context).pop();
+                  }
+                : null,
+            child: const Text(AppStrings.mapApply),
+          ),
+        ],
       ),
     );
   }

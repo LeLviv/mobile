@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_dimens.dart';
-import 'package:mobile/core/theme/app_scale.dart';
 
 class MapBottomSheetContainer extends StatelessWidget {
   const MapBottomSheetContainer({
@@ -17,41 +16,49 @@ class MapBottomSheetContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScale(context);
+    final resolvedBottomPadding =
+        bottomPadding ??
+        AppDimens.mapSheetPaddingBottom + MediaQuery.paddingOf(context).bottom;
 
     return Container(
-      width: double.infinity,
       constraints: maxHeight != null
           ? BoxConstraints(maxHeight: maxHeight!)
           : null,
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      padding: EdgeInsets.fromLTRB(
+        AppDimens.mapSheetPaddingH,
+        AppDimens.mapSheetPaddingTop,
+        AppDimens.mapSheetPaddingH,
+        resolvedBottomPadding,
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppDimens.screenPadding,
-            s.w(0.03),
-            AppDimens.screenPadding,
-            bottomPadding ?? s.w(0.04),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 44,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: AppColors.loginAccent.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-              ...children,
-            ],
-          ),
+      decoration: const BoxDecoration(
+        color: AppColors.homeCard,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDimens.mapSheetRadius),
         ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: AppDimens.mapSheetHandleWidth,
+            height: AppDimens.mapSheetHandleHeight,
+            decoration: BoxDecoration(
+              color: AppColors.homePrimary,
+              borderRadius: BorderRadius.circular(
+                AppDimens.mapSheetHandleRadius,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.homeShadow,
+                  blurRadius: 6,
+                  offset: Offset(0, 3),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppDimens.spaceM),
+          ...children,
+        ],
       ),
     );
   }
