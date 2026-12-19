@@ -23,6 +23,7 @@ class EventsController extends ChangeNotifier {
   bool hasError = false;
 
   EventsFilter get filter => _filter;
+  List<Event> get allEvents => _all;
 
   List<Event> get events {
     final q = _query.trim().toLowerCase();
