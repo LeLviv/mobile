@@ -2,9 +2,65 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 import 'app_dimens.dart';
+import 'app_text_styles.dart';
 
 abstract final class AppTheme {
   static const _fontFamily = 'Neucha';
+
+  static const RoundedRectangleBorder mapSheetShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(
+      top: Radius.circular(AppDimens.mapSheetRadius),
+    ),
+  );
+
+  static InputDecoration mapPlainInputDecoration({
+    required String hintText,
+    required TextStyle hintStyle,
+    EdgeInsetsGeometry contentPadding = EdgeInsets.zero,
+  }) {
+    return InputDecoration(
+      filled: false,
+      hintText: hintText,
+      hintStyle: hintStyle,
+      isDense: true,
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      disabledBorder: InputBorder.none,
+      errorBorder: InputBorder.none,
+      focusedErrorBorder: InputBorder.none,
+      contentPadding: contentPadding,
+    );
+  }
+
+  static ButtonStyle mapApplyButtonStyle() {
+    return ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) {
+          return AppColors.mapApplyDisabled;
+        }
+        return AppColors.homePrimary;
+      }),
+      foregroundColor: const WidgetStatePropertyAll(AppColors.homeOnPrimary),
+      elevation: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return 0.0;
+        return 4.0;
+      }),
+      shadowColor: const WidgetStatePropertyAll(AppColors.homeShadow),
+      minimumSize: const WidgetStatePropertyAll(
+        Size(0, AppDimens.mapApplyButtonHeight),
+      ),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: AppDimens.mapApplyButtonPaddingH),
+      ),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimens.fieldRadiusPill),
+        ),
+      ),
+      textStyle: const WidgetStatePropertyAll(AppTextStyles.mapApplyButton),
+    );
+  }
 
   static OutlineInputBorder _border(Color color, double width) {
     return OutlineInputBorder(

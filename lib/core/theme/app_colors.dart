@@ -40,4 +40,18 @@ abstract final class AppColors {
   static const chatBackground = Color(0xFFFDDDCD);
   static const bubble = Color(0xFFFEF1EA);
   static const hint = Color(0xFFB9A8A0);
+
+  static const mapTram = Color(0xFFF4362C);
+  static const mapBus = Color(0xFFFF8C1A);
+  static const mapTrolleybus = Color(0xFF33C24D);
+  static const mapStopActive = Color(0xFFF4362C);
+  static const mapStopInactive = Color(0xFF9E9E9E);
+  static const mapStopLabelInactive = Color(0xFF757575);
+  static const mapFilterInputFill = Color(0xFFFAF3F0);
+  static const mapFilterInputBorder = Color(0xFFB5AEAB);
+  static const mapApplyDisabled = Color(0x66D64027);
+  static const mapShadow = Color(0x42000000);
+  static const mapShadowLight = Color(0x1F000000);
+  static const mapOverlaySurface = Color(0xF2FFFFFF);
+  static const mapDivider = Color(0x1FD64027);
 }

@@ -155,7 +155,6 @@ abstract final class AppStrings {
   static const eventsLoadError =
       'Не вдалося завантажити події. Натисніть, щоб повторити';
 
-  // Map & Transport
   static const String mapRoute = 'Маршрут';
   static const String mapSpeed = 'Швидкість';
   static const String mapSpeedUnitKmh = 'км/год';
@@ -169,16 +168,23 @@ abstract final class AppStrings {
   static const String mapBusesTitle = 'Автобуси';
   static const String mapTrolleybusesTitle = 'Тролейбуси';
 
-  static const String mapClear = 'Очистити';
-  static const String mapSearchRouteHint = 'Пошук маршруту...';
+  static const String mapClear = 'очистити';
+  static const String mapSearchRouteHint = eventsSearchHint;
   static const String mapRoutesNotFound = 'Маршрути не знайдено';
   static const String mapDone = 'Готово';
-  static const String mapApply = 'Застосувати';
+  static const String mapApply = 'застосувати';
 
   static const String mapFromStopHint = 'Звідки';
   static const String mapToStopHint = 'Куди';
   static const String mapClearStationsTooltip = 'Очистити зупинки';
   static const String mapNoConnectingRoutes = 'Немає маршрутів між зупинками';
+
+  static const String mapAttributionTitle = 'Map Data Attribution';
+  static const String mapAttributionBody =
+      'Map data © OpenStreetMap contributors, available under the Open '
+      'Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright';
+  static const String mapAttributionLabel = '© OpenStreetMap contributors';
+  static const String mapAttributionOk = 'OK';
 
   static const String outagesTitle = 'графіки світла';
   static const String outagesHasPower = 'є світло';
