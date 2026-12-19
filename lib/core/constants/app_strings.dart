@@ -185,4 +185,17 @@ abstract final class AppStrings {
       'Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright';
   static const String mapAttributionLabel = '© OpenStreetMap contributors';
   static const String mapAttributionOk = 'OK';
+
+  static const String outagesTitle = 'графіки світла';
+  static const String outagesHasPower = 'є світло';
+  static const String outagesNoPower = 'немає світла';
+  static const String outagesNoGroups =
+      'Оберіть групу відключень у налаштуваннях';
+  static const String outagesLoadError =
+      'Не вдалося завантажити графіки. Натисніть, щоб повторити';
+
+  static const newsTitle = 'новини дня';
+  static const newsEmpty = 'Новин поки немає';
+  static const newsLoadError =
+      'Не вдалося завантажити новини. Натисніть, щоб повторити';
 }

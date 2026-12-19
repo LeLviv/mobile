@@ -153,7 +153,7 @@ abstract final class AppDimens {
   static const double authButtonPaddingScale = 0.04;
 
   static const newsCardRadius = 28.0;
-  static const newsCardGap = 18.0;|
+  static const newsCardGap = 18.0;
   static const double mapCardRadius = 24;
   static const double mapExpandButtonSize = 44;
   static const double mapExpandButtonRadius = 14;
