@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/core/constants/feature_flags.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_dimens.dart';
 import 'package:mobile/features/map/controllers/transport_map_controller.dart';
 import 'package:mobile/features/map/expanded_map_screen.dart';
@@ -44,12 +45,14 @@ class _TransportPageState extends State<TransportPage> {
   @override
   Widget build(BuildContext context) {
     final bottomNavClearance =
-        AppDimens.navHeight + (AppDimens.navMargin * 2) + 10;
+        AppDimens.navHeight +
+        (AppDimens.navMargin * 2) +
+        AppDimens.mapNavClearanceExtra;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppDimens.screenPadding,
-        12,
+        AppDimens.smallGap,
         AppDimens.screenPadding,
         bottomNavClearance,
       ),
@@ -65,43 +68,48 @@ class _TransportPageState extends State<TransportPage> {
             flex: 10,
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppDimens.mapCardRadius),
                 boxShadow: const [
                   BoxShadow(
-                    color: Colors.black12,
+                    color: AppColors.mapShadowLight,
                     blurRadius: 10,
                     offset: Offset(0, 4),
                   ),
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppDimens.mapCardRadius),
                 child: Stack(
                   children: [
                     Positioned.fill(
                       child: TransportMapView(
                         controller: _controller,
                         interactive: false,
-                        attributionBottomPadding: 4,
+                        attributionBottomPadding:
+                            AppDimens.mapAttributionBottomPreview,
                       ),
                     ),
                     Positioned(
-                      top: 12,
-                      right: 12,
+                      top: AppDimens.mapExpandButtonInset,
+                      right: AppDimens.mapExpandButtonInset,
                       child: Material(
-                        color: Colors.white,
+                        color: AppColors.fieldFill,
                         elevation: 3,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(
+                          AppDimens.mapExpandButtonRadius,
+                        ),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(
+                            AppDimens.mapExpandButtonRadius,
+                          ),
                           onTap: _openExpandedMap,
                           child: const SizedBox(
-                            width: 44,
-                            height: 44,
+                            width: AppDimens.mapExpandButtonSize,
+                            height: AppDimens.mapExpandButtonSize,
                             child: Icon(
                               Icons.crop_free_rounded,
-                              color: Color(0xFFD95338),
-                              size: 26,
+                              color: AppColors.homePrimary,
+                              size: AppDimens.mapExpandIconSize,
                             ),
                           ),
                         ),

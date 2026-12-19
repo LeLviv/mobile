@@ -49,3 +49,6 @@ app.*.map.json
 
 .env*
 !.env.example
+
+*.mp4
+*.flow

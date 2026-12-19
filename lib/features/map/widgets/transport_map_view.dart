@@ -4,7 +4,11 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/core/constants/app_assets.dart';
 import 'package:mobile/core/constants/app_location.dart';
+import 'package:mobile/core/constants/app_strings.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_dimens.dart';
+import 'package:mobile/core/theme/app_text_styles.dart';
+import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/map/controllers/transport_map_controller.dart';
 import 'package:mobile/features/map/models/route_dto.dart';
 import 'package:mobile/features/map/models/route_geometry_dto.dart';
@@ -17,7 +21,7 @@ class TransportMapView extends StatefulWidget {
     super.key,
     required this.controller,
     this.interactive = true,
-    this.attributionBottomPadding = 8,
+    this.attributionBottomPadding = AppDimens.mapAttributionBottomDefault,
   });
 
   final TransportMapController controller;
@@ -41,10 +45,8 @@ class _TransportMapViewState extends State<TransportMapView> {
         : null;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: AppColors.homeCard,
+      shape: AppTheme.mapSheetShape,
       builder: (_) => VehicleDetailsSheet(vehicle: vehicle, route: route),
     );
   }
@@ -53,15 +55,12 @@ class _TransportMapViewState extends State<TransportMapView> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Map Data Attribution'),
-        content: const SelectableText(
-          'Map data © OpenStreetMap contributors, available under the Open '
-          'Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright',
-        ),
+        title: const Text(AppStrings.mapAttributionTitle),
+        content: const SelectableText(AppStrings.mapAttributionBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK'),
+            child: const Text(AppStrings.mapAttributionOk),
           ),
         ],
       ),
@@ -87,8 +86,8 @@ class _TransportMapViewState extends State<TransportMapView> {
         lines.add(
           Polyline(
             points: points,
-            strokeWidth: 4.0,
-            color: color.withValues(alpha: 0.85),
+            strokeWidth: AppDimens.mapRouteStrokeWidth,
+            color: color.withValues(alpha: AppDimens.mapRouteStrokeAlpha),
           ),
         );
       }
@@ -117,8 +116,6 @@ class _TransportMapViewState extends State<TransportMapView> {
 
   List<Marker> _buildStopMarkers() {
     final stops = _stopsToDisplay();
-    const double pinWidth = 26.0;
-    const double pinHeight = 32.5;
 
     return stops
         .map((stop) {
@@ -129,8 +126,12 @@ class _TransportMapViewState extends State<TransportMapView> {
 
           return Marker(
             point: LatLng(stop.lat!, stop.lon!),
-            width: isSelected ? 220 : pinWidth,
-            height: isSelected ? 60 : pinHeight,
+            width: isSelected
+                ? AppDimens.mapStopSelectedWidth
+                : AppDimens.mapStopPinWidth,
+            height: isSelected
+                ? AppDimens.mapStopSelectedHeight
+                : AppDimens.mapStopPinHeight,
             alignment: Alignment.topCenter,
             rotate: true,
             child: GestureDetector(
@@ -155,11 +156,11 @@ class _TransportMapViewState extends State<TransportMapView> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.95),
+                        color: AppColors.mapOverlaySurface,
                         borderRadius: BorderRadius.circular(6),
                         boxShadow: const [
                           BoxShadow(
-                            color: Colors.black26,
+                            color: AppColors.mapShadow,
                             blurRadius: 3,
                             offset: Offset(0, 1),
                           ),
@@ -170,14 +171,13 @@ class _TransportMapViewState extends State<TransportMapView> {
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.black87,
-                        ),
+                        style: AppTextStyles.mapStopTooltip,
                       ),
                     ),
-                  const _StopPinIcon(width: pinWidth, height: pinHeight),
+                  const _StopPinIcon(
+                    width: AppDimens.mapStopPinWidth,
+                    height: AppDimens.mapStopPinHeight,
+                  ),
                 ],
               ),
             ),
@@ -198,8 +198,8 @@ class _TransportMapViewState extends State<TransportMapView> {
 
           return Marker(
             point: LatLng(pos.latitude!, pos.longitude!),
-            width: 46,
-            height: 46,
+            width: AppDimens.mapVehicleMarkerExtent,
+            height: AppDimens.mapVehicleMarkerExtent,
             child: VehicleMarker(
               category: route?.category ?? TransportCategory.bus,
               bearingDegrees: pos.bearingDegrees,
@@ -226,9 +226,11 @@ class _TransportMapViewState extends State<TransportMapView> {
         return FlutterMap(
           options: MapOptions(
             initialCenter: AppLocation.lvivCenter,
-            initialZoom: widget.interactive ? 14 : 13,
-            minZoom: 11,
-            maxZoom: 18,
+            initialZoom: widget.interactive
+                ? AppDimens.mapInitialZoomInteractive
+                : AppDimens.mapInitialZoomPreview,
+            minZoom: AppDimens.mapMinZoom,
+            maxZoom: AppDimens.mapMaxZoom,
             interactionOptions: InteractionOptions(
               flags: widget.interactive
                   ? InteractiveFlag.all
@@ -263,11 +265,11 @@ class _TransportMapViewState extends State<TransportMapView> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.95),
+                    color: AppColors.mapOverlaySurface,
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: const [
                       BoxShadow(
-                        color: Colors.black26,
+                        color: AppColors.mapShadow,
                         blurRadius: 4,
                         offset: Offset(0, 1),
                       ),
@@ -277,10 +279,8 @@ class _TransportMapViewState extends State<TransportMapView> {
                     behavior: HitTestBehavior.opaque,
                     onTap: widget.interactive ? _showOsmCopyrightDialog : null,
                     child: Text(
-                      '© OpenStreetMap contributors',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black87,
+                      AppStrings.mapAttributionLabel,
+                      style: AppTextStyles.mapAttribution.copyWith(
                         decoration: widget.interactive
                             ? TextDecoration.underline
                             : TextDecoration.none,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/core/constants/app_strings.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 enum TransportCategory {
   tram,
@@ -31,11 +32,11 @@ enum TransportCategory {
   Color get color {
     switch (this) {
       case TransportCategory.tram:
-        return const Color(0xFFF4362C);
+        return AppColors.mapTram;
       case TransportCategory.bus:
-        return const Color(0xFFFF8C1A);
+        return AppColors.mapBus;
       case TransportCategory.trolleybus:
-        return const Color(0xFF33C24D);
+        return AppColors.mapTrolleybus;
     }
   }
 }
