@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/core/constants/app_assets.dart';
 import 'package:mobile/core/constants/app_strings.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_dimens.dart';
+import 'package:mobile/core/theme/app_text_styles.dart';
+import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/map/controllers/transport_map_controller.dart';
 import 'package:mobile/features/map/models/route_dto.dart';
 import 'package:mobile/features/map/widgets/route_filter_sheet.dart';
@@ -23,10 +26,8 @@ class ExpandedMapScreen extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: AppColors.homeCard,
+      shape: AppTheme.mapSheetShape,
       builder: (_) => RouteFilterSheet(
         category: category,
         routes: controller.routeGroupsForCategory(category),
@@ -61,14 +62,14 @@ class ExpandedMapScreen extends StatelessWidget {
             child: TransportMapView(
               controller: controller,
               interactive: true,
-              attributionBottomPadding: 118,
+              attributionBottomPadding: AppDimens.mapAttributionBottomExpanded,
             ),
           ),
           // Top bar: Back button + inline Station-to-Station filter
           Positioned(
-            top: 8,
-            left: 8,
-            right: 12,
+            top: AppDimens.mapTopBarTop,
+            left: AppDimens.mapTopBarLeft,
+            right: AppDimens.mapTopBarRight,
             child: SafeArea(
               bottom: false,
               child: Row(
@@ -80,11 +81,11 @@ class ExpandedMapScreen extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => Navigator.of(context).pop(),
                       child: const Padding(
-                        padding: EdgeInsets.all(8),
+                        padding: EdgeInsets.all(AppDimens.formFieldGap),
                         child: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: Color(0xFFD95338),
-                          size: 26,
+                          color: AppColors.homePrimary,
+                          size: AppDimens.mapBackIconSize,
                         ),
                       ),
                     ),
@@ -101,9 +102,9 @@ class ExpandedMapScreen extends StatelessWidget {
           ),
           // Bottom transport type & stop bar
           Positioned(
-            left: 14,
-            right: 14,
-            bottom: 14,
+            left: AppDimens.mapBottomBarMargin,
+            right: AppDimens.mapBottomBarMargin,
+            bottom: AppDimens.mapBottomBarMargin,
             child: SafeArea(
               top: false,
               child: AnimatedBuilder(
@@ -112,15 +113,17 @@ class ExpandedMapScreen extends StatelessWidget {
                   final stopsEnabled = controller.showStops;
                   return Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
+                      horizontal: AppDimens.mapBottomBarPaddingH,
+                      vertical: AppDimens.mapBottomBarPaddingV,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF3EE),
-                      borderRadius: BorderRadius.circular(26),
+                      color: AppColors.homeCard,
+                      borderRadius: BorderRadius.circular(
+                        AppDimens.mapBottomBarRadius,
+                      ),
                       boxShadow: const [
                         BoxShadow(
-                          color: Colors.black26,
+                          color: AppColors.mapShadow,
                           blurRadius: 12,
                           offset: Offset(0, 4),
                         ),
@@ -188,20 +191,18 @@ class _BottomCategoryItem extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: Colors.black87,
-            ),
+            style: isActive
+                ? AppTextStyles.mapBottomBarLabelActive
+                : AppTextStyles.mapBottomBarLabel,
           ),
           const SizedBox(height: 6),
           TransportMarkerBadge(
             category: category,
             label: badgeText,
             bearingDegrees: 180,
-            width: 47,
-            height: 54,
-            fontSize: 15,
+            width: AppDimens.mapBottomBadgeWidth,
+            height: AppDimens.mapBottomBadgeHeight,
+            textStyle: AppTextStyles.mapBottomBadge,
           ),
         ],
       ),
@@ -232,17 +233,15 @@ class _BottomStopItem extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? Colors.black87 : const Color(0xFF757575),
-            ),
+            style: isActive
+                ? AppTextStyles.mapBottomBarLabelActive
+                : AppTextStyles.mapBottomBarLabelInactive,
           ),
           const SizedBox(height: 6),
           SvgPicture.asset(
             isActive ? AppAssets.markerStop : AppAssets.markerStopInactive,
-            width: 44,
-            height: 54,
+            width: AppDimens.mapBottomStopWidth,
+            height: AppDimens.mapBottomStopHeight,
             fit: BoxFit.contain,
           ),
         ],

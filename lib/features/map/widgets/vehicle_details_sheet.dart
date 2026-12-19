@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/core/constants/app_strings.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/core/theme/app_scale.dart';
+import 'package:mobile/core/theme/app_dimens.dart';
+import 'package:mobile/core/theme/app_text_styles.dart';
 import 'package:mobile/features/map/models/route_dto.dart';
 import 'package:mobile/features/map/models/vehicle_feed.dart';
 import 'package:mobile/features/map/widgets/map_bottom_sheet_container.dart';
@@ -42,27 +43,24 @@ class VehicleDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScale(context);
     final headerColor = route?.category.color ?? AppColors.blue;
 
     return MapBottomSheetContainer(
-      bottomPadding: s.w(0.05),
       children: [
-        SizedBox(height: s.w(0.04)),
         Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            horizontal: s.w(0.045),
-            vertical: s.w(0.04),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.mapDetailsPaddingH,
+            vertical: AppDimens.mapDetailsPaddingV,
           ),
           decoration: BoxDecoration(
             color: AppColors.fieldFill,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppDimens.mapDetailsCardRadius),
             boxShadow: const [
               BoxShadow(
-                color: Colors.black26,
+                color: AppColors.homeShadow,
                 blurRadius: 8,
-                offset: Offset(0, 4),
+                offset: Offset(0, 3),
               ),
             ],
           ),
@@ -73,10 +71,10 @@ class VehicleDetailsSheet extends StatelessWidget {
                 title: _formatHeaderRouteName(),
                 accentColor: headerColor,
               ),
-              Divider(
-                height: s.w(0.06),
+              const Divider(
+                height: AppDimens.spaceL,
                 thickness: 1,
-                color: AppColors.primary.withValues(alpha: 0.12),
+                color: AppColors.mapDivider,
               ),
               _DetailRow(
                 icon: Icons.directions_bus_rounded,
@@ -84,7 +82,7 @@ class VehicleDetailsSheet extends StatelessWidget {
                 label: AppStrings.mapRoute,
                 value: _formatFullRoute(),
               ),
-              SizedBox(height: s.w(0.025)),
+              const SizedBox(height: AppDimens.smallGap),
               _DetailRow(
                 icon: Icons.speed_rounded,
                 iconColor: headerColor,
@@ -107,31 +105,25 @@ class _VehicleHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScale(context);
     return Row(
       children: [
         Container(
-          width: s.w(0.11),
-          height: s.w(0.11),
+          width: AppDimens.mapDetailsAvatarSize,
+          height: AppDimens.mapDetailsAvatarSize,
           decoration: BoxDecoration(color: accentColor, shape: BoxShape.circle),
-          child: Icon(
+          child: const Icon(
             Icons.navigation_rounded,
-            color: Colors.white,
-            size: s.w(0.06),
+            color: AppColors.homeOnPrimary,
+            size: AppDimens.mapDetailsIconSize,
           ),
         ),
-        SizedBox(width: s.w(0.035)),
+        const SizedBox(width: AppDimens.smallGap),
         Expanded(
           child: Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: 'LibreFranklin',
-              fontSize: s.font(0.06),
-              fontWeight: FontWeight.w900,
-              color: AppColors.primary,
-            ),
+            style: AppTextStyles.mapDetailsTitle,
           ),
         ),
       ],
@@ -154,31 +146,19 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScale(context);
     return Row(
       children: [
-        Icon(icon, color: iconColor, size: s.w(0.055)),
-        SizedBox(width: s.w(0.03)),
-        Text(
-          '$label:',
-          style: TextStyle(
-            fontSize: s.font(0.04),
-            fontWeight: FontWeight.w700,
-            color: AppColors.primary.withValues(alpha: 0.75),
-          ),
-        ),
-        SizedBox(width: s.w(0.02)),
+        Icon(icon, color: iconColor, size: AppDimens.mapDetailsIconSize),
+        const SizedBox(width: AppDimens.smallGap),
+        Text('$label:', style: AppTextStyles.mapDetailsLabel),
+        const SizedBox(width: AppDimens.formFieldGap),
         Expanded(
           child: Text(
             value,
             textAlign: TextAlign.end,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: s.font(0.042),
-              fontWeight: FontWeight.w800,
-              color: AppColors.primary,
-            ),
+            style: AppTextStyles.mapDetailsValue,
           ),
         ),
       ],

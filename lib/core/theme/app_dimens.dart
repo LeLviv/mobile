@@ -154,4 +154,80 @@ abstract final class AppDimens {
 
   static const newsCardRadius = 28.0;
   static const newsCardGap = 18.0;
+  static const double mapCardRadius = 24;
+  static const double mapExpandButtonSize = 44;
+  static const double mapExpandButtonRadius = 14;
+  static const double mapExpandIconSize = 26;
+  static const double mapExpandButtonInset = 12;
+  static const double mapNavClearanceExtra = 10;
+
+  static const double mapSheetRadius = 32;
+  static const double mapSheetHandleWidth = 64;
+  static const double mapSheetHandleHeight = 4;
+  static const double mapSheetHandleRadius = 4;
+  static const double mapSheetPaddingH = 24;
+  static const double mapSheetPaddingTop = 12;
+  static const double mapSheetPaddingBottom = 20;
+  static const double mapSheetMaxHeightFactor = 0.70;
+  static const double mapSheetKeyboardMaxHeightFactor = 0.85;
+  static const double mapSheetMinAvailableHeight = 260;
+  static const double mapSheetListFadeHeight = 28;
+
+  static const double mapSearchHeight = 42;
+  static const double mapSearchIconSize = 20;
+  static const double mapCheckboxSize = 28;
+  static const double mapCheckboxRadius = 5;
+  static const double mapCheckboxBorderWidth = 1.3;
+  static const double mapCheckboxCheckSize = 20;
+  static const double mapRouteItemPaddingV = 8;
+  static const double mapApplyButtonHeight = 48;
+  static const double mapApplyButtonPaddingH = 44;
+
+  static const double mapTopBarTop = 8;
+  static const double mapTopBarLeft = 8;
+  static const double mapTopBarRight = 12;
+  static const double mapBackIconSize = 26;
+  static const double mapFilterCardRadius = 20;
+  static const double mapFilterCardBorderWidth = 1.4;
+  static const double mapFilterInputHeight = 36;
+  static const double mapFilterInputRadius = 12;
+  static const double mapFilterInputBorderWidth = 1.1;
+  static const double mapFilterInputGap = 7;
+  static const double mapFilterIconColumnWidth = 22;
+  static const double mapFilterSuggestionsMaxHeight = 190;
+  static const double mapFilterSuggestionsRadius = 16;
+  static const double mapFilterUnfocusedOpacity = 0.68;
+
+  static const double mapBottomBarMargin = 14;
+  static const double mapBottomBarRadius = 26;
+  static const double mapBottomBarPaddingH = 12;
+  static const double mapBottomBarPaddingV = 10;
+  static const double mapBottomBadgeWidth = 47;
+  static const double mapBottomBadgeHeight = 54;
+  static const double mapBottomStopWidth = 44;
+  static const double mapBottomStopHeight = 54;
+
+  static const double mapVehicleMarkerExtent = 46;
+  static const double mapVehicleBadgeWidth = 31;
+  static const double mapVehicleBadgeHeight = 36;
+  static const double mapStopPinWidth = 26;
+  static const double mapStopPinHeight = 32.5;
+  static const double mapStopSelectedWidth = 220;
+  static const double mapStopSelectedHeight = 60;
+  static const double mapRouteStrokeWidth = 4.0;
+  static const double mapRouteStrokeAlpha = 0.85;
+
+  static const double mapInitialZoomInteractive = 14;
+  static const double mapInitialZoomPreview = 13;
+  static const double mapMinZoom = 11;
+  static const double mapMaxZoom = 18;
+  static const double mapAttributionBottomExpanded = 118;
+  static const double mapAttributionBottomPreview = 4;
+  static const double mapAttributionBottomDefault = 8;
+
+  static const double mapDetailsCardRadius = 20;
+  static const double mapDetailsPaddingH = 18;
+  static const double mapDetailsPaddingV = 16;
+  static const double mapDetailsAvatarSize = 44;
+  static const double mapDetailsIconSize = 22;
 }

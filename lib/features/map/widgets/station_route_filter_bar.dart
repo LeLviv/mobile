@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/core/constants/app_assets.dart';
 import 'package:mobile/core/constants/app_strings.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_dimens.dart';
+import 'package:mobile/core/theme/app_text_styles.dart';
+import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/map/controllers/transport_map_controller.dart';
 import 'package:mobile/features/map/models/route_geometry_dto.dart';
 
@@ -28,12 +31,6 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
   Timer? _debounce;
   _StationField? _activeField;
   List<StopDto> _suggestions = const [];
-
-  static const Color _accentTerracotta = Color(0xFFD64027);
-  static const Color _cardBackground = Color(0xFFFDF1EC);
-  static const Color _inputFill = Color(0xFFFAF3F0);
-  static const Color _inputBorder = Color(0xFFB5AEAB);
-  static const Color _hintColor = Color(0xFFB0A8A5);
 
   bool get _isFocused => _fromFocus.hasFocus || _toFocus.hasFocus;
 
@@ -123,23 +120,24 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
     });
     FocusScope.of(context).unfocus();
 
+    final remainingFrom = field == _StationField.from
+        ? null
+        : widget.controller.fromStop;
+    final remainingTo = field == _StationField.to
+        ? null
+        : widget.controller.toStop;
+
     if (field == _StationField.from) {
       _fromTextController.clear();
     } else {
       _toTextController.clear();
     }
 
-    if (_fromTextController.text.isEmpty && _toTextController.text.isEmpty) {
-      await widget.controller.clearStationFilter();
-    } else {
-      await widget.controller.clearStationFilter();
-      if (_fromTextController.text.isEmpty &&
-          widget.controller.toStop != null) {
-        await widget.controller.setToStop(widget.controller.toStop!);
-      } else if (_toTextController.text.isEmpty &&
-          widget.controller.fromStop != null) {
-        await widget.controller.setFromStop(widget.controller.fromStop!);
-      }
+    await widget.controller.clearStationFilter();
+    if (remainingFrom != null) {
+      await widget.controller.setFromStop(remainingFrom);
+    } else if (remainingTo != null) {
+      await widget.controller.setToStop(remainingTo);
     }
   }
 
@@ -157,24 +155,26 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
             AnimatedOpacity(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
-              opacity: focused ? 1.0 : 0.68,
+              opacity: focused ? 1.0 : AppDimens.mapFilterUnfocusedOpacity,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 decoration: BoxDecoration(
-                  color: _cardBackground.withValues(
+                  color: AppColors.homeCard.withValues(
                     alpha: focused ? 0.98 : 0.86,
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(
+                    AppDimens.mapFilterCardRadius,
+                  ),
                   border: Border.all(
-                    color: _accentTerracotta.withValues(
+                    color: AppColors.homePrimary.withValues(
                       alpha: focused ? 1.0 : 0.75,
                     ),
-                    width: 1.4,
+                    width: AppDimens.mapFilterCardBorderWidth,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: focused ? 0.14 : 0.06,
+                      color: AppColors.homeShadow.withValues(
+                        alpha: focused ? 0.25 : 0.12,
                       ),
                       blurRadius: focused ? 10 : 6,
                       offset: const Offset(0, 3),
@@ -185,7 +185,7 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(
-                      width: 22,
+                      width: AppDimens.mapFilterIconColumnWidth,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -196,9 +196,9 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                             fit: BoxFit.contain,
                           ),
                           const SizedBox(height: 3),
-                          CustomPaint(
-                            size: const Size(2, 15),
-                            painter: _DashedLinePainter(color: _hintColor),
+                          const CustomPaint(
+                            size: Size(2, 15),
+                            painter: _DashedLinePainter(color: AppColors.hint),
                           ),
                           const SizedBox(height: 3),
                           SvgPicture.asset(
@@ -219,29 +219,23 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                             controller: _fromTextController,
                             focusNode: _fromFocus,
                             hintText: AppStrings.mapFromStopHint,
-                            borderColor: _inputBorder,
-                            fillColor: _inputFill.withValues(
+                            fillColor: AppColors.mapFilterInputFill.withValues(
                               alpha: focused ? 1.0 : 0.78,
                             ),
-                            hintColor: _hintColor,
-                            accentColor: _accentTerracotta,
                             isLoading:
                                 isLoading && _activeField == _StationField.from,
                             onChanged: (v) =>
                                 _onQueryChanged(_StationField.from, v),
                             onClear: () => _clearField(_StationField.from),
                           ),
-                          const SizedBox(height: 7),
+                          const SizedBox(height: AppDimens.mapFilterInputGap),
                           _StationPillInput(
                             controller: _toTextController,
                             focusNode: _toFocus,
                             hintText: AppStrings.mapToStopHint,
-                            borderColor: _inputBorder,
-                            fillColor: _inputFill.withValues(
+                            fillColor: AppColors.mapFilterInputFill.withValues(
                               alpha: focused ? 1.0 : 0.78,
                             ),
-                            hintColor: _hintColor,
-                            accentColor: _accentTerracotta,
                             isLoading:
                                 isLoading && _activeField == _StationField.to,
                             onChanged: (v) =>
@@ -258,16 +252,20 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
             if (_activeField != null && _suggestions.isNotEmpty)
               Container(
                 margin: const EdgeInsets.only(top: 6),
-                constraints: const BoxConstraints(maxHeight: 190),
+                constraints: const BoxConstraints(
+                  maxHeight: AppDimens.mapFilterSuggestionsMaxHeight,
+                ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  color: AppColors.fieldFill,
+                  borderRadius: BorderRadius.circular(
+                    AppDimens.mapFilterSuggestionsRadius,
+                  ),
                   border: Border.all(
-                    color: _accentTerracotta.withValues(alpha: 0.45),
+                    color: AppColors.homePrimary.withValues(alpha: 0.45),
                   ),
                   boxShadow: const [
                     BoxShadow(
-                      color: Colors.black26,
+                      color: AppColors.mapShadow,
                       blurRadius: 8,
                       offset: Offset(0, 3),
                     ),
@@ -277,7 +275,8 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                   shrinkWrap: true,
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   itemCount: _suggestions.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  separatorBuilder: (_, _) =>
+                      const Divider(height: 1, color: AppColors.mapDivider),
                   itemBuilder: (context, index) {
                     final stop = _suggestions[index];
                     return ListTile(
@@ -286,17 +285,13 @@ class _StationRouteFilterBarState extends State<StationRouteFilterBar> {
                       leading: const Icon(
                         Icons.location_on_outlined,
                         size: 18,
-                        color: _accentTerracotta,
+                        color: AppColors.homePrimary,
                       ),
                       title: Text(
                         stop.stopName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                        ),
+                        style: AppTextStyles.mapFilterSuggestion,
                       ),
                       onTap: () => _selectStop(_activeField!, stop),
                     );
@@ -315,10 +310,7 @@ class _StationPillInput extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.hintText,
-    required this.borderColor,
     required this.fillColor,
-    required this.hintColor,
-    required this.accentColor,
     required this.isLoading,
     required this.onChanged,
     required this.onClear,
@@ -327,10 +319,7 @@ class _StationPillInput extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final String hintText;
-  final Color borderColor;
   final Color fillColor;
-  final Color hintColor;
-  final Color accentColor;
   final bool isLoading;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
@@ -338,12 +327,15 @@ class _StationPillInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 36,
+      height: AppDimens.mapFilterInputHeight,
       padding: const EdgeInsets.only(left: 12, right: 6),
       decoration: BoxDecoration(
         color: fillColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: 1.1),
+        borderRadius: BorderRadius.circular(AppDimens.mapFilterInputRadius),
+        border: Border.all(
+          color: AppColors.mapFilterInputBorder,
+          width: AppDimens.mapFilterInputBorderWidth,
+        ),
       ),
       child: Row(
         children: [
@@ -351,37 +343,25 @@ class _StationPillInput extends StatelessWidget {
             child: TextField(
               controller: controller,
               focusNode: focusNode,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.primary,
-              ),
-              decoration: InputDecoration(
-                filled: false,
+              cursorColor: AppColors.homePrimary,
+              style: AppTextStyles.mapFilterInput,
+              decoration: AppTheme.mapPlainInputDecoration(
                 hintText: hintText,
-                hintStyle: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  color: hintColor,
-                ),
-                isDense: true,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
+                hintStyle: AppTextStyles.mapFilterHint,
                 contentPadding: const EdgeInsets.symmetric(vertical: 7),
               ),
               onChanged: onChanged,
             ),
           ),
           if (isLoading)
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
+            const Padding(
+              padding: EdgeInsets.only(right: 4),
               child: SizedBox(
                 width: 14,
                 height: 14,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: accentColor,
+                  color: AppColors.homePrimary,
                 ),
               ),
             )
@@ -389,9 +369,13 @@ class _StationPillInput extends StatelessWidget {
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onClear,
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Icon(Icons.close_rounded, size: 16, color: accentColor),
+              child: const Padding(
+                padding: EdgeInsets.all(4),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 16,
+                  color: AppColors.homePrimary,
+                ),
               ),
             ),
         ],

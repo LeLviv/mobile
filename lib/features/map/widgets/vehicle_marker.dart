@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/core/constants/app_assets.dart';
+import 'package:mobile/core/theme/app_dimens.dart';
+import 'package:mobile/core/theme/app_text_styles.dart';
 import 'package:mobile/features/map/models/route_dto.dart';
 
 class VehicleMarker extends StatelessWidget {
@@ -29,9 +31,9 @@ class VehicleMarker extends StatelessWidget {
           category: category,
           bearingDegrees: bearingDegrees,
           label: routeLabel,
-          width: 31,
-          height: 36,
-          fontSize: 11,
+          width: AppDimens.mapVehicleBadgeWidth,
+          height: AppDimens.mapVehicleBadgeHeight,
+          textStyle: AppTextStyles.mapMarkerBadge,
         ),
       ),
     );
@@ -44,9 +46,9 @@ class TransportMarkerBadge extends StatelessWidget {
     required this.category,
     this.bearingDegrees = 180,
     this.label,
-    this.width = 47,
-    this.height = 54,
-    this.fontSize = 15,
+    this.width = AppDimens.mapBottomBadgeWidth,
+    this.height = AppDimens.mapBottomBadgeHeight,
+    this.textStyle = AppTextStyles.mapBottomBadge,
   });
 
   final TransportCategory category;
@@ -54,7 +56,7 @@ class TransportMarkerBadge extends StatelessWidget {
   final String? label;
   final double width;
   final double height;
-  final double fontSize;
+  final TextStyle textStyle;
 
   // Center of the circle inside the 47x54 viewBox (cx: 23.2692, cy: 22.7363)
   static const Alignment _circleCenterAlignment = Alignment(-0.01, -0.158);
@@ -67,7 +69,6 @@ class TransportMarkerBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // In the SVG, the pointer faces downward (180°).
     final effectiveBearing = bearingDegrees ?? 180.0;
     final angleRadians = (effectiveBearing - 180.0) * (math.pi / 180.0);
 
@@ -98,12 +99,7 @@ class TransportMarkerBadge extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: const Color(0xFFFEF1EA),
-                    fontSize: fontSize,
-                    fontWeight: FontWeight.w600,
-                    height: 1.0,
-                  ),
+                  style: textStyle,
                 ),
               ),
             ),
