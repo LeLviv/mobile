@@ -81,7 +81,8 @@ class _RouteFilterSheetState extends State<RouteFilterSheet> {
             : AppDimens.mapSheetMaxHeightFactor);
     final bottomPadding = viewInsets.bottom > 0
         ? AppDimens.smallGap
-        : AppDimens.mapSheetPaddingBottom + MediaQuery.paddingOf(context).bottom;
+        : AppDimens.mapSheetPaddingBottom +
+              MediaQuery.paddingOf(context).bottom;
     final hasChanges = _hasChanges;
 
     return Padding(
@@ -122,7 +123,8 @@ class _RouteFilterSheetState extends State<RouteFilterSheet> {
             ),
             const SizedBox(height: AppDimens.spaceM),
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
                   child: Text(
