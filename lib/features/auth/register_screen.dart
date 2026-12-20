@@ -145,9 +145,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           navigator.pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (navigator.mounted) {
-              ScaffoldMessenger.of(navigator.context).showSnackBar(
-                const SnackBar(content: Text(AppStrings.registerSuccess)),
-              );
+              showAppMessage(navigator.context, AppStrings.registerSuccess);
             }
           });
         } else {
