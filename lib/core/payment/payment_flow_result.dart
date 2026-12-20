@@ -1,0 +1,1 @@
+enum PaymentFlowResult { returned, cancelled }

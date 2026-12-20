@@ -1,4 +1,5 @@
 import '../config/app_config.dart';
+import '../payment/payment_http_helper.dart';
 
 class ApiEndpoints {
   ApiEndpoints._();
@@ -85,4 +86,76 @@ class ApiEndpoints {
   static Uri eventById(String id) => Uri.parse('$_baseUrl/events/$id');
 
   static Uri get outages => Uri.parse('$_baseUrl/outages');
+
+  static Uri get userVehicles =>
+      PaymentHttpHelper.buildUri(_baseUrl, '/vehicles');
+  static Uri userVehicleById(String vehicleId) => PaymentHttpHelper.buildUri(
+    _baseUrl,
+    '/vehicles/${Uri.encodeComponent(vehicleId)}',
+  );
+
+  static Uri get leocards => PaymentHttpHelper.buildUri(_baseUrl, '/leocards');
+  static Uri leocardById(String cardId) => PaymentHttpHelper.buildUri(
+    _baseUrl,
+    '/leocards/${Uri.encodeComponent(cardId)}',
+  );
+  static Uri leocardTopups(String cardId) => PaymentHttpHelper.buildUri(
+    _baseUrl,
+    '/leocards/${Uri.encodeComponent(cardId)}/topups',
+  );
+
+  static Uri finesMy({String? status, String? type, String? licensePlate}) =>
+      PaymentHttpHelper.buildUri(
+        _baseUrl,
+        '/fines/my',
+        queryParameters: {
+          'status': status,
+          'type': type,
+          'licensePlate': licensePlate,
+        },
+      );
+
+  static Uri finesLookup(String number) =>
+      Uri.parse('$_baseUrl/fines/lookup')
+          .replace(queryParameters: {'number': number.trim()});
+
+  static Uri fineById(String fineId) => PaymentHttpHelper.buildUri(
+    _baseUrl,
+    '/fines/${Uri.encodeComponent(fineId)}',
+  );
+
+  static Uri finePay(String fineId) => PaymentHttpHelper.buildUri(
+    _baseUrl,
+    '/fines/${Uri.encodeComponent(fineId)}/pay',
+  );
+
+  static Uri parkingLots({String? search}) => PaymentHttpHelper.buildUri(
+    _baseUrl,
+    '/parking/lots',
+    queryParameters: {'search': search},
+  );
+
+  static Uri parkingActiveSessions({String? vehicleId}) =>
+      PaymentHttpHelper.buildUri(
+        _baseUrl,
+        '/parking/sessions/active',
+        queryParameters: {'vehicleId': vehicleId},
+      );
+
+  static Uri get parkingSessionHistory =>
+      PaymentHttpHelper.buildUri(_baseUrl, '/parking/sessions/history');
+
+  static Uri parkingSessionById(String sessionId) => PaymentHttpHelper.buildUri(
+    _baseUrl,
+    '/parking/sessions/${Uri.encodeComponent(sessionId)}',
+  );
+
+  static Uri get parkingSessions =>
+      PaymentHttpHelper.buildUri(_baseUrl, '/parking/sessions');
+
+  static Uri parkingSessionExtend(String sessionId) =>
+      PaymentHttpHelper.buildUri(
+        _baseUrl,
+        '/parking/sessions/${Uri.encodeComponent(sessionId)}/extend',
+      );
 }
