@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/events_repository.dart';
 import '../models/event.dart';
+import '../models/event_topic.dart';
 import '../models/events_filter.dart';
 
 class EventsController extends ChangeNotifier {
@@ -23,7 +24,17 @@ class EventsController extends ChangeNotifier {
   bool hasError = false;
 
   EventsFilter get filter => _filter;
+
   List<Event> get allEvents => _all;
+
+  List<String> get topics {
+    final result = <String>{};
+    for (final e in _all) {
+      final topic = EventTopics.normalize(e.category);
+      if (topic != null) result.add(topic);
+    }
+    return result.toList()..sort();
+  }
 
   List<Event> get events {
     final q = _query.trim().toLowerCase();
