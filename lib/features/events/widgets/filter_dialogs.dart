@@ -147,7 +147,7 @@ Future<Picked<T>?> showOptionsDialog<T>(
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(context, Picked<T>(null)),
-            child: const Text(
+            child: Text(
               AppStrings.eventsReset,
               style: TextStyle(color: AppColors.homePrimary, fontSize: 18),
             ),
