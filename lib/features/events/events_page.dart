@@ -1,17 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/localization/locale_controller.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/widgets/feed_page.dart';
 import 'controller/events_controller.dart';
 import 'data/events_repository.dart';
 import 'data/events_repository_factory.dart';
+import 'event_detail_page.dart';
 import 'models/event.dart';
+import 'models/event_topic.dart';
 import 'widgets/event_card.dart';
 import 'widgets/events_filters.dart';
 import 'widgets/events_search_field.dart';
 import 'widgets/filter_dialogs.dart';
-import 'event_detail_page.dart';
 
 class EventsPage extends StatefulWidget {
   final EventsRepository? repository;
@@ -61,6 +63,17 @@ class _EventsPageState extends State<EventsPage> {
     _controller.setFilter(_controller.filter.copyWith(hour: picked.value));
   }
 
+  Future<void> _pickTopic() async {
+    final picked = await showOptionsDialog<String>(
+      context,
+      title: AppStrings.eventsFilterTopic,
+      options: {for (final t in _controller.topics) t: EventTopics.label(t)},
+      selected: _controller.filter.topic,
+    );
+    if (picked == null) return;
+    _controller.setFilter(_controller.filter.copyWith(topic: picked.value));
+  }
+
   void _openEvent(String id) {
     Navigator.push(
       context,
@@ -73,7 +86,7 @@ class _EventsPageState extends State<EventsPage> {
   @override
   Widget build(BuildContext context) {
     return FeedPage<Event>(
-      listenable: _controller,
+      listenable: Listenable.merge([_controller, LocaleController.instance]),
       onRefresh: _controller.load,
       headerBuilder: (_) => [
         EventsSearchField(onChanged: _controller.setQuery),
@@ -82,6 +95,7 @@ class _EventsPageState extends State<EventsPage> {
           filter: _controller.filter,
           onDateTap: _pickDate,
           onTimeTap: _pickTime,
+          onTopicTap: _pickTopic,
         ),
         const SizedBox(height: 18),
       ],

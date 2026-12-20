@@ -53,9 +53,7 @@ class ChatController extends ChangeNotifier {
     } catch (e, st) {
       debugPrint('ChatController.send failed: $e\n$st');
       if (_disposed) return;
-      messages.add(
-        const ChatMessage(text: AppStrings.chatError, isUser: false),
-      );
+      messages.add(ChatMessage(text: AppStrings.chatError, isUser: false));
     } finally {
       isTyping = false;
       _safeNotify();

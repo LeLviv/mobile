@@ -1,8 +1,44 @@
 import '../../../core/utils/uk_dates.dart';
+import '../../../core/localization/locale_controller.dart';
 
 class EventDates {
   static String time(DateTime d) =>
       '${UkDates.twoDigits(d.hour)}:${UkDates.twoDigits(d.minute)}';
+
+  static List<String> get _months => LocaleController.instance.isEnglish
+      ? const [
+          'january',
+          'february',
+          'march',
+          'april',
+          'may',
+          'june',
+          'july',
+          'august',
+          'september',
+          'october',
+          'november',
+          'december',
+        ]
+      : const [
+          'січня',
+          'лютого',
+          'березня',
+          'квітня',
+          'травня',
+          'червня',
+          'липня',
+          'серпня',
+          'вересня',
+          'жовтня',
+          'листопада',
+          'грудня',
+        ];
+
+  static String _d(int day) => day.toString().padLeft(2, '0');
+
+  static String _date(DateTime date) =>
+      '${_d(date.day)} ${_months[date.month - 1]}';
 
   static String range(DateTime start, DateTime end) {
     if (end.isBefore(start)) end = start;
@@ -11,18 +47,19 @@ class EventDates {
     final sameMonth = sameYear && start.month == end.month;
 
     if (sameMonth && start.day == end.day) {
-      return '${UkDates.twoDigits(start.day)} ${UkDates.monthName(start.month)} ${start.year}';
+      return '${_date(start)} ${start.year}';
     }
+
     if (sameMonth) {
-      return '${UkDates.twoDigits(start.day)} - ${UkDates.twoDigits(end.day)} '
-          '${UkDates.monthName(end.month)} ${end.year}';
+      return '${_d(start.day)} - ${_date(end)} ${end.year}';
     }
+
     if (sameYear) {
-      return '${UkDates.twoDigits(start.day)} ${UkDates.monthName(start.month)} - '
-          '${UkDates.twoDigits(end.day)} ${UkDates.monthName(end.month)} ${end.year}';
+      return '${_date(start)} - ${_date(end)} ${end.year}';
     }
-    return '${UkDates.twoDigits(start.day)} ${UkDates.monthName(start.month)} ${start.year} - '
-        '${UkDates.twoDigits(end.day)} ${UkDates.monthName(end.month)} ${end.year}';
+
+    return '${_date(start)} ${start.year} - '
+        '${_date(end)} ${end.year}';
   }
 
   static String rangeWithTime(DateTime start, DateTime end) {

@@ -3,18 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../models/event_topic.dart';
 import '../models/events_filter.dart';
 
 class EventsFilters extends StatelessWidget {
   final EventsFilter filter;
   final Future<void> Function() onDateTap;
   final Future<void> Function() onTimeTap;
+  final Future<void> Function() onTopicTap;
 
   const EventsFilters({
     super.key,
     required this.filter,
     required this.onDateTap,
     required this.onTimeTap,
+    required this.onTopicTap,
   });
 
   static const double _gap = 8;
@@ -29,6 +32,8 @@ class EventsFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final topic = filter.topic;
+
     return Row(
       children: [
         Expanded(
@@ -51,11 +56,13 @@ class EventsFilters extends StatelessWidget {
           ),
         ),
         const SizedBox(width: _gap),
-        const Expanded(
+        Expanded(
           child: _FilterChip(
-            label: AppStrings.eventsFilterTopic,
-            active: false,
-            onTap: null,
+            label: topic == null
+                ? AppStrings.eventsFilterTopic
+                : EventTopics.label(topic),
+            active: topic != null,
+            onTap: onTopicTap,
           ),
         ),
       ],
@@ -66,7 +73,7 @@ class EventsFilters extends StatelessWidget {
 class _FilterChip extends StatefulWidget {
   final String label;
   final bool active;
-  final Future<void> Function()? onTap;
+  final Future<void> Function() onTap;
 
   const _FilterChip({
     required this.label,
@@ -84,11 +91,9 @@ class _FilterChipState extends State<_FilterChip> {
   bool _open = false;
 
   Future<void> _handleTap() async {
-    final onTap = widget.onTap;
-    if (onTap == null) return;
     setState(() => _open = true);
     try {
-      await onTap();
+      await widget.onTap();
     } finally {
       if (mounted) setState(() => _open = false);
     }
@@ -97,7 +102,6 @@ class _FilterChipState extends State<_FilterChip> {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppDimens.eventsFilterHeight / 2);
-
     final outlined = widget.active || _open;
 
     return GestureDetector(

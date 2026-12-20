@@ -53,8 +53,16 @@ class ApiEndpoints {
 
   static Uri get complaints => Uri.parse('$_baseUrl/complaints');
 
+  static Uri myComplaints({int page = 0, int size = 20}) =>
+      Uri.parse('$_baseUrl/complaints/my')
+          .replace(queryParameters: {'page': '$page', 'size': '$size'});
+
   static Uri surveys({int page = 0, int size = 20}) =>
       Uri.parse('$_baseUrl/surveys')
+          .replace(queryParameters: {'page': '$page', 'size': '$size'});
+
+  static Uri mySurveys({int page = 0, int size = 20}) =>
+      Uri.parse('$_baseUrl/surveys/my')
           .replace(queryParameters: {'page': '$page', 'size': '$size'});
 
   static Uri surveyVote(int surveyId) =>

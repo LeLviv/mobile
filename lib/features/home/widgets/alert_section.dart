@@ -105,7 +105,7 @@ class _AlertSectionState extends State<AlertSection>
         aspectRatio: AppDimens.homeAlertCardAspect,
         child: GestureDetector(
           onTap: _load,
-          child: const AppCard(
+          child: AppCard(
             solid: true,
             child: Center(
               child: Padding(

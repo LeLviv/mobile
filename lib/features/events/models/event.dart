@@ -8,6 +8,7 @@ class Event {
   final String description;
   final String? imageUrl;
   final String? location;
+  final String? category;
   final num price;
   final bool isSaved;
 
@@ -21,6 +22,7 @@ class Event {
     required this.description,
     this.imageUrl,
     this.location,
+    this.category,
     this.price = 0,
     this.isSaved = false,
   });
@@ -35,6 +37,7 @@ class Event {
     description: description,
     imageUrl: imageUrl,
     location: location,
+    category: category,
     price: price,
     isSaved: isSaved ?? this.isSaved,
   );

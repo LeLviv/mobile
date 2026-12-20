@@ -18,6 +18,7 @@ import 'core/dev_tools/dev_logger.dart';
 import 'core/dev_tools/dev_menu_trigger.dart';
 import 'core/dev_tools/dev_route_observer.dart';
 import 'core/dev_tools/dev_tools_service.dart';
+import 'core/localization/locale_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/lviv_time.dart';
 import 'features/auth/login_screen.dart';
@@ -47,6 +48,7 @@ Future<void> main() async {
     await DevToolsService.instance.initialize();
   }
   await NotificationService.instance.initializeLocalNotifications();
+  await LocaleController.instance.init();
   LvivTime.init();
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     final firebaseOptions = AppConfig.isProd
@@ -57,31 +59,35 @@ Future<void> main() async {
   }
 
   runApp(
-    MaterialApp(
-      navigatorKey: _navigatorKey,
-      navigatorObservers: AppConfig.isDev
-          ? [DevRouteObserver.instance]
-          : const [],
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      scrollBehavior: AppScrollBehavior(),
-      builder: AppConfig.isDev
-          ? (context, child) => DevMenuTrigger(
-              navigatorKey: _navigatorKey,
-              child: child ?? const SizedBox.shrink(),
-            )
-          : null,
-      initialRoute: AppRoutes.splash,
-      routes: {
-        AppRoutes.splash: (_) => const SplashScreen(),
-        AppRoutes.login: (_) => const LoginScreen(),
-        AppRoutes.register: (_) => const RegisterScreen(),
-        AppRoutes.home: (_) => const MainScreen(),
-        AppRoutes.usersettings: (_) => const UserSettingsScreen(),
-        AppRoutes.map: (_) => const TransportPage(),
-        AppRoutes.chatbot: (_) => const ChatbotPage(),
-        AppRoutes.myCars: (_) => const MyCarsPage(),
-      },
+    ListenableBuilder(
+      listenable: LocaleController.instance,
+      builder: (context, _) => MaterialApp(
+        navigatorKey: _navigatorKey,
+        navigatorObservers: AppConfig.isDev
+            ? [DevRouteObserver.instance]
+            : const [],
+        debugShowCheckedModeBanner: false,
+        locale: LocaleController.instance.locale,
+        theme: AppTheme.light,
+        scrollBehavior: AppScrollBehavior(),
+        builder: AppConfig.isDev
+            ? (context, child) => DevMenuTrigger(
+                navigatorKey: _navigatorKey,
+                child: child ?? const SizedBox.shrink(),
+              )
+            : null,
+        initialRoute: AppRoutes.splash,
+        routes: {
+          AppRoutes.splash: (_) => const SplashScreen(),
+          AppRoutes.login: (_) => const LoginScreen(),
+          AppRoutes.register: (_) => const RegisterScreen(),
+          AppRoutes.home: (_) => const MainScreen(),
+          AppRoutes.usersettings: (_) => const UserSettingsScreen(),
+          AppRoutes.map: (_) => const TransportPage(),
+          AppRoutes.chatbot: (_) => const ChatbotPage(),
+          AppRoutes.myCars: (_) => const MyCarsPage(),
+        },
+      ),
     ),
   );
 }

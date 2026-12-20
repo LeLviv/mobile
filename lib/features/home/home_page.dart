@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/feature_flags.dart';
+import '../../core/localization/locale_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -104,7 +105,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             child: snapshot.hasError
                 ? GestureDetector(
                     onTap: _reloadWeather,
-                    child: const Text(
+                    child: Text(
                       AppStrings.weatherLoadError,
                       textAlign: TextAlign.center,
                       style: AppTextStyles.homeWeatherAdvice,
@@ -119,28 +120,31 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      color: AppColors.homePrimary,
-      onRefresh: _onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          AppDimens.homeScreenPadding,
-          AppDimens.homeScreenPadding,
-          AppDimens.homeScreenPadding,
-          AppDimens.homeListBottomPadding,
-        ),
-        children: [
-          const ProfileHeader(),
-          const SizedBox(height: AppDimens.homeHeaderToAlertGap),
-          const AlertSection(),
-          const SizedBox(height: AppDimens.homeAlertToWeatherGap),
-          _buildWeather(),
-          if (FeatureFlags.showPowerOutages) ...[
-            const SizedBox(height: AppDimens.homeWeatherToOutagesGap),
-            PowerOutagesSection(key: _outagesKey),
+    return ListenableBuilder(
+      listenable: LocaleController.instance,
+      builder: (context, _) => RefreshIndicator(
+        color: AppColors.homePrimary,
+        onRefresh: _onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            AppDimens.homeScreenPadding,
+            AppDimens.homeScreenPadding,
+            AppDimens.homeScreenPadding,
+            AppDimens.homeListBottomPadding,
+          ),
+          children: [
+            const ProfileHeader(),
+            const SizedBox(height: AppDimens.homeHeaderToAlertGap),
+            const AlertSection(),
+            const SizedBox(height: AppDimens.homeAlertToWeatherGap),
+            _buildWeather(),
+            if (FeatureFlags.showPowerOutages) ...[
+              const SizedBox(height: AppDimens.homeWeatherToOutagesGap),
+              PowerOutagesSection(key: _outagesKey),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

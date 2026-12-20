@@ -1,216 +1,367 @@
+import '../localization/locale_controller.dart';
+
 abstract final class AppStrings {
-  static const loginTitle = 'Вхід';
-  static const emailaddress = 'електронна скринька';
-  static const usernameHint = "ім'я користувача";
-  static const passwordHint = 'пароль';
-  static const signInWithGoogle = 'Увійти через Google';
-  static const loginButton = 'увійти';
-  static const forgotPassword = 'Забули пароль?';
-  static const continueAsGuest = 'Продовжити без реєстрації';
-  static const loginWithGoogle = 'вхід через Гугл-акаунт';
-  static const noAccountQuestion = 'Немає акаунту?';
-  static const noAccountTap = 'Натисни';
-  static const noAccountRegister = 'тут щоб зареєструватися';
-  static const loginSuccess = 'Вхід успішний';
-  static const fillAllFields = 'Заповніть електронну скриньку і пароль';
+  static String _t(String uk, String en) =>
+      LocaleController.instance.isEnglish ? en : uk;
 
-  static const registerTitle = 'Реєстрація';
-  static const registerButton = 'зареєструватися';
-  static const registerWithGoogle = 'реєстрація через Гугл-акаунт';
-  static const haveAccount = 'Вже є акаунт? Увійти';
-  static const register = 'Немає акаунту? Зареєструватися';
-  static const registerSuccess = 'Реєстрація успішна!';
-  static const registerEmailExists = 'Користувач з таким email вже існує';
-  static const registerError = 'Не вдалося зареєструватися. Спробуйте ще раз';
-  static const connectionError =
-      "Помилка з'єднання з сервером. Спробуйте пізніше";
-  static const languageCode = 'UA';
-  static const haveAccountQuestion = 'Уже маєш акаунт?';
-  static const haveAccountTap = 'Натисни';
-  static const haveAccountLogin = 'тут щоб увійти';
-  static const privacyPolicyUrl =
+  // Login
+  static String get loginTitle => _t('Вхід', 'Sign In');
+  static String get emailaddress => _t('електронна скринька', 'email');
+  static String get usernameHint => _t("ім'я користувача", 'username');
+  static String get passwordHint => _t('пароль', 'password');
+  static String get signInWithGoogle =>
+      _t('Увійти через Google', 'Sign in with Google');
+  static String get loginButton => _t('увійти', 'sign in');
+  static String get forgotPassword => _t('Забули пароль?', 'Forgot password?');
+  static String get continueAsGuest =>
+      _t('Продовжити без реєстрації', 'Continue as guest');
+  static String get loginWithGoogle =>
+      _t('вхід через Гугл-акаунт', 'sign in with Google');
+  static String get noAccountQuestion =>
+      _t('Немає акаунту?', "Don't have an account?");
+  static String get noAccountTap => _t('Натисни', 'Tap');
+  static String get noAccountRegister =>
+      _t('тут щоб зареєструватися', 'here to sign up');
+  static String get loginSuccess =>
+      _t('Вхід успішний', 'Signed in successfully');
+  static String get fillAllFields => _t(
+    'Заповніть електронну скриньку і пароль',
+    'Please enter your email and password',
+  );
+
+  // Registration
+  static String get registerTitle => _t('Реєстрація', 'Sign Up');
+  static String get registerButton => _t('зареєструватися', 'sign up');
+  static String get registerWithGoogle =>
+      _t('реєстрація через Гугл-акаунт', 'sign up with Google');
+  static String get haveAccount =>
+      _t('Вже є акаунт? Увійти', 'Already have an account? Sign in');
+  static String get register =>
+      _t('Немає акаунту? Зареєструватися', "Don't have an account? Sign up");
+  static String get registerSuccess =>
+      _t('Реєстрація успішна!', 'Registration successful!');
+  static String get registerEmailExists => _t(
+    'Користувач з таким email вже існує',
+    'An account with this email already exists',
+  );
+  static String get registerError => _t(
+    'Не вдалося зареєструватися. Спробуйте ще раз',
+    'Registration failed. Please try again',
+  );
+
+  static String get connectionError => _t(
+    "Помилка з'єднання з сервером. Спробуйте пізніше",
+    'Server connection error. Please try again later',
+  );
+
+  static String get languageCode => _t('UA', 'ENG');
+  static String get haveAccountQuestion =>
+      _t('Уже маєш акаунт?', 'Already have an account?');
+  static String get haveAccountTap => _t('Натисни', 'Tap');
+  static String get haveAccountLogin => _t('тут щоб увійти', 'here to sign in');
+
+  // Privacy policy and account deletion
+  // Поки що обидві мови використовують наявні українські URL.
+  static const String privacyPolicyUrl =
       'https://lelviv.github.io/lelviv-legal/privacy-policy-uk.html';
-  static const deleteAccountUrl =
+  static const String deleteAccountUrl =
       'https://lelviv.github.io/lelviv-legal/delete-account-uk.html';
-  static const registerPrivacyPrefix = 'Реєструючись, ви погоджуєтеся з ';
-  static const registerPrivacyLink = 'Політикою конфіденційності';
-  static const privacyPolicyOpenError =
-      'Не вдалося відкрити Політику конфіденційності';
-  static const deleteAccountOpenError =
-      'Не вдалося відкрити сторінку видалення акаунту';
 
-  static const emailHint = 'електронна скринька';
-  static const confirmPasswordHint = 'підтвердження паролю';
+  static String get registerPrivacyPrefix => _t(
+    'Реєструючись, ви погоджуєтеся з ',
+    'By registering, you agree to the ',
+  );
+  static String get registerPrivacyLink =>
+      _t('Політикою конфіденційності', 'Privacy Policy');
+  static String get privacyPolicyOpenError => _t(
+    'Не вдалося відкрити Політику конфіденційності',
+    'Could not open the Privacy Policy',
+  );
+  static String get deleteAccountOpenError => _t(
+    'Не вдалося відкрити сторінку видалення акаунту',
+    'Could not open the account deletion page',
+  );
 
-  static const fieldRequired = "Це поле обов'язкове";
-  static const usernameTooShort = "Ім'я має містити мінімум 2 символи";
-  static const emailInvalid = 'Введіть коректну електронну пошту';
-  static const passwordTooShort = 'Пароль має містити мінімум 8 символів';
-  static const passwordsDontMatch = 'Паролі не співпадають';
-  static const loginErrorCredentials = 'Неправильний логін або пароль';
-  static const loginError = 'Помилка авторизації';
+  // Form validation
+  static String get emailHint => _t('електронна скринька', 'email');
+  static String get confirmPasswordHint =>
+      _t('підтвердження паролю', 'confirm password');
+  static String get fieldRequired =>
+      _t("Це поле обов'язкове", 'This field is required');
+  static String get usernameTooShort => _t(
+    "Ім'я має містити мінімум 2 символи",
+    'Username must be at least 2 characters',
+  );
+  static String get emailInvalid => _t(
+    'Введіть коректну електронну пошту',
+    'Please enter a valid email address',
+  );
+  static String get passwordTooShort => _t(
+    'Пароль має містити мінімум 8 символів',
+    'Password must be at least 8 characters',
+  );
+  static String get passwordsDontMatch =>
+      _t('Паролі не співпадають', 'Passwords do not match');
+  static String get loginErrorCredentials =>
+      _t('Неправильний логін або пароль', 'Invalid email or password');
+  static String get loginError =>
+      _t('Помилка авторизації', 'Authentication error');
 
-  static const String greeting = 'вітаємо,';
-  static const String alertMapButton = 'переглянути карту тривог';
-  static const String weatherDetails = 'деталі';
-  static const String outagesEmpty = 'Відключень не заплановано';
-  static const String navTransport = 'рух';
-  static const String navNews = 'новини';
-  static const String navHome = 'дім';
-  static const String navEvents = 'події';
-  static const String navForms = 'форми';
-  static const String formsHistoryButton = 'переглянути історію форм';
-  static const String formsComplaintsTitle = 'скарги';
-  static const String formsComplaintsDescription =
-      'Помітили проблему в місті? Розкажіть нам. Ми передамо звернення відповідним службам і допоможемо швидше її вирішити';
-  static const String formsCnapTitle = 'запис до ЦНАП';
-  static const String formsCnapDescription =
-      'Оберіть послугу, зручний день і час, і ми забронюємо для вас місце в черзі';
-  static const String formsSurveysTitle = 'опитування';
-  static const String formsSurveysDescription =
-      'Що має змінитися у вашому місті? Беріть участь в опитуваннях, і результати вплинуть на реальні рішення';
-  static const String complaintTopicLabel =
-      'тема (напр.: яма на вулиці Франка)*';
-  static const String complaintDescriptionLabel = 'опис проблеми*';
-  static const String complaintHint = 'Почніть вводити текст тут';
-  static const String complaintSubmitButton = 'надіслати скаргу';
-  static const String complaintPhotoPickError = 'Не вдалося вибрати фото';
-  static const String complaintFillFieldsError =
-      'Будь ласка, заповніть тему та опис скарги';
-  static const String authRequired = 'Потрібна авторизація';
-  static const String complaintSubmitSuccess = 'Скаргу надіслано';
-  static const String complaintSubmitError = 'Не вдалося надіслати скаргу';
-  static const String complaintLocationLabel = 'Локація';
-  static const String complaintLocationHint = 'Вкажіть адресу або місце';
-  static const String complaintLocationPrefix = 'Локація: ';
-  static const String surveysTitle = 'Опитування';
-  static const String surveyVoteSuccess = 'Голос зараховано';
-  static const String surveyVoteError = 'Помилка голосування';
-  static const String surveysEmpty = 'Наразі активних опитувань немає';
-  static const String loadError = 'Не вдалося завантажити дані';
-  static const String retry = 'Спробувати ще раз';
+  // Home and navigation
+  static String get greeting => _t('вітаємо,', 'welcome,');
+  static String get alertMapButton =>
+      _t('переглянути карту тривог', 'view air raid map');
+  static String get weatherDetails => _t('деталі', 'details');
+  static String get outagesEmpty =>
+      _t('Відключень не заплановано', 'No outages scheduled');
+  static String get navTransport => _t('рух', 'transit');
+  static String get navNews => _t('новини', 'news');
+  static String get navHome => _t('дім', 'home');
+  static String get navEvents => _t('події', 'events');
+  static String get navForms => _t('форми', 'forms');
 
-  static const String weatherClear = 'СОНЯЧНО';
-  static const String weatherPartlyCloudy = 'МАЛОХМАРНО';
-  static const String weatherCloudy = 'ХМАРНО';
-  static const String weatherFog = 'ТУМАН';
-  static const String weatherDrizzle = 'МРЯКА';
-  static const String weatherRain = 'ДОЩ';
-  static const String weatherSnow = 'СНІГ';
-  static const String weatherThunderstorm = 'ГРОЗА';
-  static const String weatherUnknown = 'ПОГОДА';
+  // App messages
+  static String get complaintPhotoPickError =>
+      _t('Не вдалося вибрати фото', 'Failed to pick photo');
+  static String get complaintFillFieldsError => _t(
+    'Будь ласка, заповніть тему та опис скарги',
+    'Please fill in the complaint subject and description',
+  );
+  static String get authRequired =>
+      _t('Потрібна авторизація', 'Authentication required');
+  static String get complaintSubmitSuccess =>
+      _t('Скаргу надіслано', 'Complaint submitted');
+  static String get complaintSubmitError =>
+      _t('Не вдалося надіслати скаргу', 'Failed to submit complaint');
+  static String get complaintLocationLabel => _t('Локація', 'Location');
+  static String get complaintLocationHint =>
+      _t('Вкажіть адресу або місце', 'Enter an address or place');
+  static String get complaintLocationPrefix => _t('Локація: ', 'Location: ');
+  static String get surveysTitle => _t('Опитування', 'Surveys');
+  static String get surveyVoteSuccess =>
+      _t('Голос зараховано', 'Vote submitted');
+  static String get surveyVoteError =>
+      _t('Помилка голосування', 'Voting error');
+  static String get surveysEmpty =>
+      _t('Наразі активних опитувань немає', 'There are no active surveys');
 
-  static const String adviceFallback = 'гарного вам дня';
-  static const String weatherLoadError =
-      'Не вдалося завантажити погоду. Торкніться, щоб спробувати ще раз';
+  // Forms
+  static String get formsHistoryButton =>
+      _t('переглянути історію форм', 'view submission history');
+  static String get formsHistoryTitle => _t('Історія форм', 'Forms history');
+  static String get formsHistoryFilterAll => _t('Усі', 'All');
+  static String get formsHistoryFilterComplaints => _t('Скарги', 'Complaints');
+  static String get formsHistoryFilterSurveys => _t('Опитування', 'Surveys');
+  static String get formsHistoryEmpty =>
+      _t('Тут поки немає записів', 'No entries yet');
+  static String get formsHistoryAuthRequired =>
+      _t('Увійдіть, щоб переглянути історію', 'Please sign in to view history');
+  static String get formsHistoryStatusInReview =>
+      _t('розглядається', 'in review');
+  static String get formsHistoryStatusCompleted => _t('виконано', 'completed');
+  static String get formsHistoryStatusReturned => _t('повернуто', 'returned');
+  static String get surveyVotedBadge => _t('Пройдено', 'Voted');
+  static String get surveyAlreadyVoted => _t(
+    'Ви вже проголосували в цьому опитуванні',
+    'You have already voted in this survey',
+  );
+  static String get formsComplaintsTitle => _t('скарги', 'complaints');
+  static String get formsComplaintsDescription => _t(
+    'Помітили проблему в місті? Розкажіть нам. Ми передамо звернення відповідним службам і допоможемо швидше її вирішити',
+    'Spotted an issue in the city? Let us know. We will forward your report to the relevant services and help resolve it faster',
+  );
+  static String get formsCnapTitle => _t('запис до ЦНАП', 'CNAP appointment');
+  static String get formsCnapDescription => _t(
+    'Оберіть послугу, зручний день і час, і ми забронюємо для вас місце в черзі',
+    'Choose a service, a convenient date and time, and we will reserve your spot in the queue',
+  );
+  static String get formsSurveysTitle => _t('опитування', 'surveys');
+  static String get formsSurveysDescription => _t(
+    'Що має змінитися у вашому місті? Беріть участь в опитуваннях, і результати вплинуть на реальні рішення',
+    'What should change in your city? Take part in surveys and help shape real decisions',
+  );
+  static String get complaintTopicLabel => _t(
+    'тема (напр.: яма на вулиці Франка)*',
+    'subject (e.g., pothole on Franka St)*',
+  );
+  static String get complaintDescriptionLabel =>
+      _t('опис проблеми*', 'issue description*');
+  static String get complaintHint =>
+      _t('Почніть вводити текст тут', 'Start typing here');
+  static String get complaintSubmitButton =>
+      _t('надіслати скаргу', 'submit complaint');
+  static String get loadError =>
+      _t('Не вдалося завантажити дані', 'Failed to load data');
+  static String get retry => _t('Спробувати ще раз', 'Try again');
 
-  static const save = 'зберегти';
-  static const settingsAddPhone = 'додати номер (необов\'язково)';
-  static const settingsAddEmail = 'додати емейл';
-  static const settingsChooseGroup = 'обрати групу';
-  static const settingsEditName = 'Прізвище та ім\'я';
-  static const phoneOptionalInvalid =
-      'Номер має містити 12 цифр або бути порожнім';
+  // Weather
+  static String get weatherClear => _t('СОНЯЧНО', 'SUNNY');
+  static String get weatherPartlyCloudy => _t('МАЛОХМАРНО', 'PARTLY CLOUDY');
+  static String get weatherCloudy => _t('ХМАРНО', 'CLOUDY');
+  static String get weatherFog => _t('ТУМАН', 'FOG');
+  static String get weatherDrizzle => _t('МРЯКА', 'DRIZZLE');
+  static String get weatherRain => _t('ДОЩ', 'RAIN');
+  static String get weatherSnow => _t('СНІГ', 'SNOW');
+  static String get weatherThunderstorm => _t('ГРОЗА', 'THUNDERSTORM');
+  static String get weatherUnknown => _t('ПОГОДА', 'WEATHER');
 
-  static const settingsDefaultName = 'Прізвище ім\'я';
-  static const settingsPhone = 'номер телефону';
-  static const settingsEmail = 'емейл';
-  static const settingsOutageGroup = 'група відключення';
-  static const settingsNotifications = 'Сповіщення';
-  static const settingsAirAlert = 'повітряна тривога';
-  static const settingsSiren = 'звук сирени';
-  static const settingsOutages = 'відключення світла';
-  static const settingsPrivacyPolicy = 'Політика конфіденційності';
-  static const settingsLogout = 'вийти з акаунту';
-  static const settingsDeleteAccount = 'видалити акаунт';
-  static const settingsLogoutConfirm = 'Вийти з акаунту?';
-  static const settingsDeleteConfirmTitle = 'Видалити акаунт?';
-  static const settingsDeleteConfirmText =
-      'Усі ваші дані буде видалено без можливості відновлення.';
-  static const cancel = 'скасувати';
-  static const confirm = 'так';
-  static const avatarPickError =
-      'Не вдалося обрати фото. Перевірте доступ до галереї';
+  static String get adviceFallback => _t('гарного вам дня', 'have a great day');
+  static String get weatherLoadError => _t(
+    'Не вдалося завантажити погоду. Торкніться, щоб спробувати ще раз',
+    'Failed to load weather. Tap to retry',
+  );
 
-  static const String alertActive = 'Повітряна тривога!';
-  static const String alertNone = 'Тривоги немає';
-  static const String alertClear = 'Відбій повітряної тривоги';
-  static const String alertRed = 'Червоний рівень небезпеки!';
-  static const String alertYellow = 'Жовтий рівень небезпеки!';
+  // Settings
+  static String get settingsEditName => _t('Редагувати ім’я', 'Edit name');
+  static String get settingsAddPhone =>
+      _t('додати номер телефону', 'add phone number');
+  static String get settingsAddEmail =>
+      _t('додати електронну пошту', 'add email address');
+  static String get settingsChooseGroup => _t('обрати групу', 'choose group');
+  static String get settingsDefaultName => _t("Прізвище ім'я", 'Full name');
+  static String get settingsPhone => _t('номер телефону', 'phone number');
+  static String get settingsEmail => _t('емейл', 'email');
+  static String get settingsOutageGroup =>
+      _t('група відключення', 'outage group');
+  static String get settingsNotifications => _t('Сповіщення', 'Notifications');
+  static String get settingsAppSettings =>
+      _t('Налаштування додатку', 'App settings');
+  static String get settingsAirAlert =>
+      _t('повітряна тривога', 'air raid alert');
+  static String get settingsSiren => _t('звук сирени', 'siren sound');
+  static String get settingsOutages =>
+      _t('відключення світла', 'power outages');
+  static String get settingsDisableSplash =>
+      _t('екран завантаження', 'splash screen');
+  static String get settingsLanguage => _t('мова', 'language');
+  static String get settingsPrivacyPolicy =>
+      _t('політика конфіденційності', 'privacy policy');
+  static String get settingsLogout => _t('вийти з акаунту', 'sign out');
+  static String get settingsDeleteAccount =>
+      _t('видалити акаунт', 'delete account');
+  static String get settingsLogoutConfirm =>
+      _t('Вийти з акаунту?', 'Sign out of your account?');
+  static String get settingsDeleteConfirmTitle =>
+      _t('Видалити акаунт?', 'Delete account?');
+  static String get settingsDeleteConfirmText => _t(
+    'Усі ваші дані буде видалено без можливості відновлення.',
+    'All your data will be permanently deleted and cannot be recovered.',
+  );
+  static String get cancel => _t('скасувати', 'cancel');
+  static String get save => _t('зберегти', 'save');
+  static String get confirm => _t('так', 'yes');
+  static String get avatarPickError => _t(
+    'Не вдалося обрати фото. Перевірте доступ до галереї',
+    'Failed to pick photo. Please check gallery permissions',
+  );
 
-  static const String alertCalmTitle = 'все спокійно';
-  static const String alertCalmLine1 = 'каву наливають';
-  static const String alertCalmLine2 = 'повітряної тривоги \nнемає';
-  static const String alertActiveTitle = 'тривога';
-  static const String alertActiveLine1 = 'хвіст піджали';
-  static const String alertActiveLine2 = 'в укриття \nшвиденько загнали';
-  static const String alertLoadError =
-      'Не вдалося дізнатися статус тривоги. Торкніться, щоб спробувати ще раз';
+  // Air alerts
+  static String get alertActive => _t('Повітряна тривога!', 'Air raid alert!');
+  static String get alertNone => _t('Тривоги немає', 'No active alert');
+  static String get alertClear =>
+      _t('Відбій повітряної тривоги', 'Air raid alert ended');
+  static String get alertRed =>
+      _t('Червоний рівень небезпеки!', 'Red danger level!');
+  static String get alertYellow =>
+      _t('Жовтий рівень небезпеки!', 'Yellow danger level!');
 
-  static const chatTitle = 'Вітаю, я Лео!';
-  static const chatInputHint = 'Почніть вводити текст тут';
-  static const chatError = 'Щось пішло не так, спробуйте ще раз';
+  static String get alertCalmTitle => _t('все спокійно', 'all clear');
+  static String get alertCalmLine1 => _t('каву наливають', 'coffee is pouring');
+  static String get alertCalmLine2 =>
+      _t('повітряної тривоги \nнемає', 'no air raid \nalert');
+  static String get alertActiveTitle => _t('тривога', 'alert');
+  static String get alertActiveLine1 => _t('хвіст піджали', 'stay alert');
+  static String get alertActiveLine2 =>
+      _t('в укриття \nшвиденько загнали', 'head to the \nnearest shelter');
+  static String get alertLoadError => _t(
+    'Не вдалося дізнатися статус тривоги. Торкніться, щоб спробувати ще раз',
+    'Failed to load alert status. Tap to retry',
+  );
 
-  static const eventsSearchHint = 'натисніть тут для пошуку';
-  static const eventsFilterDate = 'дата';
-  static const eventsFilterTime = 'час';
-  static const eventsFilterTopic = 'тема';
+  // Chat
+  static String get chatTitle => _t('Вітаю, я Лео!', "Hi, I'm Leo!");
+  static String get chatInputHint =>
+      _t('Почніть вводити текст тут', 'Start typing here');
+  static String get chatError => _t(
+    'Щось пішло не так, спробуйте ще раз',
+    'Something went wrong, please try again',
+  );
 
-  static const eventsOk = 'Ок';
-  static const eventsCancel = 'Скасувати';
-  static const eventsDateTitle = 'Оберіть дати';
-  static const eventsDateFrom = 'Від';
-  static const eventsDateTo = 'До';
-  static const eventsDateHint = 'ДД.ММ.РРРР';
-  static const eventsDateInvalid = 'Перевірте дати';
-  static const eventsReset = 'Скинути';
-  static const eventsEmpty = 'Подій не знайдено';
-  static const eventsLoadError =
-      'Не вдалося завантажити події. Натисніть, щоб повторити';
-  static const eventsFree = 'Безкоштовно';
-  static const eventsCurrency = 'грн';
+  // Events
+  static String get eventsSearchHint =>
+      _t('натисніть тут для пошуку', 'tap here to search');
+  static String get eventsFilterDate => _t('дата', 'date');
+  static String get eventsFilterTime => _t('час', 'time');
+  static String get eventsFilterTopic => _t('тема', 'topic');
+  static String get eventsOk => _t('Ок', 'OK');
+  static String get eventsCancel => _t('Скасувати', 'Cancel');
+  static String get eventsDateTitle => _t('Оберіть дати', 'Select dates');
+  static String get eventsDateFrom => _t('Від', 'From');
+  static String get eventsDateTo => _t('До', 'To');
+  static String get eventsDateHint => _t('ДД.ММ.РРРР', 'DD.MM.YYYY');
+  static String get eventsDateInvalid => _t('Перевірте дати', 'Check dates');
+  static String get eventsReset => _t('Скинути', 'Reset');
+  static String get eventsEmpty => _t('Подій не знайдено', 'No events found');
+  static String get eventsLoadError => _t(
+    'Не вдалося завантажити події. Натисніть, щоб повторити',
+    'Failed to load events. Tap to retry',
+  );
 
-  static const String mapRoute = 'Маршрут';
-  static const String mapSpeed = 'Швидкість';
-  static const String mapSpeedUnitKmh = 'км/год';
+  static const String eventsFree = 'Безкоштовно';
+  static const String eventsCurrency = 'грн';
 
-  static const String mapTrams = 'трамваї';
-  static const String mapBuses = 'автобуси';
-  static const String mapTrolleybuses = 'тролейбуси';
-  static const String mapStops = 'зупинка';
+  // Map & Transport
+  static String get mapRoute => _t('Маршрут', 'Route');
+  static String get mapSpeed => _t('Швидкість', 'Speed');
+  static String get mapSpeedUnitKmh => _t('км/год', 'km/h');
+  static String get mapTrams => _t('трамваї', 'trams');
+  static String get mapBuses => _t('автобуси', 'buses');
+  static String get mapTrolleybuses => _t('тролейбуси', 'trolleybuses');
+  static String get mapStops => _t('зупинка', 'stop');
+  static String get mapTramsTitle => _t('Трамваї', 'Trams');
+  static String get mapBusesTitle => _t('Автобуси', 'Buses');
+  static String get mapTrolleybusesTitle => _t('Тролейбуси', 'Trolleybuses');
+  static String get mapClear => _t('очистити', 'Clear');
+  static String get mapSearchRouteHint =>
+      _t('Пошук маршруту...', 'Search route...');
+  static String get mapRoutesNotFound =>
+      _t('Маршрути не знайдено', 'No routes found');
+  static String get mapDone => _t('Готово', 'Done');
+  static String get mapApply => _t('застосувати', 'Apply');
+  static String get mapFromStopHint => _t('Звідки', 'From');
+  static String get mapToStopHint => _t('Куди', 'To');
+  static String get mapClearStationsTooltip =>
+      _t('Очистити зупинки', 'Clear stops');
+  static String get mapNoConnectingRoutes =>
+      _t('Немає маршрутів між зупинками', 'No connecting routes between stops');
 
-  static const String mapTramsTitle = 'Трамваї';
-  static const String mapBusesTitle = 'Автобуси';
-  static const String mapTrolleybusesTitle = 'Тролейбуси';
+  static String get mapAttributionTitle =>
+      _t('Джерело даних карти', 'Map Data Attribution');
+  static String get mapAttributionBody => _t(
+    'Дані карти © OpenStreetMap contributors, доступні за ліцензією Open Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright',
+    'Map data © OpenStreetMap contributors, available under the Open Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright',
+  );
+  static String get mapAttributionLabel => '© OpenStreetMap contributors';
+  static String get mapAttributionOk => 'OK';
 
-  static const String mapClear = 'очистити';
-  static const String mapSearchRouteHint = eventsSearchHint;
-  static const String mapRoutesNotFound = 'Маршрути не знайдено';
-  static const String mapDone = 'Готово';
-  static const String mapApply = 'застосувати';
+  // Power outages
+  static String get outagesTitle => _t('графіки світла', 'power outages');
+  static String get outagesHasPower => _t('є світло', 'power on');
+  static String get outagesNoPower => _t('немає світла', 'power off');
+  static String get outagesNoGroups => _t(
+    'Оберіть групу відключень у налаштуваннях',
+    'Select an outage group in settings',
+  );
+  static String get outagesLoadError => _t(
+    'Не вдалося завантажити графіки. Натисніть, щоб повторити',
+    'Failed to load schedules. Tap to retry',
+  );
 
-  static const String mapFromStopHint = 'Звідки';
-  static const String mapToStopHint = 'Куди';
-  static const String mapClearStationsTooltip = 'Очистити зупинки';
-  static const String mapNoConnectingRoutes = 'Немає маршрутів між зупинками';
-
-  static const String mapAttributionTitle = 'Map Data Attribution';
-  static const String mapAttributionBody =
-      'Map data © OpenStreetMap contributors, available under the Open '
-      'Database License (ODbL).\n\nhttps://www.openstreetmap.org/copyright';
-  static const String mapAttributionLabel = '© OpenStreetMap contributors';
-  static const String mapAttributionOk = 'OK';
-
-  static const String outagesTitle = 'графіки світла';
-  static const String outagesHasPower = 'є світло';
-  static const String outagesNoPower = 'немає світла';
-  static const String outagesNoGroups =
-      'Оберіть групу відключень у налаштуваннях';
-  static const String outagesLoadError =
-      'Не вдалося завантажити графіки. Натисніть, щоб повторити';
-
-  static const newsTitle = 'новини дня';
-  static const newsEmpty = 'Новин поки немає';
-  static const newsLoadError =
-      'Не вдалося завантажити новини. Натисніть, щоб повторити';
+  // News
+  static String get newsTitle => _t('новини дня', 'news of the day');
+  static String get newsEmpty => _t('Новин поки немає', 'No news yet');
+  static String get newsLoadError => _t(
+    'Не вдалося завантажити новини. Натисніть, щоб повторити',
+    'Failed to load news. Tap to retry',
+  );
 }

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_colors.dart';
 
 class Picked<T> {
@@ -9,21 +10,38 @@ class Picked<T> {
   const Picked(this.value);
 }
 
-const _months = [
-  'Січень',
-  'Лютий',
-  'Березень',
-  'Квітень',
-  'Травень',
-  'Червень',
-  'Липень',
-  'Серпень',
-  'Вересень',
-  'Жовтень',
-  'Листопад',
-  'Грудень',
-];
-const _weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+List<String> get _months => LocaleController.instance.isEnglish
+    ? const [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ]
+    : const [
+        'Січень',
+        'Лютий',
+        'Березень',
+        'Квітень',
+        'Травень',
+        'Червень',
+        'Липень',
+        'Серпень',
+        'Вересень',
+        'Жовтень',
+        'Листопад',
+        'Грудень',
+      ];
+List<String> get _weekdays => LocaleController.instance.isEnglish
+    ? const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+    : const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
 class _DialogFrame extends StatelessWidget {
   final String title;
@@ -80,6 +98,66 @@ class _DialogFrame extends StatelessWidget {
   }
 }
 
+Future<Picked<T>?> showOptionsDialog<T>(
+  BuildContext context, {
+  required String title,
+  required Map<T, String> options,
+  required T? selected,
+}) {
+  return showDialog<Picked<T>>(
+    context: context,
+    builder: (context) => _DialogFrame(
+      title: title,
+      centerTitle: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final entry in options.entries)
+                GestureDetector(
+                  onTap: () => Navigator.pop(context, Picked<T>(entry.key)),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: entry.key == selected
+                          ? AppColors.homePrimary
+                          : Colors.white.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      entry.value,
+                      style: TextStyle(
+                        fontSize: 17,
+                        color: entry.key == selected
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => Navigator.pop(context, Picked<T>(null)),
+            child: Text(
+              AppStrings.eventsReset,
+              style: TextStyle(color: AppColors.homePrimary, fontSize: 18),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 Future<Picked<int>?> showHourDialog(
   BuildContext context, {
   required String title,
@@ -127,7 +205,7 @@ Future<Picked<int>?> showHourDialog(
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(context, Picked<int>(null)),
-            child: const Text(
+            child: Text(
               AppStrings.eventsReset,
               style: TextStyle(color: AppColors.homePrimary, fontSize: 18),
             ),
@@ -230,7 +308,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
     final y = int.tryParse(p[2]);
     if (d == null || m == null || y == null) return null;
     final date = DateTime(y, m, d);
-    if (date.day != d || date.month != m) return null; // 31.02 тощо
+    if (date.day != d || date.month != m) return null;
     if (date.isBefore(widget.firstDate) || date.isAfter(widget.lastDate)) {
       return null;
     }
@@ -302,20 +380,20 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
         children: [
           if (_calendar) _buildCalendar() else _buildInputs(),
           if (_error)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
                 AppStrings.eventsDateInvalid,
                 style: TextStyle(color: AppColors.homePrimary, fontSize: 14),
               ),
             ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Row(
             children: [
               TextButton(
                 onPressed: () =>
                     Navigator.pop(context, Picked<DateTimeRange>(null)),
-                child: const Text(
+                child: Text(
                   AppStrings.eventsReset,
                   style: TextStyle(color: AppColors.homePrimary, fontSize: 18),
                 ),
@@ -323,14 +401,14 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
               const Spacer(),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text(
+                child: Text(
                   AppStrings.eventsCancel,
                   style: TextStyle(color: Colors.black54, fontSize: 18),
                 ),
               ),
               TextButton(
                 onPressed: _confirm,
-                child: const Text(
+                child: Text(
                   AppStrings.eventsOk,
                   style: TextStyle(color: AppColors.homePrimary, fontSize: 18),
                 ),

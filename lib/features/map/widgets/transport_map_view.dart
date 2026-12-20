@@ -55,12 +55,12 @@ class _TransportMapViewState extends State<TransportMapView> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text(AppStrings.mapAttributionTitle),
-        content: const SelectableText(AppStrings.mapAttributionBody),
+        title: Text(AppStrings.mapAttributionTitle),
+        content: SelectableText(AppStrings.mapAttributionBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text(AppStrings.mapAttributionOk),
+            child: Text(AppStrings.mapAttributionOk),
           ),
         ],
       ),

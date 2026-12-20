@@ -13,7 +13,7 @@ class LeoHeader extends StatelessWidget {
       children: [
         Image.asset(AppAssets.leo, height: 350, fit: BoxFit.contain),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           AppStrings.chatTitle,
           style: TextStyle(
             color: AppColors.primary,

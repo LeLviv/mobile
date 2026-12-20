@@ -66,7 +66,7 @@ class PowerOutagesSectionState extends State<PowerOutagesSection> {
         final groups = ProfileController.instance.outageGroups;
 
         if (groups.isEmpty) {
-          return const _Message(AppStrings.outagesNoGroups);
+          return _Message(AppStrings.outagesNoGroups);
         }
 
         return FutureBuilder<OutageSchedule>(
@@ -75,7 +75,7 @@ class PowerOutagesSectionState extends State<PowerOutagesSection> {
             if (snapshot.hasError) {
               return GestureDetector(
                 onTap: reload,
-                child: const _Message(AppStrings.outagesLoadError),
+                child: _Message(AppStrings.outagesLoadError),
               );
             }
             if (!snapshot.hasData) {
@@ -155,9 +155,7 @@ class PowerOutagesCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text(AppStrings.outagesTitle, style: titleStyle),
-              ),
+              Expanded(child: Text(AppStrings.outagesTitle, style: titleStyle)),
               Text(group, style: titleStyle),
             ],
           ),
