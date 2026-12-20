@@ -154,6 +154,8 @@ abstract final class AppStrings {
   static const eventsEmpty = 'Подій не знайдено';
   static const eventsLoadError =
       'Не вдалося завантажити події. Натисніть, щоб повторити';
+  static const eventsFree = 'Безкоштовно';
+  static const eventsCurrency = 'грн';
 
   static const String mapRoute = 'Маршрут';
   static const String mapSpeed = 'Швидкість';

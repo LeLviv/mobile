@@ -11,6 +11,7 @@ import 'widgets/event_card.dart';
 import 'widgets/events_filters.dart';
 import 'widgets/events_search_field.dart';
 import 'widgets/filter_dialogs.dart';
+import 'event_detail_page.dart';
 
 class EventsPage extends StatefulWidget {
   final EventsRepository? repository;
@@ -60,6 +61,15 @@ class _EventsPageState extends State<EventsPage> {
     _controller.setFilter(_controller.filter.copyWith(hour: picked.value));
   }
 
+  void _openEvent(String id) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EventDetailPage(controller: _controller, eventId: id),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FeedPage<Event>(
@@ -84,6 +94,7 @@ class _EventsPageState extends State<EventsPage> {
       itemBuilder: (context, event) => EventCard(
         event: event,
         onSaveTap: () => _controller.toggleSaved(event),
+        onTap: () => _openEvent(event.id),
       ),
     );
   }
