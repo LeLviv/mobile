@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../localization/locale_controller.dart';
 import 'api_endpoints.dart';
 
 class SurveyOptionModel {
@@ -90,13 +91,17 @@ class SurveysService {
       debugPrint('Fetch surveys failed: ${response.statusCode}');
       return (
         items: const <SurveyModel>[],
-        error: 'Помилка сервера (${response.statusCode})',
+        error: LocaleController.instance.isEnglish
+            ? 'Server error (${response.statusCode})'
+            : 'Помилка сервера (${response.statusCode})',
       );
     } catch (e) {
       debugPrint('Fetch surveys exception: $e');
       return (
         items: const <SurveyModel>[],
-        error: 'Не вдалося завантажити опитування',
+        error: LocaleController.instance.isEnglish
+            ? 'Failed to load surveys'
+            : 'Не вдалося завантажити опитування',
       );
     } finally {
       if (ownsClient) httpClient.close();
@@ -129,11 +134,18 @@ class SurveysService {
       debugPrint('Vote failed: ${response.statusCode} ${response.body}');
       return (
         success: false,
-        error: 'Не вдалося проголосувати (${response.statusCode})',
+        error: LocaleController.instance.isEnglish
+            ? 'Failed to submit vote (${response.statusCode})'
+            : 'Не вдалося проголосувати (${response.statusCode})',
       );
     } catch (e) {
       debugPrint('Vote exception: $e');
-      return (success: false, error: 'Не вдалося з\'єднатися з сервером');
+      return (
+        success: false,
+        error: LocaleController.instance.isEnglish
+            ? 'Failed to connect to the server'
+            : "Не вдалося з'єднатися з сервером",
+      );
     } finally {
       if (ownsClient) httpClient.close();
     }

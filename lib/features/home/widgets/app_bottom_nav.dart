@@ -26,32 +26,20 @@ class AppBottomNav extends StatelessWidget {
   });
 
   List<_NavItem> get _items => [
-    const _NavItem(
+    _NavItem(
       AppAssets.navTransport,
       AppAssets.navTransportActive,
       AppStrings.navTransport,
     ),
     if (FeatureFlags.showNews)
-      const _NavItem(
-        AppAssets.navNews,
-        AppAssets.navNewsActive,
-        AppStrings.navNews,
-      ),
-    const _NavItem(
-      AppAssets.navHome,
-      AppAssets.navHomeActive,
-      AppStrings.navHome,
-    ),
-    const _NavItem(
+      _NavItem(AppAssets.navNews, AppAssets.navNewsActive, AppStrings.navNews),
+    _NavItem(AppAssets.navHome, AppAssets.navHomeActive, AppStrings.navHome),
+    _NavItem(
       AppAssets.navEvents,
       AppAssets.navEventsActive,
       AppStrings.navEvents,
     ),
-    const _NavItem(
-      AppAssets.navForms,
-      AppAssets.navFormsActive,
-      AppStrings.navForms,
-    ),
+    _NavItem(AppAssets.navForms, AppAssets.navFormsActive, AppStrings.navForms),
   ];
 
   @override

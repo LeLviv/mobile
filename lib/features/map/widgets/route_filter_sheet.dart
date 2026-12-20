@@ -106,8 +106,8 @@ class _RouteFilterSheetState extends State<RouteFilterSheet> {
                 onTap: () {
                   setState(() => _draftSelection.clear());
                 },
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
                     AppStrings.mapClear,
                     style: AppTextStyles.mapSheetAction,
@@ -163,7 +163,7 @@ class _RouteFilterSheetState extends State<RouteFilterSheet> {
           const SizedBox(height: AppDimens.smallGap),
           Flexible(
             child: filtered.isEmpty
-                ? const Padding(
+                ? Padding(
                     padding: EdgeInsets.symmetric(vertical: AppDimens.spaceL),
                     child: Text(
                       AppStrings.mapRoutesNotFound,
@@ -231,7 +231,7 @@ class _RouteFilterSheetState extends State<RouteFilterSheet> {
                     Navigator.of(context).pop();
                   }
                 : null,
-            child: const Text(AppStrings.mapApply),
+            child: Text(AppStrings.mapApply),
           ),
         ],
       ),

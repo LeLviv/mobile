@@ -62,25 +62,25 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.homeCard,
-        title: const Text(
+        title: Text(
           AppStrings.complaintLocationLabel,
           style: TextStyle(color: AppColors.homePrimary),
         ),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             hintText: AppStrings.complaintLocationHint,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text(AppStrings.eventsCancel),
+            child: Text(AppStrings.eventsCancel),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text(AppStrings.save),
+            child: Text(AppStrings.save),
           ),
         ],
       ),
@@ -152,7 +152,7 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(left: 20, bottom: 6),
             child: Text(
               AppStrings.complaintTopicLabel,
@@ -167,7 +167,7 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: TextField(
               controller: _topicController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: AppStrings.complaintHint,
                 hintStyle: TextStyle(color: Colors.black38),
                 filled: false,
@@ -179,7 +179,7 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(left: 20, bottom: 6),
             child: Text(
               AppStrings.complaintDescriptionLabel,
@@ -202,7 +202,7 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                       maxLines: null,
                       expands: true,
                       textAlignVertical: TextAlignVertical.top,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: AppStrings.complaintHint,
                         hintStyle: TextStyle(color: Colors.black38),
                         filled: false,
@@ -303,7 +303,7 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                             ),
                           ),
                         )
-                      : const Text(
+                      : Text(
                           AppStrings.complaintSubmitButton,
                           textAlign: TextAlign.center,
                           style: TextStyle(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/localization/locale_controller.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/widgets/feed_page.dart';
 import 'controller/events_controller.dart';
@@ -85,7 +86,7 @@ class _EventsPageState extends State<EventsPage> {
   @override
   Widget build(BuildContext context) {
     return FeedPage<Event>(
-      listenable: _controller,
+      listenable: Listenable.merge([_controller, LocaleController.instance]),
       onRefresh: _controller.load,
       headerBuilder: (_) => [
         EventsSearchField(onChanged: _controller.setQuery),

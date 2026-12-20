@@ -120,7 +120,7 @@ class _EditSheetState extends State<_EditSheet> {
                   foregroundColor: Colors.white,
                   shape: const StadiumBorder(),
                 ),
-                child: const Text(AppStrings.save),
+                child: Text(AppStrings.save),
               ),
             ),
           ],
@@ -212,7 +212,7 @@ Future<List<String>?> showGroupSheet(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: const StadiumBorder(),
                       ),
-                      child: const Text(AppStrings.save),
+                      child: Text(AppStrings.save),
                     ),
                   ),
                 ],
@@ -242,14 +242,14 @@ Future<bool> showConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text(
+          child: Text(
             AppStrings.cancel,
             style: TextStyle(color: AppColors.loginAccent),
           ),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text(
+          child: Text(
             AppStrings.confirm,
             style: TextStyle(
               color: AppColors.loginAccent,

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../localization/locale_controller.dart';
 import 'api_endpoints.dart';
 
 class ComplaintsService {
@@ -46,11 +47,18 @@ class ComplaintsService {
       );
       return (
         success: false,
-        error: 'Помилка сервера (${response.statusCode})',
+        error: LocaleController.instance.isEnglish
+            ? 'Server error (${response.statusCode})'
+            : 'Помилка сервера (${response.statusCode})',
       );
     } catch (e) {
       debugPrint('Submit complaint exception: $e');
-      return (success: false, error: 'Не вдалося з\'єднатися з сервером');
+      return (
+        success: false,
+        error: LocaleController.instance.isEnglish
+            ? 'Failed to connect to the server'
+            : "Не вдалося з'єднатися з сервером",
+      );
     } finally {
       if (ownsClient) httpClient.close();
     }

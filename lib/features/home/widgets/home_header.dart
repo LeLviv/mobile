@@ -55,10 +55,7 @@ class HomeHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                AppStrings.greeting,
-                style: AppTextStyles.homeGreeting,
-              ),
+              Text(AppStrings.greeting, style: AppTextStyles.homeGreeting),
               Text(userName, style: AppTextStyles.homeUserName),
             ],
           ),
