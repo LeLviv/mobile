@@ -4,18 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/payment/money_date_formatter.dart';
-import '../../../core/payment/payment_checkout_screen.dart';
-import '../../../core/payment/payment_flow_result.dart';
+import '../../../core/payment/widgets/payment_ui_components.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
-import '../../../core/widgets/app_message.dart';
-import '../../../core/widgets/loading_dots.dart';
-import '../../../core/widgets/red_button.dart';
 import '../../vehicles/models/vehicle.dart';
 import '../controller/parking_controller.dart';
 import '../data/parking_repository.dart';
 import '../data/parking_repository_factory.dart';
 import '../models/parking_lot.dart';
+import '../models/parking_payment_result.dart';
 import '../models/parking_session.dart';
 import 'parking_lot_dropdown.dart';
 
@@ -215,29 +212,6 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
       minutes >= ParkingController.minDurationMinutes &&
       minutes <= ParkingController.maxDurationMinutes;
 
-  void _showSnackBar(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            message,
-            style: const TextStyle(
-              color: AppColors.homeOnPrimary,
-              fontSize: 16,
-            ),
-          ),
-          backgroundColor: AppColors.homePrimary,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      );
-  }
-
   Future<void> _handlePay({required ParkingSession? activeSession}) async {
     if (_isFlowInProgress ||
         _controller.isSubmitting ||
@@ -274,125 +248,72 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
     }
   }
 
-  Future<void> _runStartFlow(ParkingLot lot, int durationMinutes) async {
-    final result = await _controller.startParking(
-      vehicleId: widget.vehicle.id,
-      parkingLotId: lot.id,
-      durationMinutes: durationMinutes,
+  Future<void> _runParkingCheckout({
+    required Future<ParkingPaymentResult?> Function() initiatePayment,
+    required Future<ParkingSession?> Function(ParkingPaymentResult result)
+    verifyPayment,
+    required bool Function(ParkingSession? session) isPaymentConfirmed,
+    required String confirmedMessage,
+    required VoidCallback onConfirmed,
+  }) {
+    return runPaymentCheckoutFlow<ParkingPaymentResult, ParkingSession?>(
+      context: context,
+      isMounted: () => mounted,
+      initiatePayment: initiatePayment,
+      checkoutUrlOf: (result) => result.checkoutUrl,
+      checkoutTitle: 'Оплата паркування',
+      verifyPayment: verifyPayment,
+      isPaymentConfirmed: isPaymentConfirmed,
+      hasError: () => _controller.hasError,
+      getErrorMessage: () => _controller.errorMessage,
+      clearError: _controller.clearError,
+      confirmedMessage: confirmedMessage,
+      onConfirmed: onConfirmed,
+      onCancelled: _silentRefreshSessions,
     );
-    if (!mounted) return;
+  }
 
-    if (result == null) {
-      final message = _controller.errorMessage ?? _fallbackError;
-      _controller.clearError();
-      showAppMessage(
-        context,
-        message,
-        variant: AppMessageVariant.errorThreePaws,
-      );
-      return;
-    }
-
-    final flowResult = await Navigator.of(context).push<PaymentFlowResult>(
-      MaterialPageRoute(
-        builder: (_) => PaymentCheckoutScreen(
-          checkoutUrl: result.checkoutUrl,
-          title: 'Оплата паркування',
-        ),
+  Future<void> _runStartFlow(ParkingLot lot, int durationMinutes) {
+    return _runParkingCheckout(
+      initiatePayment: () => _controller.startParking(
+        vehicleId: widget.vehicle.id,
+        parkingLotId: lot.id,
+        durationMinutes: durationMinutes,
       ),
-    );
-    if (!mounted) return;
-
-    if (flowResult == PaymentFlowResult.returned) {
-      final updated = await _controller.pollSessionActive(result.sessionId);
-      if (!mounted) return;
-
-      if (updated != null && updated.status == ParkingSessionStatus.active) {
+      verifyPayment: (result) =>
+          _controller.pollSessionActive(result.sessionId),
+      isPaymentConfirmed: (updated) =>
+          updated != null && updated.status == ParkingSessionStatus.active,
+      confirmedMessage: 'Паркування активовано',
+      onConfirmed: () {
         _minutesController.clear();
         setState(() {
           _selectedLot = null;
           _validationError = null;
         });
-        showAppMessage(context, 'Паркування активовано');
-      } else if (_controller.hasError) {
-        final message = _controller.errorMessage ?? _fallbackError;
-        _controller.clearError();
-        showAppMessage(
-          context,
-          message,
-          variant: AppMessageVariant.errorThreePaws,
-        );
-      } else {
-        _showSnackBar('Оплата ще обробляється. Статус оновиться незабаром');
-      }
-    } else {
-      await _silentRefreshSessions();
-    }
+      },
+    );
   }
 
-  Future<void> _runExtendFlow(
-    ParkingSession session,
-    int additionalMinutes,
-  ) async {
+  Future<void> _runExtendFlow(ParkingSession session, int additionalMinutes) {
     final previousEndTime = session.endTime ?? DateTime.now().toUtc();
-
-    final result = await _controller.extendParking(
-      sessionId: session.id,
-      additionalMinutes: additionalMinutes,
-    );
-    if (!mounted) return;
-
-    if (result == null) {
-      final message = _controller.errorMessage ?? _fallbackError;
-      _controller.clearError();
-      showAppMessage(
-        context,
-        message,
-        variant: AppMessageVariant.errorThreePaws,
-      );
-      return;
-    }
-
-    final flowResult = await Navigator.of(context).push<PaymentFlowResult>(
-      MaterialPageRoute(
-        builder: (_) => PaymentCheckoutScreen(
-          checkoutUrl: result.checkoutUrl,
-          title: 'Оплата паркування',
-        ),
+    return _runParkingCheckout(
+      initiatePayment: () => _controller.extendParking(
+        sessionId: session.id,
+        additionalMinutes: additionalMinutes,
       ),
-    );
-    if (!mounted) return;
-
-    if (flowResult == PaymentFlowResult.returned) {
-      final updated = await _controller.pollSessionExtended(
-        session.id,
-        previousEndTime,
-      );
-      if (!mounted) return;
-
-      final isExtended =
+      verifyPayment: (_) =>
+          _controller.pollSessionExtended(session.id, previousEndTime),
+      isPaymentConfirmed: (updated) =>
           updated != null &&
           updated.endTime != null &&
-          updated.endTime!.toUtc().isAfter(previousEndTime.toUtc());
-
-      if (isExtended) {
+          updated.endTime!.toUtc().isAfter(previousEndTime.toUtc()),
+      confirmedMessage: 'Паркування продовжено',
+      onConfirmed: () {
         _minutesController.clear();
         setState(() => _validationError = null);
-        showAppMessage(context, 'Паркування продовжено');
-      } else if (_controller.hasError) {
-        final message = _controller.errorMessage ?? _fallbackError;
-        _controller.clearError();
-        showAppMessage(
-          context,
-          message,
-          variant: AppMessageVariant.errorThreePaws,
-        );
-      } else {
-        _showSnackBar('Оплата ще обробляється. Статус оновиться незабаром');
-      }
-    } else {
-      await _silentRefreshSessions();
-    }
+      },
+    );
   }
 
   String _previewPriceText(int? hourlyRateKopiyok) {
@@ -405,28 +326,6 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
       minutes!,
     );
     return formatKopiyok(kopiyok);
-  }
-
-  InputDecoration _minutesInputDecoration() {
-    OutlineInputBorder border(Color color, double width) {
-      return OutlineInputBorder(
-        borderRadius: BorderRadius.circular(_fieldRadius),
-        borderSide: BorderSide(color: color, width: width),
-      );
-    }
-
-    return InputDecoration(
-      filled: true,
-      fillColor: AppColors.fieldFill,
-      hintText: 'тривалість парковки (у хвилинах)',
-      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 16.5),
-      counterText: '',
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-      border: border(Colors.transparent, 0),
-      enabledBorder: border(Colors.transparent, 0),
-      disabledBorder: border(Colors.transparent, 0),
-      focusedBorder: border(AppColors.homePrimary, 1.8),
-    );
   }
 
   @override
@@ -443,10 +342,7 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
             activeSession == null;
 
         if (isInitialLoading) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: LoadingDots()),
-          );
+          return const PaymentLoadingState();
         }
 
         final isInitialError =
@@ -457,8 +353,8 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
             activeSession == null;
 
         if (isInitialError) {
-          return _ParkingErrorCard(
-            radius: _cardRadius,
+          return PaymentErrorRetryCard(
+            borderRadius: _cardRadius,
             message: _controller.errorMessage ?? _fallbackError,
             onRetry: _loadInitialData,
           );
@@ -482,7 +378,7 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_controller.isVerifyingPayment) ...[
-              const _ParkingVerifyingBanner(),
+              const PaymentVerifyingBanner(),
               const SizedBox(height: 12),
             ],
             if (activeSession != null) ...[
@@ -513,9 +409,12 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
               ),
             ],
             const SizedBox(height: AppDimens.spaceS),
-            TextField(
+            PaymentPillTextField(
               controller: _minutesController,
               enabled: !isBusy,
+              hintText: 'тривалість парковки (у хвилинах)',
+              borderRadius: _fieldRadius,
+              hintFontSize: 16.5,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
               inputFormatters: [
@@ -530,11 +429,6 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
                 });
               },
               onSubmitted: (_) => _handlePay(activeSession: activeSession),
-              style: const TextStyle(
-                color: AppColors.homeBodyText,
-                fontSize: 17,
-              ),
-              decoration: _minutesInputDecoration(),
             ),
             if (_validationError != null) ...[
               const SizedBox(height: 6),
@@ -571,11 +465,18 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
             ),
             const SizedBox(height: 12),
             Center(
-              child: _ParkingPayButton(
+              child: PaymentActionButton(
+                text: 'сплатити',
                 width: _payButtonWidth,
                 isLoading:
                     _controller.isSubmitting || _controller.isVerifyingPayment,
                 isDisabled: isBusy,
+                fontSize: 22,
+                elevation: 0,
+                shadowColor: null,
+                horizontalPadding: 20,
+                disabledHorizontalPadding: 18,
+                spinnerSize: 18,
                 onPressed: () => _handlePay(activeSession: activeSession),
               ),
             ),
@@ -709,180 +610,6 @@ class _ActiveParkingSessionCard extends StatelessWidget {
               color: AppColors.mapStopLabelInactive,
               fontSize: 14.5,
               height: 1.15,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ParkingPayButton extends StatelessWidget {
-  final double width;
-  final bool isLoading;
-  final bool isDisabled;
-  final VoidCallback onPressed;
-
-  const _ParkingPayButton({
-    required this.width,
-    required this.isLoading,
-    required this.isDisabled,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (isLoading || isDisabled) {
-      return SizedBox(
-        width: width,
-        height: AppDimens.buttonHeight,
-        child: ElevatedButton(
-          onPressed: null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            disabledBackgroundColor: AppColors.mapApplyDisabled,
-            foregroundColor: AppColors.onPrimary,
-            disabledForegroundColor: AppColors.onPrimary,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimens.buttonRadius),
-            ),
-            textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 22),
-          ),
-          child: isLoading
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: AppColors.onPrimary,
-                  ),
-                )
-              : const Text('сплатити'),
-        ),
-      );
-    }
-
-    final payTheme = Theme.of(context).copyWith(
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 22),
-        ),
-      ),
-    );
-
-    return SizedBox(
-      width: width,
-      child: Theme(
-        data: payTheme,
-        child: RedButton(text: 'сплатити', onPressed: onPressed),
-      ),
-    );
-  }
-}
-
-class _ParkingVerifyingBanner extends StatelessWidget {
-  const _ParkingVerifyingBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.fieldFill,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.homePrimary.withValues(alpha: 0.35),
-          width: 1.2,
-        ),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.homePrimary,
-            ),
-          ),
-          SizedBox(width: 10),
-          Text(
-            'Перевіряємо оплату...',
-            style: TextStyle(
-              color: AppColors.homePrimary,
-              fontSize: 16,
-              height: 1.15,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ParkingErrorCard extends StatelessWidget {
-  final double radius;
-  final String message;
-  final VoidCallback onRetry;
-
-  const _ParkingErrorCard({
-    required this.radius,
-    required this.message,
-    required this.onRetry,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final retryTheme = Theme.of(context).copyWith(
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 18),
-        ),
-      ),
-    );
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      decoration: BoxDecoration(
-        color: AppColors.fieldFill,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.homePrimary,
-              fontSize: 17,
-              height: 1.3,
-            ),
-          ),
-          const SizedBox(height: AppDimens.spaceS),
-          SizedBox(
-            width: 210,
-            height: AppDimens.buttonHeightCompact,
-            child: Theme(
-              data: retryTheme,
-              child: RedButton(
-                text: 'Спробувати ще раз',
-                compact: true,
-                onPressed: onRetry,
-              ),
             ),
           ),
         ],

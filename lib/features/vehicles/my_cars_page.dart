@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/payment/widgets/payment_ui_components.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_message.dart';
-import '../../core/widgets/loading_dots.dart';
-import '../../core/widgets/red_button.dart';
 import '../fines/widgets/fine_lookup_sheet.dart';
 import '../fines/widgets/vehicle_fines_panel.dart';
 import '../parking/widgets/vehicle_parking_panel.dart';
@@ -83,25 +82,7 @@ class _MyCarsPageState extends State<MyCarsPage> {
 
   void _showSnackBar(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            message,
-            style: const TextStyle(
-              color: AppColors.homeOnPrimary,
-              fontSize: 16,
-            ),
-          ),
-          backgroundColor: AppColors.homePrimary,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      );
+    showPaymentSnackBar(context, message, duration: const Duration(seconds: 2));
   }
 
   void _showActionError(String message) {
@@ -245,19 +226,24 @@ class _MyCarsPageState extends State<MyCarsPage> {
     required bool isInitialError,
   }) {
     if (isInitialLoading) {
-      return const [
-        Padding(
-          padding: EdgeInsets.only(top: 64),
-          child: Center(child: LoadingDots()),
-        ),
-      ];
+      return const [PaymentLoadingState(padding: EdgeInsets.only(top: 64))];
     }
 
     if (isInitialError && !_isAddFormOpen) {
       return [
-        _VehiclesErrorCard(
+        PaymentErrorRetryCard(
           message: _controller.errorMessage ?? _fallbackError,
           onRetry: () => _loadVehicles(),
+          backgroundColor: AppColors.homeCard,
+          borderRadius: _cardRadius,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          messageFontSize: 18,
+          spacing: AppDimens.spaceM,
+          buttonWidth: 220,
+          compactButton: false,
+          buttonElevation: 4,
+          buttonShadowColor: AppColors.homeShadow,
+          buttonHorizontalPadding: 24,
         ),
         const SizedBox(height: AppDimens.spaceM),
         _FineLookupPillButton(onTap: () => showFineLookupSheet(context)),
@@ -420,61 +406,6 @@ class _VehiclesEmptyCard extends StatelessWidget {
           fontSize: 18,
           height: 1.3,
         ),
-      ),
-    );
-  }
-}
-
-class _VehiclesErrorCard extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-
-  const _VehiclesErrorCard({required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    final retryTheme = Theme.of(context).copyWith(
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          elevation: 4,
-          shadowColor: AppColors.homeShadow,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 18),
-        ),
-      ),
-    );
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      decoration: BoxDecoration(
-        color: AppColors.homeCard,
-        borderRadius: BorderRadius.circular(_MyCarsPageState._cardRadius),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.homePrimary,
-              fontSize: 18,
-              height: 1.3,
-            ),
-          ),
-          const SizedBox(height: AppDimens.spaceM),
-          SizedBox(
-            width: 220,
-            height: AppDimens.buttonHeight,
-            child: Theme(
-              data: retryTheme,
-              child: RedButton(text: 'Спробувати ще раз', onPressed: onRetry),
-            ),
-          ),
-        ],
       ),
     );
   }

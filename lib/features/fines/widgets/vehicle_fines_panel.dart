@@ -1,12 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/payment/payment_checkout_screen.dart';
-import '../../../core/payment/payment_flow_result.dart';
+import '../../../core/payment/widgets/payment_ui_components.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_dimens.dart';
-import '../../../core/widgets/app_message.dart';
-import '../../../core/widgets/loading_dots.dart';
-import '../../../core/widgets/red_button.dart';
 import '../../vehicles/models/vehicle.dart';
 import '../controller/fines_controller.dart';
 import '../data/fines_repository.dart';
@@ -83,68 +78,13 @@ class _VehicleFinesPanelState extends State<VehicleFinesPanel> {
     setState(() => _activeFineId = fine.id);
 
     try {
-      final paymentResult = await _controller.payFine(fine.id);
-      if (!mounted) return;
-
-      if (paymentResult == null) {
-        final message = _controller.errorMessage ?? _fallbackError;
-        _controller.clearError();
-        showAppMessage(
-          context,
-          message,
-          variant: AppMessageVariant.errorThreePaws,
-        );
-        return;
-      }
-
-      final flowResult = await Navigator.of(context).push<PaymentFlowResult>(
-        MaterialPageRoute(
-          builder: (_) => PaymentCheckoutScreen(
-            checkoutUrl: paymentResult.checkoutUrl,
-            title: 'Оплата штрафу',
-          ),
-        ),
+      await executeFinePaymentFlow(
+        context: context,
+        controller: _controller,
+        fine: fine,
+        isMounted: () => mounted,
+        onCancelled: _silentRefresh,
       );
-      if (!mounted) return;
-
-      if (flowResult == PaymentFlowResult.returned) {
-        final updated = await _controller.pollFineStatus(fine.id);
-        if (!mounted) return;
-
-        if (updated != null && updated.status == FineStatus.paid) {
-          showAppMessage(context, 'Штраф успішно оплачено');
-        } else if (_controller.hasError) {
-          final message = _controller.errorMessage ?? _fallbackError;
-          _controller.clearError();
-          showAppMessage(
-            context,
-            message,
-            variant: AppMessageVariant.errorThreePaws,
-          );
-        } else {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: const Text(
-                  'Оплата ще обробляється. Статус оновиться незабаром',
-                  style: TextStyle(
-                    color: AppColors.homeOnPrimary,
-                    fontSize: 16,
-                  ),
-                ),
-                backgroundColor: AppColors.homePrimary,
-                behavior: SnackBarBehavior.floating,
-                duration: const Duration(seconds: 3),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-            );
-        }
-      } else {
-        await _silentRefresh();
-      }
     } finally {
       if (mounted) {
         setState(() => _activeFineId = null);
@@ -184,10 +124,7 @@ class _VehicleFinesPanelState extends State<VehicleFinesPanel> {
             !_hasLoadedOnce &&
             _controller.fines.isEmpty;
         if (showInitialLoading) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: LoadingDots()),
-          );
+          return const PaymentLoadingState();
         }
 
         final showInitialError =
@@ -195,8 +132,8 @@ class _VehicleFinesPanelState extends State<VehicleFinesPanel> {
             _controller.hasError &&
             _controller.fines.isEmpty;
         if (showInitialError) {
-          return _FinesErrorCard(
-            radius: _cardRadius,
+          return PaymentErrorRetryCard(
+            borderRadius: _cardRadius,
             message: _controller.errorMessage ?? _fallbackError,
             onRetry: _loadFines,
           );
@@ -252,69 +189,6 @@ class _VehicleFinesPanelState extends State<VehicleFinesPanel> {
           ],
         );
       },
-    );
-  }
-}
-
-class _FinesErrorCard extends StatelessWidget {
-  final double radius;
-  final String message;
-  final VoidCallback onRetry;
-
-  const _FinesErrorCard({
-    required this.radius,
-    required this.message,
-    required this.onRetry,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final retryTheme = Theme.of(context).copyWith(
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 18),
-        ),
-      ),
-    );
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      decoration: BoxDecoration(
-        color: AppColors.fieldFill,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.homePrimary,
-              fontSize: 17,
-              height: 1.3,
-            ),
-          ),
-          const SizedBox(height: AppDimens.spaceS),
-          SizedBox(
-            width: 210,
-            height: AppDimens.buttonHeightCompact,
-            child: Theme(
-              data: retryTheme,
-              child: RedButton(
-                text: 'Спробувати ще раз',
-                compact: true,
-                onPressed: onRetry,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

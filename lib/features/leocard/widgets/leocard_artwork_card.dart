@@ -24,6 +24,42 @@ class LeocardArtworkCard extends StatelessWidget {
   static const _cardBlue = Color(0xFF1C43A6);
   static const _skylineMagenta = Color(0xFFA61B80);
 
+  Widget _buildTramWord({
+    required double left,
+    required double top,
+    required double width,
+    required double height,
+    required double horizontalPadding,
+    required String text,
+    required double fontSize,
+  }) {
+    return Positioned(
+      left: left,
+      top: top,
+      width: width,
+      height: height,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+            child: Text(
+              text,
+              style: TextStyle(
+                fontFamily: 'LibreFranklin',
+                fontWeight: FontWeight.w900,
+                fontSize: fontSize,
+                color: Colors.white,
+                height: 1.0,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -59,55 +95,23 @@ class LeocardArtworkCard extends StatelessWidget {
                   ),
                   CustomPaint(painter: _LeocardTramsPainter()),
                   // "ЛЕО" and "КАРТ" centered inside left and right tram frames
-                  Positioned(
+                  _buildTramWord(
                     left: w * 0.145,
                     top: h * 0.315,
                     width: w * 0.34,
                     height: h * 0.30,
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: w * 0.02),
-                          child: Text(
-                            'ЛЕО',
-                            style: TextStyle(
-                              fontFamily: 'LibreFranklin',
-                              fontWeight: FontWeight.w900,
-                              fontSize: wordFontSize,
-                              color: Colors.white,
-                              height: 1.0,
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    horizontalPadding: w * 0.02,
+                    text: 'ЛЕО',
+                    fontSize: wordFontSize,
                   ),
-                  Positioned(
+                  _buildTramWord(
                     left: w * 0.495,
                     top: h * 0.315,
                     width: w * 0.36,
                     height: h * 0.30,
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: w * 0.02),
-                          child: Text(
-                            'КАРТ',
-                            style: TextStyle(
-                              fontFamily: 'LibreFranklin',
-                              fontWeight: FontWeight.w900,
-                              fontSize: wordFontSize,
-                              color: Colors.white,
-                              height: 1.0,
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    horizontalPadding: w * 0.02,
+                    text: 'КАРТ',
+                    fontSize: wordFontSize,
                   ),
                   // Bottom-right "Персоналізований" badge flush to right edge
                   Positioned(

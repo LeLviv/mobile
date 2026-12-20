@@ -1,12 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/payment/payment_checkout_screen.dart';
-import '../../../core/payment/payment_flow_result.dart';
+import '../../../core/payment/widgets/payment_ui_components.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
-import '../../../core/widgets/app_message.dart';
-import '../../../core/widgets/loading_dots.dart';
-import '../../../core/widgets/red_button.dart';
 import '../controller/fines_controller.dart';
 import '../data/fines_repository.dart';
 import '../data/fines_repository_factory.dart';
@@ -98,6 +94,16 @@ class _FineLookupSheetState extends State<FineLookupSheet> {
     }
   }
 
+  Future<void> _refreshLookedUpFine(String fineNumber) async {
+    final refreshed = await _controller.lookupByNumber(fineNumber);
+    if (!mounted) return;
+    if (refreshed != null) {
+      setState(() => _lastFoundFine = refreshed);
+    } else if (_controller.hasError) {
+      _controller.clearError();
+    }
+  }
+
   Future<void> _handlePayFine(Fine fine) async {
     if (_isPaying ||
         _isSearching ||
@@ -109,120 +115,23 @@ class _FineLookupSheetState extends State<FineLookupSheet> {
     setState(() => _isPaying = true);
 
     try {
-      final paymentResult = await _controller.payFine(fine.id);
-      if (!mounted) return;
-
-      if (paymentResult == null) {
-        final message = _controller.errorMessage ?? _fallbackError;
-        _controller.clearError();
-        showAppMessage(
-          context,
-          message,
-          variant: AppMessageVariant.errorThreePaws,
-        );
-        return;
-      }
-
-      final flowResult = await Navigator.of(context).push<PaymentFlowResult>(
-        MaterialPageRoute(
-          builder: (_) => PaymentCheckoutScreen(
-            checkoutUrl: paymentResult.checkoutUrl,
-            title: 'Оплата штрафу',
-          ),
-        ),
+      await executeFinePaymentFlow(
+        context: context,
+        controller: _controller,
+        fine: fine,
+        isMounted: () => mounted,
+        onPollCompleted: (updated) {
+          if (updated != null) {
+            setState(() => _lastFoundFine = updated);
+          }
+        },
+        onCancelled: () => _refreshLookedUpFine(fine.fineNumber),
       );
-      if (!mounted) return;
-
-      if (flowResult == PaymentFlowResult.returned) {
-        final updated = await _controller.pollFineStatus(fine.id);
-        if (!mounted) return;
-
-        if (updated != null) {
-          setState(() => _lastFoundFine = updated);
-        }
-
-        if (updated != null && updated.status == FineStatus.paid) {
-          showAppMessage(context, 'Штраф успішно оплачено');
-        } else if (_controller.hasError) {
-          final message = _controller.errorMessage ?? _fallbackError;
-          _controller.clearError();
-          showAppMessage(
-            context,
-            message,
-            variant: AppMessageVariant.errorThreePaws,
-          );
-        } else {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: const Text(
-                  'Оплата ще обробляється. Статус оновиться незабаром',
-                  style: TextStyle(
-                    color: AppColors.homeOnPrimary,
-                    fontSize: 16,
-                  ),
-                ),
-                backgroundColor: AppColors.homePrimary,
-                behavior: SnackBarBehavior.floating,
-                duration: const Duration(seconds: 3),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-            );
-        }
-      } else {
-        final refreshed = await _controller.lookupByNumber(fine.fineNumber);
-        if (!mounted) return;
-        if (refreshed != null) {
-          setState(() => _lastFoundFine = refreshed);
-        } else if (_controller.hasError) {
-          _controller.clearError();
-        }
-      }
     } finally {
       if (mounted) {
         setState(() => _isPaying = false);
       }
     }
-  }
-
-  InputDecoration _inputDecoration({required bool hasText}) {
-    OutlineInputBorder border(Color color, double width) {
-      return OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppDimens.fieldRadiusPill),
-        borderSide: BorderSide(color: color, width: width),
-      );
-    }
-
-    return InputDecoration(
-      filled: true,
-      fillColor: AppColors.fieldFill,
-      hintText: 'введіть номер постанови/штрафу',
-      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 16),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      suffixIcon: hasText
-          ? IconButton(
-              onPressed: _isSearching || _isPaying
-                  ? null
-                  : () {
-                      _numberController.clear();
-                      setState(() {});
-                    },
-              tooltip: 'Очистити',
-              icon: const Icon(
-                Icons.close_rounded,
-                size: 20,
-                color: AppColors.hint,
-              ),
-            )
-          : null,
-      border: border(Colors.transparent, 0),
-      enabledBorder: border(Colors.transparent, 0),
-      disabledBorder: border(Colors.transparent, 0),
-      focusedBorder: border(AppColors.homePrimary, 1.6),
-    );
   }
 
   @override
@@ -253,6 +162,7 @@ class _FineLookupSheetState extends State<FineLookupSheet> {
                     _isPaying ||
                     _controller.isSubmitting ||
                     _controller.isVerifyingPayment;
+                final hasText = _numberController.text.isNotEmpty;
 
                 return SingleChildScrollView(
                   keyboardDismissBehavior:
@@ -308,34 +218,57 @@ class _FineLookupSheetState extends State<FineLookupSheet> {
                         ],
                       ),
                       const SizedBox(height: AppDimens.spaceS),
-                      TextField(
+                      PaymentPillTextField(
                         controller: _numberController,
                         enabled: !isBusy,
+                        hintText: 'введіть номер постанови/штрафу',
+                        borderRadius: AppDimens.fieldRadiusPill,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 14,
+                        ),
+                        focusedBorderWidth: 1.6,
+                        hideCounter: false,
                         textCapitalization: TextCapitalization.characters,
                         textInputAction: TextInputAction.search,
                         onChanged: (_) => setState(() {}),
                         onSubmitted: (_) => _lookup(),
-                        style: const TextStyle(
-                          color: AppColors.homeBodyText,
-                          fontSize: 17,
-                        ),
-                        decoration: _inputDecoration(
-                          hasText: _numberController.text.isNotEmpty,
-                        ),
+                        suffixIcon: hasText
+                            ? IconButton(
+                                onPressed: _isSearching || _isPaying
+                                    ? null
+                                    : () {
+                                        _numberController.clear();
+                                        setState(() {});
+                                      },
+                                tooltip: 'Очистити',
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  size: 20,
+                                  color: AppColors.hint,
+                                ),
+                              )
+                            : null,
                       ),
                       const SizedBox(height: AppDimens.spaceS),
                       Center(
-                        child: _LookupSubmitButton(
-                          isSearching: _isSearching,
+                        child: PaymentActionButton(
+                          text: 'знайти',
+                          width: 180,
+                          isLoading: _isSearching,
                           isDisabled: isBusy,
+                          fontSize: 20,
+                          elevation: 2,
+                          horizontalPadding: 24,
+                          disabledHorizontalPadding: 20,
+                          spinnerSize: 18,
                           onPressed: _lookup,
                         ),
                       ),
                       const SizedBox(height: AppDimens.spaceM),
                       if (_isSearching)
-                        const Padding(
+                        const PaymentLoadingState(
                           padding: EdgeInsets.symmetric(vertical: 20),
-                          child: Center(child: LoadingDots()),
                         )
                       else if (displayedFine != null) ...[
                         if (_controller.isVerifyingPayment) ...[
@@ -399,76 +332,6 @@ class _FineLookupSheetState extends State<FineLookupSheet> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _LookupSubmitButton extends StatelessWidget {
-  final bool isSearching;
-  final bool isDisabled;
-  final VoidCallback onPressed;
-
-  const _LookupSubmitButton({
-    required this.isSearching,
-    required this.isDisabled,
-    required this.onPressed,
-  });
-
-  static const _width = 180.0;
-
-  @override
-  Widget build(BuildContext context) {
-    if (isSearching || isDisabled) {
-      return SizedBox(
-        width: _width,
-        height: AppDimens.buttonHeight,
-        child: ElevatedButton(
-          onPressed: null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            disabledBackgroundColor: AppColors.mapApplyDisabled,
-            foregroundColor: AppColors.onPrimary,
-            disabledForegroundColor: AppColors.onPrimary,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimens.buttonRadius),
-            ),
-            textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 20),
-          ),
-          child: isSearching
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: AppColors.onPrimary,
-                  ),
-                )
-              : const Text('знайти'),
-        ),
-      );
-    }
-
-    final searchTheme = Theme.of(context).copyWith(
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          elevation: 2,
-          shadowColor: AppColors.homeShadow,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 20),
-        ),
-      ),
-    );
-
-    return SizedBox(
-      width: _width,
-      child: Theme(
-        data: searchTheme,
-        child: RedButton(text: 'знайти', onPressed: onPressed),
       ),
     );
   }

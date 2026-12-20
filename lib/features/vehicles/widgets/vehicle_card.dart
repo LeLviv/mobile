@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/payment/widgets/payment_ui_components.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../models/vehicle.dart';
@@ -76,45 +77,13 @@ class _VehicleCardState extends State<VehicleCard> {
     final formattedPlate = formatUkrainianLicensePlate(
       widget.vehicle.licensePlate,
     );
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.homeCard,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.eventsCardRadius),
-        ),
-        title: const Text(
-          'Видалити авто?',
-          style: TextStyle(color: AppColors.homePrimary, fontSize: 24),
-        ),
-        content: Text(
-          '$_displayLabel ($formattedPlate)',
-          style: const TextStyle(color: AppColors.homeBodyText, fontSize: 18),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(
-              'Скасувати',
-              style: TextStyle(color: AppColors.homeBodyText, fontSize: 18),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
-              'Видалити',
-              style: TextStyle(
-                color: AppColors.homePrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await showPaymentConfirmDialog(
+      context,
+      title: 'Видалити авто?',
+      content: '$_displayLabel ($formattedPlate)',
     );
 
-    if (confirmed == true && mounted) {
+    if (confirmed && mounted) {
       widget.onDelete?.call();
     }
   }

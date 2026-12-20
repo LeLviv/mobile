@@ -3,11 +3,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/payment/money_date_formatter.dart';
+import '../../../core/payment/widgets/payment_ui_components.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_dimens.dart';
 import '../../../core/widgets/app_message.dart';
 import '../../../core/widgets/loading_dots.dart';
-import '../../../core/widgets/red_button.dart';
 import '../controller/leocard_controller.dart';
 import '../data/leocard_repository.dart';
 import '../data/leocard_repository_factory.dart';
@@ -227,9 +226,21 @@ class _LeocardSectionState extends State<LeocardSection> {
         }
 
         if (isInitialError) {
-          return _LeocardErrorCard(
+          return PaymentErrorRetryCard(
             message: _controller.errorMessage ?? _fallbackError,
             onRetry: () => _loadCards(),
+            backgroundColor: AppColors.homeCard,
+            borderRadius: 24,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            messageFontSize: 16.5,
+            messageHeight: 1.25,
+            spacing: 12,
+            buttonWidth: null,
+            compactButton: true,
+            buttonFontSize: 17,
+            buttonElevation: 2,
+            buttonShadowColor: AppColors.homeShadow,
+            buttonHorizontalPadding: 20,
           );
         }
 
@@ -396,64 +407,6 @@ class _LeocardEmptyPill extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _LeocardErrorCard extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-
-  const _LeocardErrorCard({required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    final retryTheme = Theme.of(context).copyWith(
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          elevation: 2,
-          shadowColor: AppColors.homeShadow,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 17),
-        ),
-      ),
-    );
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      decoration: BoxDecoration(
-        color: AppColors.homeCard,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.homePrimary,
-              fontSize: 16.5,
-              height: 1.25,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: AppDimens.buttonHeightCompact,
-            child: Theme(
-              data: retryTheme,
-              child: RedButton(
-                text: 'Спробувати ще раз',
-                compact: true,
-                onPressed: onRetry,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -766,25 +719,13 @@ class TransportMyCarsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buttonTheme = Theme.of(context).copyWith(
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          elevation: 3,
-          shadowColor: AppColors.mapShadow,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 19),
-        ),
-      ),
-    );
-
-    return SizedBox(
+    return PaymentActionButton(
+      text: 'мої авто',
       height: 42,
-      child: Theme(
-        data: buttonTheme,
-        child: RedButton(text: 'мої авто', onPressed: onPressed),
-      ),
+      fontSize: 19,
+      elevation: 3,
+      shadowColor: AppColors.mapShadow,
+      onPressed: onPressed,
     );
   }
 }

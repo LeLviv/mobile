@@ -1,10 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/payment/money_date_formatter.dart';
+import '../../../core/payment/widgets/payment_ui_components.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
-import '../../../core/widgets/red_button.dart';
+import '../controller/fines_controller.dart';
 import '../models/fine.dart';
+import '../models/fine_payment_result.dart';
+
+typedef FinePaymentVerifyingBanner = PaymentVerifyingBanner;
+
+/// Shared fine checkout & status verification flow used by [VehicleFinesPanel]
+/// and [FineLookupSheet].
+Future<void> executeFinePaymentFlow({
+  required BuildContext context,
+  required FinesController controller,
+  required Fine fine,
+  required bool Function() isMounted,
+  required Future<void> Function() onCancelled,
+  ValueChanged<Fine?>? onPollCompleted,
+}) {
+  return runPaymentCheckoutFlow<FinePaymentResult, Fine?>(
+    context: context,
+    isMounted: isMounted,
+    initiatePayment: () => controller.payFine(fine.id),
+    checkoutUrlOf: (result) => result.checkoutUrl,
+    checkoutTitle: 'Оплата штрафу',
+    verifyPayment: (_) => controller.pollFineStatus(fine.id),
+    onPollCompleted: onPollCompleted,
+    isPaymentConfirmed: (updated) =>
+        updated != null && updated.status == FineStatus.paid,
+    hasError: () => controller.hasError,
+    getErrorMessage: () => controller.errorMessage,
+    clearError: controller.clearError,
+    confirmedMessage: 'Штраф успішно оплачено',
+    onCancelled: onCancelled,
+  );
+}
 
 /// Formats a [DateTime] into `dd.MM.yyyy` in local time.
 String formatFineDate(DateTime date) {
@@ -210,11 +242,18 @@ class FineCardItem extends StatelessWidget {
               ),
               if (isUnpaid) ...[
                 const SizedBox(width: 12),
-                _FinePayButton(
+                PaymentActionButton(
+                  text: 'сплатити',
                   width: _payButtonWidth,
-                  isPaying: isPaying,
+                  isLoading: isPaying,
                   isDisabled: isBusy || onPay == null,
-                  onPay: onPay,
+                  fontSize: 21,
+                  elevation: 0,
+                  shadowColor: null,
+                  horizontalPadding: 18,
+                  disabledHorizontalPadding: 16,
+                  spinnerSize: 18,
+                  onPressed: onPay,
                 ),
               ],
             ],
@@ -278,118 +317,6 @@ class _FineStatusChip extends StatelessWidget {
           fontWeight: FontWeight.w600,
           height: 1.15,
         ),
-      ),
-    );
-  }
-}
-
-class _FinePayButton extends StatelessWidget {
-  final double width;
-  final bool isPaying;
-  final bool isDisabled;
-  final VoidCallback? onPay;
-
-  const _FinePayButton({
-    required this.width,
-    required this.isPaying,
-    required this.isDisabled,
-    required this.onPay,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (isPaying || isDisabled) {
-      return SizedBox(
-        width: width,
-        height: AppDimens.buttonHeight,
-        child: ElevatedButton(
-          onPressed: null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            disabledBackgroundColor: AppColors.mapApplyDisabled,
-            foregroundColor: AppColors.onPrimary,
-            disabledForegroundColor: AppColors.onPrimary,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimens.buttonRadius),
-            ),
-            textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 21),
-          ),
-          child: isPaying
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: AppColors.onPrimary,
-                  ),
-                )
-              : const Text('сплатити'),
-        ),
-      );
-    }
-
-    final payTheme = Theme.of(context).copyWith(
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
-          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 21),
-        ),
-      ),
-    );
-
-    return SizedBox(
-      width: width,
-      child: Theme(
-        data: payTheme,
-        child: RedButton(text: 'сплатити', onPressed: onPay!),
-      ),
-    );
-  }
-}
-
-/// Compact inline indicator displayed while polling backend payment status.
-class FinePaymentVerifyingBanner extends StatelessWidget {
-  const FinePaymentVerifyingBanner({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.fieldFill,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.homePrimary.withValues(alpha: 0.35),
-          width: 1.2,
-        ),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.homePrimary,
-            ),
-          ),
-          SizedBox(width: 10),
-          Text(
-            'Перевіряємо оплату...',
-            style: TextStyle(
-              color: AppColors.homePrimary,
-              fontSize: 16,
-              height: 1.15,
-            ),
-          ),
-        ],
       ),
     );
   }

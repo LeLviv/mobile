@@ -2,17 +2,16 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/payment/money_date_formatter.dart';
-import '../../core/payment/payment_checkout_screen.dart';
-import '../../core/payment/payment_flow_result.dart';
+import '../../core/payment/widgets/payment_ui_components.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_message.dart';
-import '../../core/widgets/red_button.dart';
 import 'controller/leocard_controller.dart';
 import 'data/leocard_repository.dart';
 import 'data/leocard_repository_factory.dart';
 import 'models/leocard.dart';
+import 'models/leocard_topup_result.dart';
 
 class LeocardTopupPage extends StatefulWidget {
   final Leocard card;
@@ -34,8 +33,6 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
   static const _fallbackError = "Помилка з'єднання. Спробуйте ще раз";
   static const _invalidAmountMessage =
       'Сума поповнення має бути від 1 до 10 000 грн';
-  static const _containerRadius = 24.0;
-  static const _fieldRadius = 22.0;
 
   late final LeocardController _controller;
   late final bool _ownsController;
@@ -118,69 +115,17 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
     showAppMessage(context, message, variant: AppMessageVariant.errorThreePaws);
   }
 
-  void _showProcessingSnackBar() {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Оплата ще обробляється. Баланс оновиться незабаром',
-            style: TextStyle(color: AppColors.homeOnPrimary, fontSize: 16),
-          ),
-          backgroundColor: AppColors.homePrimary,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      );
-  }
-
   Future<void> _confirmAndDelete() async {
     if (_controller.isSubmitting || _controller.isVerifyingPayment) return;
 
     final currentCard = _resolveCurrentCard();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.homeCard,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.eventsCardRadius),
-        ),
-        title: const Text(
-          'Видалити картку ЛеоКарт?',
-          style: TextStyle(color: AppColors.homePrimary, fontSize: 24),
-        ),
-        content: Text(
-          'Номер: ${currentCard.cardNumber}',
-          style: const TextStyle(color: AppColors.homeBodyText, fontSize: 18),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(
-              'Скасувати',
-              style: TextStyle(color: AppColors.homeBodyText, fontSize: 18),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
-              'Видалити',
-              style: TextStyle(
-                color: AppColors.homePrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await showPaymentConfirmDialog(
+      context,
+      title: 'Видалити картку ЛеоКарт?',
+      content: 'Номер: ${currentCard.cardNumber}',
     );
 
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     final deleted = await _controller.deleteCard(currentCard.id);
     if (!mounted) return;
@@ -192,6 +137,21 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
       final message = _controller.errorMessage ?? _fallbackError;
       _controller.clearError();
       _showError(message);
+    }
+  }
+
+  Future<void> _refreshAfterCancelledTopup(int previousBalanceKopiyok) async {
+    await _controller.loadCards();
+    if (!mounted) return;
+
+    if (_controller.hasError) {
+      _controller.clearError();
+    }
+    _syncLatestCard();
+    if (_latestCard.balanceKopiyok != previousBalanceKopiyok) {
+      _didChange = true;
+      _amountController.clear();
+      setState(() {});
     }
   }
 
@@ -209,106 +169,37 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
     final currentCard = _resolveCurrentCard();
     final previousBalanceKopiyok = currentCard.balanceKopiyok;
 
-    final result = await _controller.initiateTopup(
-      currentCard.id,
-      amountKopiyok,
-    );
-    if (!mounted) return;
-
-    if (result == null) {
-      final message = _controller.errorMessage ?? _fallbackError;
-      _controller.clearError();
-      _showError(message);
-      return;
-    }
-
-    final flowResult = await Navigator.of(context).push<PaymentFlowResult>(
-      MaterialPageRoute(
-        builder: (_) => PaymentCheckoutScreen(
-          checkoutUrl: result.checkoutUrl,
-          title: 'Поповнення ЛеоКарт',
-        ),
-      ),
-    );
-    if (!mounted) return;
-
-    if (flowResult == PaymentFlowResult.returned) {
-      final updated = await _controller.pollBalanceAfterTopup(
+    await runPaymentCheckoutFlow<LeocardTopupResult, bool>(
+      context: context,
+      isMounted: () => mounted,
+      initiatePayment: () =>
+          _controller.initiateTopup(currentCard.id, amountKopiyok),
+      checkoutUrlOf: (result) => result.checkoutUrl,
+      checkoutTitle: 'Поповнення ЛеоКарт',
+      verifyPayment: (_) => _controller.pollBalanceAfterTopup(
         currentCard.id,
         previousBalanceKopiyok,
-      );
-      if (!mounted) return;
-
-      _syncLatestCard();
-      final balanceIncreased =
-          updated || _latestCard.balanceKopiyok > previousBalanceKopiyok;
-
-      if (balanceIncreased) {
+      ),
+      onPollCompleted: (_) => _syncLatestCard(),
+      isPaymentConfirmed: (updated) =>
+          updated || _latestCard.balanceKopiyok > previousBalanceKopiyok,
+      hasError: () => _controller.hasError,
+      getErrorMessage: () => _controller.errorMessage,
+      clearError: _controller.clearError,
+      confirmedMessage: 'Баланс успішно поповнено',
+      processingMessage: 'Оплата ще обробляється. Баланс оновиться незабаром',
+      onConfirmed: () {
         _didChange = true;
         _amountController.clear();
         setState(() {});
-        showAppMessage(context, 'Баланс успішно поповнено');
-      } else if (_controller.hasError) {
-        final message = _controller.errorMessage ?? _fallbackError;
-        _controller.clearError();
-        _showError(message);
-      } else {
-        _didChange = true;
-        _showProcessingSnackBar();
-      }
-    } else {
-      await _controller.loadCards();
-      if (!mounted) return;
-
-      if (_controller.hasError) {
-        _controller.clearError();
-      }
-      _syncLatestCard();
-      if (_latestCard.balanceKopiyok != previousBalanceKopiyok) {
-        _didChange = true;
-        _amountController.clear();
-        setState(() {});
-      }
-    }
-  }
-
-  InputDecoration _pillDecoration(String hint) {
-    OutlineInputBorder border(Color color, double width) {
-      return OutlineInputBorder(
-        borderRadius: BorderRadius.circular(_fieldRadius),
-        borderSide: BorderSide(color: color, width: width),
-      );
-    }
-
-    return InputDecoration(
-      filled: true,
-      fillColor: AppColors.homeCard,
-      hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 16),
-      counterText: '',
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-      border: border(Colors.transparent, 0),
-      enabledBorder: border(Colors.transparent, 0),
-      disabledBorder: border(Colors.transparent, 0),
-      focusedBorder: border(AppColors.homePrimary, 1.8),
+      },
+      onProcessing: () => _didChange = true,
+      onCancelled: () => _refreshAfterCancelledTopup(previousBalanceKopiyok),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final buttonTheme = Theme.of(context).copyWith(
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
-          elevation: 4,
-          shadowColor: AppColors.homeShadow,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 19),
-        ),
-      ),
-    );
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -408,92 +299,42 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
                           ),
                           const SizedBox(height: 36),
                           if (_controller.isVerifyingPayment) ...[
-                            const _PaymentVerifyingBanner(),
+                            const PaymentVerifyingBanner(
+                              backgroundColor: AppColors.homeCard,
+                            ),
                             const SizedBox(height: AppDimens.spaceM),
                           ] else
                             const SizedBox(height: 16),
-                          Container(
-                            width: double.infinity,
+                          WarmOrangeFormCard(
                             padding: const EdgeInsets.fromLTRB(16, 22, 16, 20),
-                            decoration: BoxDecoration(
-                              color: AppColors.homeSun,
-                              borderRadius: BorderRadius.circular(
-                                _containerRadius,
-                              ),
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TextField(
-                                  controller: _amountController,
-                                  enabled: !isBusy,
-                                  maxLength: 10,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
-                                  textInputAction: TextInputAction.done,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'[\d.,]'),
+                            submitText: 'поповнити',
+                            submitWidth: 214,
+                            submitSpacing: 18,
+                            isSubmitting: isBusy,
+                            onSubmit: _handleTopup,
+                            children: [
+                              PaymentPillTextField(
+                                controller: _amountController,
+                                enabled: !isBusy,
+                                hintText: 'введіть суму поповнення (грн)',
+                                fillColor: AppColors.homeCard,
+                                maxLength: 10,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
                                     ),
-                                  ],
-                                  onTapOutside: (_) =>
-                                      FocusScope.of(context).unfocus(),
-                                  onSubmitted: (_) {
-                                    if (!isBusy) _handleTopup();
-                                  },
-                                  style: const TextStyle(
-                                    color: AppColors.homeBodyText,
-                                    fontSize: 17,
+                                textInputAction: TextInputAction.done,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp(r'[\d.,]'),
                                   ),
-                                  decoration: _pillDecoration(
-                                    'введіть суму поповнення (грн)',
-                                  ),
-                                ),
-                                const SizedBox(height: 18),
-                                Center(
-                                  child: SizedBox(
-                                    width: 214,
-                                    height: AppDimens.buttonHeight,
-                                    child: isBusy
-                                        ? ElevatedButton(
-                                            onPressed: null,
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor:
-                                                  AppColors.primary,
-                                              disabledBackgroundColor:
-                                                  AppColors.mapApplyDisabled,
-                                              foregroundColor:
-                                                  AppColors.onPrimary,
-                                              padding: EdgeInsets.zero,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      AppDimens.buttonRadius,
-                                                    ),
-                                              ),
-                                            ),
-                                            child: const SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2.2,
-                                                color: AppColors.onPrimary,
-                                              ),
-                                            ),
-                                          )
-                                        : Theme(
-                                            data: buttonTheme,
-                                            child: RedButton(
-                                              text: 'поповнити',
-                                              onPressed: _handleTopup,
-                                            ),
-                                          ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                                ],
+                                unfocusOnTapOutside: true,
+                                onSubmitted: (_) {
+                                  if (!isBusy) _handleTopup();
+                                },
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -504,48 +345,6 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
             },
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PaymentVerifyingBanner extends StatelessWidget {
-  const _PaymentVerifyingBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.homeCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.homePrimary.withValues(alpha: 0.35),
-          width: 1.2,
-        ),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.homePrimary,
-            ),
-          ),
-          SizedBox(width: 10),
-          Text(
-            'Перевіряємо оплату...',
-            style: TextStyle(
-              color: AppColors.homePrimary,
-              fontSize: 16,
-              height: 1.15,
-            ),
-          ),
-        ],
       ),
     );
   }
