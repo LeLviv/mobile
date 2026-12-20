@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants/app_strings.dart';
 import '../../core/network/surveys_service.dart';
 import '../../core/storage/token_storage.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_message.dart';
 import 'widgets/form_page_scaffold.dart';
 
 class SurveysScreen extends StatefulWidget {
@@ -35,7 +37,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
     if (token == null || token.isEmpty) {
       setState(() {
         _isLoading = false;
-        _error = 'Потрібна авторизація';
+        _error = AppStrings.authRequired;
       });
       return;
     }
@@ -54,8 +56,11 @@ class _SurveysScreenState extends State<SurveysScreen> {
     final token = await TokenStorage().read();
     if (!mounted) return;
     if (token == null || token.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Потрібна авторизація')));
+      showAppMessage(
+        context,
+        AppStrings.authRequired,
+        variant: AppMessageVariant.errorThreePaws,
+      );
       return;
     }
 
@@ -69,19 +74,20 @@ class _SurveysScreenState extends State<SurveysScreen> {
     setState(() => _votingSurveyId = null);
 
     if (result.success) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Голос зараховано')));
+      await showAppMessage(context, AppStrings.surveyVoteSuccess);
       await _loadSurveys();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? 'Помилка голосування')),
+      showAppMessage(
+        context,
+        result.error ?? AppStrings.surveyVoteError,
+        variant: AppMessageVariant.errorThreePaws,
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return FormPageScaffold(title: 'Опитування', child: _buildBody());
+    return FormPageScaffold(title: AppStrings.surveysTitle, child: _buildBody());
   }
 
   Widget _buildBody() {
@@ -108,7 +114,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
                 backgroundColor: AppColors.homePrimary,
                 foregroundColor: AppColors.homeOnPrimary,
               ),
-              child: const Text('Спробувати знову'),
+              child: const Text(AppStrings.retry),
             ),
           ],
         ),
@@ -118,7 +124,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
     if (_surveys.isEmpty) {
       return const Center(
         child: Text(
-          'Наразі активних опитувань немає',
+          AppStrings.surveysEmpty,
           style: TextStyle(color: Colors.black54, fontSize: 15),
         ),
       );
