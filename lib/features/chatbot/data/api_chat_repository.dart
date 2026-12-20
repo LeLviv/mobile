@@ -38,16 +38,19 @@ class ApiChatRepository implements ChatRepository {
   Future<ChatMessage> sendMessage({
     required String text,
     required List<ChatMessage> history,
+    DateTime? time,
   }) async {
     final query = text.length > maxQueryLength
         ? text.substring(0, maxQueryLength)
         : text;
 
+    final requestTime = (time ?? DateTime.now()).toIso8601String();
+
     final res = await _client
         .post(
-          ApiEndpoints.aiChat,
+          ApiEndpoints.aiPlan,
           headers: await _headers(),
-          body: jsonEncode({'query': query}),
+          body: jsonEncode({'time': requestTime, 'query': query}),
         )
         .timeout(_timeout);
 
