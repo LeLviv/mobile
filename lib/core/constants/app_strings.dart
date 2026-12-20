@@ -74,6 +74,19 @@ abstract final class AppStrings {
   static const String complaintDescriptionLabel = 'опис проблеми*';
   static const String complaintHint = 'Почніть вводити текст тут';
   static const String complaintSubmitButton = 'надіслати скаргу';
+  static const String complaintPhotoPickError = 'Не вдалося вибрати фото';
+  static const String complaintFillFieldsError =
+      'Будь ласка, заповніть тему та опис скарги';
+  static const String authRequired = 'Потрібна авторизація';
+  static const String complaintSubmitSuccess = 'Скаргу надіслано';
+  static const String complaintSubmitError = 'Не вдалося надіслати скаргу';
+  static const String complaintLocationLabel = 'Локація';
+  static const String complaintLocationHint = 'Вкажіть адресу або місце';
+  static const String complaintLocationPrefix = 'Локація: ';
+  static const String surveysTitle = 'Опитування';
+  static const String surveyVoteSuccess = 'Голос зараховано';
+  static const String surveyVoteError = 'Помилка голосування';
+  static const String surveysEmpty = 'Наразі активних опитувань немає';
   static const String loadError = 'Не вдалося завантажити дані';
   static const String retry = 'Спробувати ще раз';
 
