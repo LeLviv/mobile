@@ -11,6 +11,7 @@ import '../../core/network/complaints_service.dart';
 import '../../core/storage/token_storage.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
+import '../../core/widgets/app_message.dart';
 import 'widgets/form_page_scaffold.dart';
 
 class ComplaintScreen extends StatefulWidget {
@@ -47,9 +48,11 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
       setState(() => _attachments.add(File(picked.path)));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      showAppMessage(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Не вдалося вибрати фото')));
+        AppStrings.complaintPhotoPickError,
+        variant: AppMessageVariant.errorThreePaws,
+      );
     }
   }
 
@@ -60,24 +63,24 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.homeCard,
         title: const Text(
-          'Локація',
+          AppStrings.complaintLocationLabel,
           style: TextStyle(color: AppColors.homePrimary),
         ),
         content: TextField(
           controller: controller,
           decoration: const InputDecoration(
-            hintText: 'Вкажіть адресу або місце',
+            hintText: AppStrings.complaintLocationHint,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Скасувати'),
+            child: const Text(AppStrings.eventsCancel),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Зберегти'),
+            child: const Text(AppStrings.save),
           ),
         ],
       ),
@@ -94,10 +97,10 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
     final topic = _topicController.text.trim();
     final description = _descriptionController.text.trim();
     if (topic.isEmpty || description.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Будь ласка, заповніть тему та опис скарги'),
-        ),
+      showAppMessage(
+        context,
+        AppStrings.complaintFillFieldsError,
+        variant: AppMessageVariant.errorThreePaws,
       );
       return;
     }
@@ -105,15 +108,19 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
     final token = await TokenStorage().read();
     if (!mounted) return;
     if (token == null || token.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Потрібна авторизація')));
+      showAppMessage(
+        context,
+        AppStrings.authRequired,
+        variant: AppMessageVariant.errorThreePaws,
+      );
       return;
     }
 
     final parts = <String>[
       if (topic.isNotEmpty) topic,
       if (description.isNotEmpty) description,
-      if (_location != null && _location!.isNotEmpty) 'Локація: $_location',
+      if (_location != null && _location!.isNotEmpty)
+        '${AppStrings.complaintLocationPrefix}$_location',
     ];
 
     setState(() => _isSubmitting = true);
@@ -128,12 +135,13 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
     setState(() => _isSubmitting = false);
 
     if (result.success) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Скаргу надіслано')));
-      Navigator.pop(context, true);
+      await showAppMessage(context, AppStrings.complaintSubmitSuccess);
+      if (mounted) Navigator.pop(context, true);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? 'Не вдалося надіслати скаргу')),
+      showAppMessage(
+        context,
+        result.error ?? AppStrings.complaintSubmitError,
+        variant: AppMessageVariant.errorThreePaws,
       );
     }
   }
