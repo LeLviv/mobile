@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import '../widgets/app_message.dart';
 
 import '../../features/splash/splash_screen.dart';
 import '../config/app_config.dart';
@@ -87,8 +88,10 @@ class _DevMenuSheetState extends State<_DevMenuSheet> {
 
   void _showSnack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+    showAppMessage(
+      context,
+      message,
+      duration: const Duration(seconds: 2),
     );
   }
 
