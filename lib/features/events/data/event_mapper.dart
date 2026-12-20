@@ -11,6 +11,7 @@ class EventMapper {
     }
     final end = DateTime.tryParse('${json['eventEnd']}') ?? start;
     final thumbnail = json['thumbnailUrl'];
+    final category = json['category'];
 
     return Event(
       id: id.toString(),
@@ -21,6 +22,9 @@ class EventMapper {
       end: end,
       description: (json['description'] as String?) ?? '',
       location: json['location'] as String?,
+      category: category is String && category.trim().isNotEmpty
+          ? category
+          : null,
       price: (json['price'] as num?) ?? 0,
       imageUrl: thumbnail is String && thumbnail.isNotEmpty ? thumbnail : null,
     );
