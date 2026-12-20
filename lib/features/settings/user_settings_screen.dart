@@ -442,15 +442,9 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                             ),
                           ),
                           SizedBox(height: s.w(0.07)),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              AppStrings.settingsNotifications,
-                              style: TextStyle(
-                                fontSize: s.font(0.065),
-                                color: AppColors.loginAccent,
-                              ),
-                            ),
+                          _SectionTitle(
+                            text: AppStrings.settingsNotifications,
+                            fontScale: s,
                           ),
                           SizedBox(height: s.w(0.025)),
                           _Card(
@@ -486,15 +480,9 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                             ),
                           ),
                           SizedBox(height: s.w(0.07)),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              AppStrings.settingsAppSettings,
-                              style: TextStyle(
-                                fontSize: s.font(0.065),
-                                color: AppColors.loginAccent,
-                              ),
-                            ),
+                          _SectionTitle(
+                            text: AppStrings.settingsAppSettings,
+                            fontScale: s,
                           ),
                           SizedBox(height: s.w(0.025)),
                           _Card(
@@ -597,6 +585,27 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String text;
+  final AppScale fontScale;
+
+  const _SectionTitle({required this.text, required this.fontScale});
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: fontScale.font(0.065),
+          color: AppColors.loginAccent,
+        ),
+      ),
     );
   }
 }
