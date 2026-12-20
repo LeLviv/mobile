@@ -154,10 +154,8 @@ abstract final class AppStrings {
   static String get formsHistoryFilterSurveys => _t('Опитування', 'Surveys');
   static String get formsHistoryEmpty =>
       _t('Тут поки немає записів', 'No entries yet');
-  static String get formsHistoryAuthRequired => _t(
-    'Увійдіть, щоб переглянути історію',
-    'Please sign in to view history',
-  );
+  static String get formsHistoryAuthRequired =>
+      _t('Увійдіть, щоб переглянути історію', 'Please sign in to view history');
   static String get formsHistoryStatusInReview =>
       _t('розглядається', 'in review');
   static String get formsHistoryStatusCompleted => _t('виконано', 'completed');
