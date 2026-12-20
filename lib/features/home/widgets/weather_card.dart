@@ -23,82 +23,153 @@ class WeatherCard extends StatelessWidget {
     required this.onDetailsTap,
   });
 
+  static const double _cardWidthFraction = 0.43;
+  static const double _minCardSize = 124;
+  static const double _textGapFraction = 0.055;
+  static const double _minTextGap = 14;
+  static const double _titleBaseScale = 0.9;
+
+  static const double _adviceFontSize = 17;
+  static const double _adviceHeight = 1.15;
+  static const double _titleToAdvice = 4;
+  static const double _textTop = 8;
+  static const double _textRight = 0;
+  static const Alignment _titleAlign = Alignment.centerLeft;
+  static const TextAlign _adviceAlign = TextAlign.left;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final cardSize = (maxWidth * _cardWidthFraction).clamp(
+          _minCardSize,
+          AppDimens.homeWeatherCardSize,
+        );
+        final textGap = (maxWidth * _textGapFraction).clamp(
+          _minTextGap,
+          AppDimens.homeWeatherTextGap,
+        );
+        final scale = cardSize / AppDimens.homeWeatherCardSize;
+
+        final baseTempSize = AppTextStyles.homeTemperature.fontSize ?? 96;
+        final baseDegreeSize = AppTextStyles.homeDegree.fontSize ?? 50;
+        final baseTitleSize = AppTextStyles.homeWeatherTitle.fontSize ?? 34;
+
+        return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: AppDimens.homeWeatherCardSize,
-              height: AppDimens.homeWeatherCardSize,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: AppColors.homePrimary,
-                borderRadius: BorderRadius.circular(AppDimens.homeCardRadius),
-              ),
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: SvgPicture.asset(imageAsset, fit: BoxFit.contain),
-                  ),
-                  Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Transform.translate(
-                          offset: const Offset(
-                            AppDimens.homeTemperatureOffsetX,
-                            AppDimens.homeTemperatureOffsetY,
-                          ),
-                          child: Text(
-                            '$temperature',
-                            style: AppTextStyles.homeTemperature,
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.only(
-                            top: AppDimens.homeDegreeTop,
-                            left: AppDimens.homeDegreeLeft,
-                          ),
-                          child: Text('°', style: AppTextStyles.homeDegree),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (FeatureFlags.showWeatherDetails) ...[
-              const SizedBox(height: AppDimens.homeWeatherButtonGap),
-              _DetailsButton(onPressed: onDetailsTap),
-            ],
-          ],
-        ),
-        const SizedBox(width: AppDimens.homeWeatherTextGap),
-        Expanded(
-          child: SizedBox(
-            height: AppDimens.homeWeatherCardSize,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Transform.scale(
-                  scaleX: 0.9,
-                  scaleY: 0.8,
-                  alignment: Alignment.centerLeft,
-                  child: Text(title, style: AppTextStyles.homeWeatherTitle),
+                Container(
+                  width: cardSize,
+                  height: cardSize,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: AppColors.homePrimary,
+                    borderRadius: BorderRadius.circular(
+                      AppDimens.homeCardRadius * scale,
+                    ),
+                  ),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: SvgPicture.asset(
+                          imageAsset,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(8 * scale),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Transform.translate(
+                                  offset: Offset(
+                                    AppDimens.homeTemperatureOffsetX * scale,
+                                    AppDimens.homeTemperatureOffsetY * scale,
+                                  ),
+                                  child: Text(
+                                    '$temperature',
+                                    style: AppTextStyles.homeTemperature
+                                        .copyWith(
+                                          fontSize: baseTempSize * scale,
+                                        ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    top: AppDimens.homeDegreeTop * scale,
+                                    left: AppDimens.homeDegreeLeft * scale,
+                                  ),
+                                  child: Text(
+                                    '°',
+                                    style: AppTextStyles.homeDegree.copyWith(
+                                      fontSize: baseDegreeSize * scale,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Text(advice, style: AppTextStyles.homeWeatherAdvice),
+                if (FeatureFlags.showWeatherDetails) ...[
+                  const SizedBox(height: AppDimens.homeWeatherButtonGap),
+                  _DetailsButton(onPressed: onDetailsTap),
+                ],
               ],
             ),
-          ),
-        ),
-      ],
+            SizedBox(width: textGap),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  top: _textTop,
+                  right: _textRight,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: _titleAlign,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: AppTextStyles.homeWeatherTitle.copyWith(
+                            fontSize: baseTitleSize * _titleBaseScale * scale,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: _titleToAdvice),
+                    Text(
+                      advice,
+                      textAlign: _adviceAlign,
+                      style: AppTextStyles.homeWeatherAdvice.copyWith(
+                        fontSize: _adviceFontSize,
+                        height: _adviceHeight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -106,45 +177,31 @@ class WeatherCard extends StatelessWidget {
 class _DetailsButton extends StatefulWidget {
   final VoidCallback onPressed;
 
-  final bool toggle;
-
-  // ignore: unused_element_parameter
-  const _DetailsButton({required this.onPressed, this.toggle = true});
+  const _DetailsButton({required this.onPressed});
 
   @override
   State<_DetailsButton> createState() => _DetailsButtonState();
 }
 
 class _DetailsButtonState extends State<_DetailsButton> {
-  bool _pressed = false;
   bool _active = false;
 
-  void _setPressed(bool value) {
-    if (widget.toggle) return;
-    if (_pressed != value) setState(() => _pressed = value);
-  }
-
   void _handleTap() {
-    if (widget.toggle) setState(() => _active = !_active);
+    setState(() => _active = !_active);
     widget.onPressed();
   }
 
   @override
   Widget build(BuildContext context) {
-    final highlighted = widget.toggle ? _active : _pressed;
-
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => _setPressed(true),
-      onTapUp: (_) => _setPressed(false),
-      onTapCancel: () => _setPressed(false),
       onTap: _handleTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 100),
         height: AppDimens.buttonHeightCompact,
         padding: const EdgeInsets.symmetric(horizontal: 24),
         decoration: BoxDecoration(
-          color: highlighted ? AppColors.homeBackground : AppColors.homePrimary,
+          color: _active ? AppColors.homeBackground : AppColors.homePrimary,
           borderRadius: BorderRadius.circular(
             AppDimens.homeDetailsButtonRadius,
           ),
@@ -165,9 +222,7 @@ class _DetailsButtonState extends State<_DetailsButton> {
           child: Text(
             AppStrings.weatherDetails,
             style: AppTextStyles.homeButton.copyWith(
-              color: highlighted
-                  ? AppColors.homePrimary
-                  : AppColors.homeOnPrimary,
+              color: _active ? AppColors.homePrimary : AppColors.homeOnPrimary,
             ),
           ),
         ),
