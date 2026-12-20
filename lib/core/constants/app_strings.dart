@@ -148,6 +148,23 @@ abstract final class AppStrings {
   // Forms
   static String get formsHistoryButton =>
       _t('переглянути історію форм', 'view submission history');
+  static String get formsHistoryTitle => _t('Історія форм', 'Forms history');
+  static String get formsHistoryFilterAll => _t('Усі', 'All');
+  static String get formsHistoryFilterComplaints => _t('Скарги', 'Complaints');
+  static String get formsHistoryFilterSurveys => _t('Опитування', 'Surveys');
+  static String get formsHistoryEmpty =>
+      _t('Тут поки немає записів', 'No entries yet');
+  static String get formsHistoryAuthRequired =>
+      _t('Увійдіть, щоб переглянути історію', 'Please sign in to view history');
+  static String get formsHistoryStatusInReview =>
+      _t('розглядається', 'in review');
+  static String get formsHistoryStatusCompleted => _t('виконано', 'completed');
+  static String get formsHistoryStatusReturned => _t('повернуто', 'returned');
+  static String get surveyVotedBadge => _t('Пройдено', 'Voted');
+  static String get surveyAlreadyVoted => _t(
+    'Ви вже проголосували в цьому опитуванні',
+    'You have already voted in this survey',
+  );
   static String get formsComplaintsTitle => _t('скарги', 'complaints');
   static String get formsComplaintsDescription => _t(
     'Помітили проблему в місті? Розкажіть нам. Ми передамо звернення відповідним службам і допоможемо швидше її вирішити',

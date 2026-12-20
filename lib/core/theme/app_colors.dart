@@ -54,4 +54,8 @@ abstract final class AppColors {
   static const mapShadowLight = Color(0x1F000000);
   static const mapOverlaySurface = Color(0xF2FFFFFF);
   static const mapDivider = Color(0x1FD64027);
+
+  static const statusInReview = Color(0xFFF5C518);
+  static const statusCompleted = Color(0xFF2ECC71);
+  static const statusReturned = Color(0xFFE74C3C);
 }
