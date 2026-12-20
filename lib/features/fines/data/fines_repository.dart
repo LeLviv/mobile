@@ -6,11 +6,7 @@ class FinesException implements Exception {
   final int? statusCode;
   final String? rawMessage;
 
-  const FinesException(
-    this.message, {
-    this.statusCode,
-    this.rawMessage,
-  });
+  const FinesException(this.message, {this.statusCode, this.rawMessage});
 
   @override
   String toString() =>

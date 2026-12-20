@@ -19,11 +19,7 @@ class VehicleFinesPanel extends StatefulWidget {
   final Vehicle vehicle;
   final FinesRepository? repository;
 
-  const VehicleFinesPanel({
-    super.key,
-    required this.vehicle,
-    this.repository,
-  });
+  const VehicleFinesPanel({super.key, required this.vehicle, this.repository});
 
   @override
   State<VehicleFinesPanel> createState() => _VehicleFinesPanelState();
@@ -40,9 +36,7 @@ class _VehicleFinesPanelState extends State<VehicleFinesPanel> {
   @override
   void initState() {
     super.initState();
-    _controller = FinesController(
-      widget.repository ?? createFinesRepository(),
-    );
+    _controller = FinesController(widget.repository ?? createFinesRepository());
     _loadFines();
   }
 
@@ -172,9 +166,8 @@ class _VehicleFinesPanelState extends State<VehicleFinesPanel> {
   List<Fine> _sortedFines(List<Fine> source) {
     final sorted = List<Fine>.from(source);
     sorted.sort((a, b) {
-      final statusCmp = _statusSortOrder(
-        a.status,
-      ).compareTo(_statusSortOrder(b.status));
+      final statusCmp = _statusSortOrder(a.status)
+          .compareTo(_statusSortOrder(b.status));
       if (statusCmp != 0) return statusCmp;
       return b.issuedAt.compareTo(a.issuedAt);
     });
@@ -283,10 +276,7 @@ class _FinesErrorCard extends StatelessWidget {
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 18,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 18),
         ),
       ),
     );

@@ -179,20 +179,14 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
           ),
           title: Text(
             widget.title,
-            style: const TextStyle(
-              color: AppColors.homePrimary,
-              fontSize: 22,
-            ),
+            style: const TextStyle(color: AppColors.homePrimary, fontSize: 22),
           ),
           actions: [
             TextButton(
               onPressed: () => _finish(PaymentFlowResult.returned),
               child: const Text(
                 'Готово',
-                style: TextStyle(
-                  color: AppColors.homePrimary,
-                  fontSize: 18,
-                ),
+                style: TextStyle(color: AppColors.homePrimary, fontSize: 18),
               ),
             ),
           ],

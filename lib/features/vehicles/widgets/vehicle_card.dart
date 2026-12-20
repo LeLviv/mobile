@@ -85,27 +85,18 @@ class _VehicleCardState extends State<VehicleCard> {
         ),
         title: const Text(
           'Видалити авто?',
-          style: TextStyle(
-            color: AppColors.homePrimary,
-            fontSize: 24,
-          ),
+          style: TextStyle(color: AppColors.homePrimary, fontSize: 24),
         ),
         content: Text(
           '$_displayLabel ($formattedPlate)',
-          style: const TextStyle(
-            color: AppColors.homeBodyText,
-            fontSize: 18,
-          ),
+          style: const TextStyle(color: AppColors.homeBodyText, fontSize: 18),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: const Text(
               'Скасувати',
-              style: TextStyle(
-                color: AppColors.homeBodyText,
-                fontSize: 18,
-              ),
+              style: TextStyle(color: AppColors.homeBodyText, fontSize: 18),
             ),
           ),
           TextButton(
@@ -158,9 +149,7 @@ class _VehicleCardState extends State<VehicleCard> {
               children: [
                 Expanded(
                   flex: 44,
-                  child: _VehiclePhotoPlaceholder(
-                    onTap: widget.onPhotoTap,
-                  ),
+                  child: _VehiclePhotoPlaceholder(onTap: widget.onPhotoTap),
                 ),
                 Expanded(
                   flex: 56,
@@ -193,7 +182,8 @@ class _VehicleCardState extends State<VehicleCard> {
                               tooltip: 'Видалити авто',
                               filled: true,
                               activeColor: AppColors.homePrimary,
-                              disabled: widget.isBusy || widget.onDelete == null,
+                              disabled:
+                                  widget.isBusy || widget.onDelete == null,
                               onTap: _confirmAndDelete,
                               icon: Icons.close_rounded,
                             ),
@@ -344,10 +334,7 @@ class _LicensePlateBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.fieldFill,
         borderRadius: BorderRadius.circular(AppDimens.fieldRadiusPill),
-        border: Border.all(
-          color: AppColors.homePrimary,
-          width: 1.5,
-        ),
+        border: Border.all(color: AppColors.homePrimary, width: 1.5),
       ),
       child: Row(
         children: [
@@ -442,10 +429,7 @@ class _CardActionButton extends StatelessWidget {
       child: Material(
         color: bgColor,
         shape: CircleBorder(
-          side: BorderSide(
-            color: borderColor,
-            width: filled ? 0 : 1.6,
-          ),
+          side: BorderSide(color: borderColor, width: filled ? 0 : 1.6),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -453,11 +437,7 @@ class _CardActionButton extends StatelessWidget {
           child: SizedBox(
             width: size,
             height: size,
-            child: Icon(
-              icon,
-              size: 20,
-              color: fgColor,
-            ),
+            child: Icon(icon, size: 20, color: fgColor),
           ),
         ),
       ),
@@ -475,10 +455,7 @@ class _ExpandedPlaceholder extends StatelessWidget {
       child: Center(
         child: Text(
           'Завантаження...',
-          style: TextStyle(
-            color: AppColors.homePrimary,
-            fontSize: 16,
-          ),
+          style: TextStyle(color: AppColors.homePrimary, fontSize: 16),
         ),
       ),
     );

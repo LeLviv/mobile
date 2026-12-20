@@ -24,11 +24,9 @@ class ApiVehiclesRepository implements VehiclesRepository {
   final bool _ownsClient;
   final Future<String?> Function()? tokenProvider;
 
-  ApiVehiclesRepository({
-    http.Client? client,
-    this.tokenProvider,
-  }) : _client = client ?? http.Client(),
-       _ownsClient = client == null;
+  ApiVehiclesRepository({http.Client? client, this.tokenProvider})
+    : _client = client ?? http.Client(),
+      _ownsClient = client == null;
 
   Future<Map<String, String>> _headers() async {
     final token = await tokenProvider?.call();

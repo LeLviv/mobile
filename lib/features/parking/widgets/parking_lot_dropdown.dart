@@ -203,10 +203,7 @@ class _ParkingLotDropdownState extends State<ParkingLotDropdown> {
       decoration: BoxDecoration(
         color: AppColors.fieldFill,
         borderRadius: BorderRadius.circular(_containerRadius),
-        border: Border.all(
-          color: AppColors.mapDivider,
-          width: 1,
-        ),
+        border: Border.all(color: AppColors.mapDivider, width: 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -247,11 +244,7 @@ class _ParkingLotDropdownState extends State<ParkingLotDropdown> {
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
             child: _buildSearchField(),
           ),
-          const Divider(
-            height: 1,
-            thickness: 1,
-            color: AppColors.mapDivider,
-          ),
+          const Divider(height: 1, thickness: 1, color: AppColors.mapDivider),
           if (widget.isLoading && widget.lots.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
@@ -327,11 +320,7 @@ class _ParkingLotDropdownState extends State<ParkingLotDropdown> {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.search_rounded,
-            size: 18,
-            color: AppColors.hint,
-          ),
+          const Icon(Icons.search_rounded, size: 18, color: AppColors.hint),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -347,10 +336,7 @@ class _ParkingLotDropdownState extends State<ParkingLotDropdown> {
                 filled: false,
                 isDense: true,
                 hintText: 'пошук вулиці...',
-                hintStyle: TextStyle(
-                  color: AppColors.hint,
-                  fontSize: 15,
-                ),
+                hintStyle: TextStyle(color: AppColors.hint, fontSize: 15),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,

@@ -33,15 +33,9 @@ class AddLeocardForm extends StatelessWidget {
       filled: true,
       fillColor: AppColors.homeCard,
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: AppColors.hint,
-        fontSize: 16,
-      ),
+      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 16),
       counterText: '',
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 15,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       border: border(Colors.transparent, 0),
       enabledBorder: border(Colors.transparent, 0),
       disabledBorder: border(Colors.transparent, 0),
@@ -59,10 +53,7 @@ class AddLeocardForm extends StatelessWidget {
           elevation: 4,
           shadowColor: AppColors.homeShadow,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 19,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 19),
         ),
       ),
     );
@@ -90,10 +81,7 @@ class AddLeocardForm extends StatelessWidget {
             onSubmitted: (_) {
               if (!isSubmitting) onSubmit();
             },
-            style: const TextStyle(
-              color: AppColors.homeBodyText,
-              fontSize: 17,
-            ),
+            style: const TextStyle(color: AppColors.homeBodyText, fontSize: 17),
             decoration: _pillDecoration('введіть номер картки'),
           ),
           const SizedBox(height: 14),

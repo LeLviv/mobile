@@ -106,11 +106,7 @@ class _MyCarsPageState extends State<MyCarsPage> {
 
   void _showActionError(String message) {
     if (!mounted) return;
-    showAppMessage(
-      context,
-      message,
-      variant: AppMessageVariant.errorThreePaws,
-    );
+    showAppMessage(context, message, variant: AppMessageVariant.errorThreePaws);
   }
 
   void _showPhotoSoon() {
@@ -264,9 +260,7 @@ class _MyCarsPageState extends State<MyCarsPage> {
           onRetry: () => _loadVehicles(),
         ),
         const SizedBox(height: AppDimens.spaceM),
-        _FineLookupPillButton(
-          onTap: () => showFineLookupSheet(context),
-        ),
+        _FineLookupPillButton(onTap: () => showFineLookupSheet(context)),
       ];
     }
 
@@ -311,9 +305,7 @@ class _MyCarsPageState extends State<MyCarsPage> {
     }
 
     children.add(
-      _FineLookupPillButton(
-        onTap: () => showFineLookupSheet(context),
-      ),
+      _FineLookupPillButton(onTap: () => showFineLookupSheet(context)),
     );
 
     return children;
@@ -363,10 +355,7 @@ class _MyCarsHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Expanded(
-                  child: Text(
-                    'мої машини',
-                    style: AppTextStyles.mapSheetTitle,
-                  ),
+                  child: Text('мої машини', style: AppTextStyles.mapSheetTitle),
                 ),
                 const SizedBox(width: AppDimens.spaceS),
                 Tooltip(
@@ -440,10 +429,7 @@ class _VehiclesErrorCard extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _VehiclesErrorCard({
-    required this.message,
-    required this.onRetry,
-  });
+  const _VehiclesErrorCard({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -455,10 +441,7 @@ class _VehiclesErrorCard extends StatelessWidget {
           elevation: 4,
           shadowColor: AppColors.homeShadow,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 18,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 18),
         ),
       ),
     );
@@ -488,10 +471,7 @@ class _VehiclesErrorCard extends StatelessWidget {
             height: AppDimens.buttonHeight,
             child: Theme(
               data: retryTheme,
-              child: RedButton(
-                text: 'Спробувати ще раз',
-                onPressed: onRetry,
-              ),
+              child: RedButton(text: 'Спробувати ще раз', onPressed: onRetry),
             ),
           ),
         ],

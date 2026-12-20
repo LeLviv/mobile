@@ -27,11 +27,9 @@ class ApiFinesRepository implements FinesRepository {
   final bool _ownsClient;
   final Future<String?> Function()? tokenProvider;
 
-  ApiFinesRepository({
-    http.Client? client,
-    this.tokenProvider,
-  }) : _client = client ?? http.Client(),
-       _ownsClient = client == null;
+  ApiFinesRepository({http.Client? client, this.tokenProvider})
+    : _client = client ?? http.Client(),
+      _ownsClient = client == null;
 
   Future<Map<String, String>> _headers() async {
     final token = await tokenProvider?.call();
@@ -68,11 +66,7 @@ class ApiFinesRepository implements FinesRepository {
         message = _networkErrorMessage;
     }
 
-    return FinesException(
-      message,
-      statusCode: res.statusCode,
-      rawMessage: raw,
-    );
+    return FinesException(message, statusCode: res.statusCode, rawMessage: raw);
   }
 
   @override
@@ -127,10 +121,7 @@ class ApiFinesRepository implements FinesRepository {
   Future<Fine> lookupFineByNumber(String fineNumber) async {
     try {
       final res = await _client
-          .get(
-            ApiEndpoints.finesLookup(fineNumber),
-            headers: await _headers(),
-          )
+          .get(ApiEndpoints.finesLookup(fineNumber), headers: await _headers())
           .timeout(_timeout);
 
       if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -164,10 +155,7 @@ class ApiFinesRepository implements FinesRepository {
   Future<Fine> getFineById(String fineId) async {
     try {
       final res = await _client
-          .get(
-            ApiEndpoints.fineById(fineId),
-            headers: await _headers(),
-          )
+          .get(ApiEndpoints.fineById(fineId), headers: await _headers())
           .timeout(_timeout);
 
       if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -201,10 +189,7 @@ class ApiFinesRepository implements FinesRepository {
   Future<FinePaymentResult> payFine(String fineId) async {
     try {
       final res = await _client
-          .post(
-            ApiEndpoints.finePay(fineId),
-            headers: await _headers(),
-          )
+          .post(ApiEndpoints.finePay(fineId), headers: await _headers())
           .timeout(_timeout);
 
       if (res.statusCode < 200 || res.statusCode >= 300) {

@@ -6,11 +6,7 @@ class LeocardException implements Exception {
   final int? statusCode;
   final String? rawMessage;
 
-  const LeocardException(
-    this.message, {
-    this.statusCode,
-    this.rawMessage,
-  });
+  const LeocardException(this.message, {this.statusCode, this.rawMessage});
 
   @override
   String toString() =>
@@ -20,10 +16,7 @@ class LeocardException implements Exception {
 abstract class LeocardRepository {
   Future<List<Leocard>> getCards();
 
-  Future<Leocard> addCard({
-    required String cardNumber,
-    String? label,
-  });
+  Future<Leocard> addCard({required String cardNumber, String? label});
 
   Future<void> deleteCard(String cardId);
 

@@ -96,11 +96,7 @@ class ApiEndpoints {
   static Uri leocardTopups(String cardId) =>
       Uri.parse('$_baseUrl/leocards/${Uri.encodeComponent(cardId)}/topups');
 
-  static Uri finesMy({
-    String? status,
-    String? type,
-    String? licensePlate,
-  }) {
+  static Uri finesMy({String? status, String? type, String? licensePlate}) {
     final queryParameters = <String, String>{
       if (status != null && status.trim().isNotEmpty) 'status': status.trim(),
       if (type != null && type.trim().isNotEmpty) 'type': type.trim(),
@@ -113,9 +109,9 @@ class ApiEndpoints {
         : uri.replace(queryParameters: queryParameters);
   }
 
-  static Uri finesLookup(String number) => Uri.parse(
-    '$_baseUrl/fines/lookup',
-  ).replace(queryParameters: {'number': number.trim()});
+  static Uri finesLookup(String number) =>
+      Uri.parse('$_baseUrl/fines/lookup')
+          .replace(queryParameters: {'number': number.trim()});
 
   static Uri fineById(String fineId) =>
       Uri.parse('$_baseUrl/fines/${Uri.encodeComponent(fineId)}');

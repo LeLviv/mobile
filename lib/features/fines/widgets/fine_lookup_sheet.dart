@@ -30,10 +30,7 @@ Future<void> showFineLookupSheet(
 class FineLookupSheet extends StatefulWidget {
   final FinesRepository? repository;
 
-  const FineLookupSheet({
-    super.key,
-    this.repository,
-  });
+  const FineLookupSheet({super.key, this.repository});
 
   @override
   State<FineLookupSheet> createState() => _FineLookupSheetState();
@@ -54,9 +51,7 @@ class _FineLookupSheetState extends State<FineLookupSheet> {
   @override
   void initState() {
     super.initState();
-    _controller = FinesController(
-      widget.repository ?? createFinesRepository(),
-    );
+    _controller = FinesController(widget.repository ?? createFinesRepository());
   }
 
   @override
@@ -205,14 +200,8 @@ class _FineLookupSheetState extends State<FineLookupSheet> {
       filled: true,
       fillColor: AppColors.fieldFill,
       hintText: 'введіть номер постанови/штрафу',
-      hintStyle: const TextStyle(
-        color: AppColors.hint,
-        fontSize: 16,
-      ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 14,
-      ),
+      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       suffixIcon: hasText
           ? IconButton(
               onPressed: _isSearching || _isPaying
@@ -446,10 +435,7 @@ class _LookupSubmitButton extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppDimens.buttonRadius),
             ),
-            textStyle: const TextStyle(
-              fontFamily: 'Neucha',
-              fontSize: 20,
-            ),
+            textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 20),
           ),
           child: isSearching
               ? const SizedBox(
@@ -473,10 +459,7 @@ class _LookupSubmitButton extends StatelessWidget {
           elevation: 2,
           shadowColor: AppColors.homeShadow,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 20,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 20),
         ),
       ),
     );
@@ -485,10 +468,7 @@ class _LookupSubmitButton extends StatelessWidget {
       width: _width,
       child: Theme(
         data: searchTheme,
-        child: RedButton(
-          text: 'знайти',
-          onPressed: onPressed,
-        ),
+        child: RedButton(text: 'знайти', onPressed: onPressed),
       ),
     );
   }

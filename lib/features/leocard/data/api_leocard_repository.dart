@@ -29,11 +29,9 @@ class ApiLeocardRepository implements LeocardRepository {
   final bool _ownsClient;
   final Future<String?> Function()? tokenProvider;
 
-  ApiLeocardRepository({
-    http.Client? client,
-    this.tokenProvider,
-  }) : _client = client ?? http.Client(),
-       _ownsClient = client == null;
+  ApiLeocardRepository({http.Client? client, this.tokenProvider})
+    : _client = client ?? http.Client(),
+      _ownsClient = client == null;
 
   Future<Map<String, String>> _headers() async {
     final token = await tokenProvider?.call();
@@ -118,10 +116,7 @@ class ApiLeocardRepository implements LeocardRepository {
   }
 
   @override
-  Future<Leocard> addCard({
-    required String cardNumber,
-    String? label,
-  }) async {
+  Future<Leocard> addCard({required String cardNumber, String? label}) async {
     final trimmedCardNumber = cardNumber.trim();
     final trimmedLabel = label?.trim();
     final body = jsonEncode({
@@ -133,11 +128,7 @@ class ApiLeocardRepository implements LeocardRepository {
 
     try {
       final res = await _client
-          .post(
-            ApiEndpoints.leocards,
-            headers: await _headers(),
-            body: body,
-          )
+          .post(ApiEndpoints.leocards, headers: await _headers(), body: body)
           .timeout(_timeout);
 
       if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -171,10 +162,7 @@ class ApiLeocardRepository implements LeocardRepository {
   Future<void> deleteCard(String cardId) async {
     try {
       final res = await _client
-          .delete(
-            ApiEndpoints.leocardById(cardId),
-            headers: await _headers(),
-          )
+          .delete(ApiEndpoints.leocardById(cardId), headers: await _headers())
           .timeout(_timeout);
 
       if (res.statusCode < 200 || res.statusCode >= 300) {

@@ -5,11 +5,7 @@ class VehiclesException implements Exception {
   final int? statusCode;
   final String? rawMessage;
 
-  const VehiclesException(
-    this.message, {
-    this.statusCode,
-    this.rawMessage,
-  });
+  const VehiclesException(this.message, {this.statusCode, this.rawMessage});
 
   @override
   String toString() =>
@@ -19,10 +15,7 @@ class VehiclesException implements Exception {
 abstract class VehiclesRepository {
   Future<List<Vehicle>> getVehicles();
 
-  Future<Vehicle> addVehicle({
-    required String licensePlate,
-    String? label,
-  });
+  Future<Vehicle> addVehicle({required String licensePlate, String? label});
 
   Future<void> deleteVehicle(String vehicleId);
 

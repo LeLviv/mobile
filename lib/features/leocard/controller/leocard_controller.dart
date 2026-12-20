@@ -172,7 +172,8 @@ class LeocardController extends ChangeNotifier {
         isComplete: (cards) =>
             _disposed ||
             cards.any(
-              (c) => c.id == cardId && c.balanceKopiyok > previousBalanceKopiyok,
+              (c) =>
+                  c.id == cardId && c.balanceKopiyok > previousBalanceKopiyok,
             ),
       );
 

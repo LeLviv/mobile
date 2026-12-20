@@ -46,10 +46,10 @@ class Fine {
     final rawFineType = json['fineType'] as String?;
     final rawStatus = json['status'] as String?;
     final status = FineStatus.tryParse(rawStatus);
-    final originalAmountKopiyok =
-        (json['originalAmountKopiyok'] as num?)?.toInt();
-    final payableAmountKopiyok =
-        (json['payableAmountKopiyok'] as num?)?.toInt();
+    final originalAmountKopiyok = (json['originalAmountKopiyok'] as num?)
+        ?.toInt();
+    final payableAmountKopiyok = (json['payableAmountKopiyok'] as num?)
+        ?.toInt();
     final discountActive = json['discountActive'] as bool? ?? false;
     final violationTitle = json['violationTitle'] as String?;
     final issuedAt = tryParseUtcToLocal(json['issuedAt'] as String?);
@@ -64,9 +64,7 @@ class Fine {
         violationTitle == null ||
         violationTitle.isEmpty ||
         issuedAt == null) {
-      throw const FormatException(
-        'Fine: missing or invalid required fields',
-      );
+      throw const FormatException('Fine: missing or invalid required fields');
     }
 
     return Fine(

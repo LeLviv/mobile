@@ -55,13 +55,9 @@ class LeocardArtworkCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   const CustomPaint(
-                    painter: _LeocardSkylinePainter(
-                      lineColor: _skylineMagenta,
-                    ),
+                    painter: _LeocardSkylinePainter(lineColor: _skylineMagenta),
                   ),
-                  CustomPaint(
-                    painter: _LeocardTramsPainter(),
-                  ),
+                  CustomPaint(painter: _LeocardTramsPainter()),
                   // "ЛЕО" and "КАРТ" centered inside left and right tram frames
                   Positioned(
                     left: w * 0.145,
@@ -194,10 +190,7 @@ class LeocardAddCircleButton extends StatelessWidget {
       child: Material(
         color: AppColors.fieldFill,
         shape: const CircleBorder(
-          side: BorderSide(
-            color: AppColors.homePrimary,
-            width: 1.3,
-          ),
+          side: BorderSide(color: AppColors.homePrimary, width: 1.3),
         ),
         elevation: 2,
         shadowColor: AppColors.mapShadowLight,
@@ -268,9 +261,21 @@ class _LeocardSkylinePainter extends CustomPainter {
     // 1. Left historic townhouse facade
     final leftWallX = w * 0.165;
     canvas.drawLine(Offset(leftWallX, 0), Offset(leftWallX, h), linePaint);
-    canvas.drawLine(Offset(0, h * 0.17), Offset(leftWallX, h * 0.17), linePaint);
-    canvas.drawLine(Offset(0, h * 0.46), Offset(leftWallX, h * 0.46), linePaint);
-    canvas.drawLine(Offset(0, h * 0.72), Offset(leftWallX, h * 0.72), linePaint);
+    canvas.drawLine(
+      Offset(0, h * 0.17),
+      Offset(leftWallX, h * 0.17),
+      linePaint,
+    );
+    canvas.drawLine(
+      Offset(0, h * 0.46),
+      Offset(leftWallX, h * 0.46),
+      linePaint,
+    );
+    canvas.drawLine(
+      Offset(0, h * 0.72),
+      Offset(leftWallX, h * 0.72),
+      linePaint,
+    );
 
     // Windows in left facade
     for (final yTop in [0.24, 0.53, 0.78]) {
@@ -295,11 +300,7 @@ class _LeocardSkylinePainter extends CustomPainter {
         linePaint,
       );
     }
-    canvas.drawLine(
-      Offset(w * 0.22, h * 0.72),
-      Offset(w * 0.22, h),
-      linePaint,
-    );
+    canvas.drawLine(Offset(w * 0.22, h * 0.72), Offset(w * 0.22, h), linePaint);
 
     // 3. Center Lviv City Hall (Ратуша) tower
     canvas.drawRect(
@@ -317,11 +318,7 @@ class _LeocardSkylinePainter extends CustomPainter {
       linePaint,
     );
     // Clock circle on tower
-    canvas.drawCircle(
-      Offset(w * 0.495, h * 0.24),
-      w * 0.036,
-      fillPaint,
-    );
+    canvas.drawCircle(Offset(w * 0.495, h * 0.24), w * 0.036, fillPaint);
     canvas.drawLine(
       Offset(w * 0.495, h * 0.68),
       Offset(w * 0.495, h),
@@ -353,16 +350,8 @@ class _LeocardSkylinePainter extends CustomPainter {
         linePaint,
       );
     }
-    canvas.drawLine(
-      Offset(w * 0.74, h * 0.66),
-      Offset(w * 0.74, h),
-      linePaint,
-    );
-    canvas.drawLine(
-      Offset(w * 0.84, h * 0.66),
-      Offset(w * 0.84, h),
-      linePaint,
-    );
+    canvas.drawLine(Offset(w * 0.74, h * 0.66), Offset(w * 0.74, h), linePaint);
+    canvas.drawLine(Offset(w * 0.84, h * 0.66), Offset(w * 0.84, h), linePaint);
 
     // 5. Far-right historic tower & arched windows
     final rightPath = Path()

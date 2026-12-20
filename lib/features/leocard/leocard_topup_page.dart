@@ -115,11 +115,7 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
 
   void _showError(String message) {
     if (!mounted) return;
-    showAppMessage(
-      context,
-      message,
-      variant: AppMessageVariant.errorThreePaws,
-    );
+    showAppMessage(context, message, variant: AppMessageVariant.errorThreePaws);
   }
 
   void _showProcessingSnackBar() {
@@ -130,10 +126,7 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
         SnackBar(
           content: const Text(
             'Оплата ще обробляється. Баланс оновиться незабаром',
-            style: TextStyle(
-              color: AppColors.homeOnPrimary,
-              fontSize: 16,
-            ),
+            style: TextStyle(color: AppColors.homeOnPrimary, fontSize: 16),
           ),
           backgroundColor: AppColors.homePrimary,
           behavior: SnackBarBehavior.floating,
@@ -158,27 +151,18 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
         ),
         title: const Text(
           'Видалити картку ЛеоКарт?',
-          style: TextStyle(
-            color: AppColors.homePrimary,
-            fontSize: 24,
-          ),
+          style: TextStyle(color: AppColors.homePrimary, fontSize: 24),
         ),
         content: Text(
           'Номер: ${currentCard.cardNumber}',
-          style: const TextStyle(
-            color: AppColors.homeBodyText,
-            fontSize: 18,
-          ),
+          style: const TextStyle(color: AppColors.homeBodyText, fontSize: 18),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: const Text(
               'Скасувати',
-              style: TextStyle(
-                color: AppColors.homeBodyText,
-                fontSize: 18,
-              ),
+              style: TextStyle(color: AppColors.homeBodyText, fontSize: 18),
             ),
           ),
           TextButton(
@@ -300,15 +284,9 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
       filled: true,
       fillColor: AppColors.homeCard,
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: AppColors.hint,
-        fontSize: 16,
-      ),
+      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 16),
       counterText: '',
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 15,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       border: border(Colors.transparent, 0),
       enabledBorder: border(Colors.transparent, 0),
       disabledBorder: border(Colors.transparent, 0),
@@ -326,10 +304,7 @@ class _LeocardTopupPageState extends State<LeocardTopupPage> {
           elevation: 4,
           shadowColor: AppColors.homeShadow,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 19,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 19),
         ),
       ),
     );

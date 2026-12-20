@@ -419,15 +419,9 @@ class _VehicleParkingPanelState extends State<VehicleParkingPanel> {
       filled: true,
       fillColor: AppColors.fieldFill,
       hintText: 'тривалість парковки (у хвилинах)',
-      hintStyle: const TextStyle(
-        color: AppColors.hint,
-        fontSize: 16.5,
-      ),
+      hintStyle: const TextStyle(color: AppColors.hint, fontSize: 16.5),
       counterText: '',
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 15,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       border: border(Colors.transparent, 0),
       enabledBorder: border(Colors.transparent, 0),
       disabledBorder: border(Colors.transparent, 0),
@@ -754,10 +748,7 @@ class _ParkingPayButton extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppDimens.buttonRadius),
             ),
-            textStyle: const TextStyle(
-              fontFamily: 'Neucha',
-              fontSize: 22,
-            ),
+            textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 22),
           ),
           child: isLoading
               ? const SizedBox(
@@ -780,10 +771,7 @@ class _ParkingPayButton extends StatelessWidget {
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 22,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 22),
         ),
       ),
     );
@@ -792,10 +780,7 @@ class _ParkingPayButton extends StatelessWidget {
       width: width,
       child: Theme(
         data: payTheme,
-        child: RedButton(
-          text: 'сплатити',
-          onPressed: onPressed,
-        ),
+        child: RedButton(text: 'сплатити', onPressed: onPressed),
       ),
     );
   }
@@ -863,10 +848,7 @@ class _ParkingErrorCard extends StatelessWidget {
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 18,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 18),
         ),
       ),
     );

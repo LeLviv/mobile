@@ -43,7 +43,9 @@ String? extractBackendErrorMessage(String responseBody) {
 /// Safely decodes [bodyBytes] as UTF-8 and extracts the raw backend error message.
 String? extractBackendErrorFromBytes(List<int> bodyBytes) {
   if (bodyBytes.isEmpty) return null;
-  return extractBackendErrorMessage(utf8.decode(bodyBytes, allowMalformed: true));
+  return extractBackendErrorMessage(
+    utf8.decode(bodyBytes, allowMalformed: true),
+  );
 }
 
 String? _extractFromDecoded(Object? decoded) {

@@ -314,10 +314,7 @@ class _FinePayButton extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppDimens.buttonRadius),
             ),
-            textStyle: const TextStyle(
-              fontFamily: 'Neucha',
-              fontSize: 21,
-            ),
+            textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 21),
           ),
           child: isPaying
               ? const SizedBox(
@@ -340,10 +337,7 @@ class _FinePayButton extends StatelessWidget {
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 21,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 21),
         ),
       ),
     );
@@ -352,10 +346,7 @@ class _FinePayButton extends StatelessWidget {
       width: width,
       child: Theme(
         data: payTheme,
-        child: RedButton(
-          text: 'сплатити',
-          onPressed: onPay!,
-        ),
+        child: RedButton(text: 'сплатити', onPressed: onPay!),
       ),
     );
   }

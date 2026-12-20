@@ -38,11 +38,9 @@ class ApiParkingRepository implements ParkingRepository {
   final bool _ownsClient;
   final Future<String?> Function()? tokenProvider;
 
-  ApiParkingRepository({
-    http.Client? client,
-    this.tokenProvider,
-  }) : _client = client ?? http.Client(),
-       _ownsClient = client == null;
+  ApiParkingRepository({http.Client? client, this.tokenProvider})
+    : _client = client ?? http.Client(),
+      _ownsClient = client == null;
 
   Future<Map<String, String>> _headers() async {
     final token = await tokenProvider?.call();
@@ -174,10 +172,7 @@ class ApiParkingRepository implements ParkingRepository {
   Future<List<ParkingSession>> getHistory() async {
     try {
       final res = await _client
-          .get(
-            ApiEndpoints.parkingSessionHistory,
-            headers: await _headers(),
-          )
+          .get(ApiEndpoints.parkingSessionHistory, headers: await _headers())
           .timeout(_timeout);
 
       if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -300,9 +295,7 @@ class ApiParkingRepository implements ParkingRepository {
     required String sessionId,
     required int additionalMinutes,
   }) async {
-    final body = jsonEncode({
-      'additionalMinutes': additionalMinutes,
-    });
+    final body = jsonEncode({'additionalMinutes': additionalMinutes});
 
     try {
       final res = await _client

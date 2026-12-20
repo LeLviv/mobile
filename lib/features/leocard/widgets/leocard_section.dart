@@ -20,10 +20,7 @@ import 'leocard_artwork_card.dart';
 class LeocardSection extends StatefulWidget {
   final LeocardRepository? repository;
 
-  const LeocardSection({
-    super.key,
-    this.repository,
-  });
+  const LeocardSection({super.key, this.repository});
 
   @override
   State<LeocardSection> createState() => _LeocardSectionState();
@@ -33,8 +30,7 @@ class _LeocardSectionState extends State<LeocardSection> {
   static const int _maxCards = 5;
   static const _fallbackError = "Помилка з'єднання. Спробуйте ще раз";
   static const _limitReachedMessage = 'Досягнуто ліміт: максимум 5 карток';
-  static const _invalidCardNumberMessage =
-      'Номер картки має містити 8–19 цифр';
+  static const _invalidCardNumberMessage = 'Номер картки має містити 8–19 цифр';
 
   late final LeocardController _controller;
   final _cardNumberController = TextEditingController();
@@ -122,11 +118,7 @@ class _LeocardSectionState extends State<LeocardSection> {
 
   void _showError(String message) {
     if (!mounted) return;
-    showAppMessage(
-      context,
-      message,
-      variant: AppMessageVariant.errorThreePaws,
-    );
+    showAppMessage(context, message, variant: AppMessageVariant.errorThreePaws);
   }
 
   void _toggleAddForm() {
@@ -208,16 +200,11 @@ class _LeocardSectionState extends State<LeocardSection> {
     FocusScope.of(context).unfocus();
 
     final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => LeocardTopupPage(card: card),
-      ),
+      MaterialPageRoute(builder: (_) => LeocardTopupPage(card: card)),
     );
     if (!mounted) return;
 
-    await _loadCards(
-      isRefresh: changed == true,
-      silentError: true,
-    );
+    await _loadCards(isRefresh: changed == true, silentError: true);
   }
 
   @override
@@ -398,10 +385,7 @@ class _LeocardEmptyPill extends StatelessWidget {
                 height: 36,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.homePrimary,
-                    width: 1.6,
-                  ),
+                  border: Border.all(color: AppColors.homePrimary, width: 1.6),
                 ),
                 child: const Icon(
                   Icons.add,
@@ -421,10 +405,7 @@ class _LeocardErrorCard extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _LeocardErrorCard({
-    required this.message,
-    required this.onRetry,
-  });
+  const _LeocardErrorCard({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -436,10 +417,7 @@ class _LeocardErrorCard extends StatelessWidget {
           elevation: 2,
           shadowColor: AppColors.homeShadow,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 17,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 17),
         ),
       ),
     );
@@ -784,10 +762,7 @@ class _RefreshCheckIconPainter extends CustomPainter {
 class TransportMyCarsButton extends StatelessWidget {
   final VoidCallback onPressed;
 
-  const TransportMyCarsButton({
-    super.key,
-    required this.onPressed,
-  });
+  const TransportMyCarsButton({super.key, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -799,10 +774,7 @@ class TransportMyCarsButton extends StatelessWidget {
           elevation: 3,
           shadowColor: AppColors.mapShadow,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-          textStyle: const TextStyle(
-            fontFamily: 'Neucha',
-            fontSize: 19,
-          ),
+          textStyle: const TextStyle(fontFamily: 'Neucha', fontSize: 19),
         ),
       ),
     );
@@ -811,10 +783,7 @@ class TransportMyCarsButton extends StatelessWidget {
       height: 42,
       child: Theme(
         data: buttonTheme,
-        child: RedButton(
-          text: 'мої авто',
-          onPressed: onPressed,
-        ),
+        child: RedButton(text: 'мої авто', onPressed: onPressed),
       ),
     );
   }

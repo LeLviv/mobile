@@ -7,11 +7,7 @@ class ParkingException implements Exception {
   final int? statusCode;
   final String? rawMessage;
 
-  const ParkingException(
-    this.message, {
-    this.statusCode,
-    this.rawMessage,
-  });
+  const ParkingException(this.message, {this.statusCode, this.rawMessage});
 
   @override
   String toString() =>
