@@ -44,7 +44,7 @@ class ApiChatRepository implements ChatRepository {
         ? text.substring(0, maxQueryLength)
         : text;
 
-    final requestTime = (time ?? DateTime.now()).toIso8601String();
+    final requestTime = (time ?? DateTime.now()).toIso8601String().substring(0, 16);
 
     final res = await _client
         .post(
