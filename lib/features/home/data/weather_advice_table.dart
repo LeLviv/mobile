@@ -1,3 +1,5 @@
+import '../../../core/localization/locale_controller.dart';
+
 enum AdviceCategory { sunny, cloudy, snow, rain }
 
 enum TemperatureBand {
@@ -95,8 +97,76 @@ abstract final class WeatherAdviceTable {
     },
   };
 
+  static const Map<AdviceCategory, Map<TemperatureBand, String>> _textsEn = {
+    AdviceCategory.sunny: {
+      TemperatureBand.extremeCold:
+          'sun is shining, frost is biting - grab a puffer and run for coffee',
+      TemperatureBand.veryCold:
+          'crisp winter day - time for a brisk stroll and cheesecake',
+      TemperatureBand.cold:
+          'sun warms up, cobblestones are slippery - dress warm and steady',
+      TemperatureBand.chilly:
+          'breezy Lviv air - a sweater and light jacket will do just right',
+      TemperatureBand.cool:
+          'lovely weather for a trench coat, sunglasses, and a park chat',
+      TemperatureBand.mild:
+          'dress light - a great time for a coat and a slow stroll',
+      TemperatureBand.warm:
+          'time for a light shirt, a terrace at Rynok Square, and coffee',
+      TemperatureBand.hot:
+          'Galician summer - light clothes, shades, and shady narrow streets',
+      TemperatureBand.veryHot:
+          'cobblestones are baking - light outfit, shade, and plenty of water',
+    },
+    AdviceCategory.cloudy: {
+      TemperatureBand.extremeCold:
+          'fierce frost - puffer jacket on and into a cozy cafe for coffee',
+      TemperatureBand.veryCold:
+          'gloomy winter - wear a hat, coffee and dessert will save the day',
+      TemperatureBand.cold:
+          'damp frost and clouds - wear a warm jacket and non-slip shoes',
+      TemperatureBand.chilly:
+          'classic Lviv grey - throw on a coat and stop by for hot cocoa',
+      TemperatureBand.cool:
+          'clouds hide the sun - your favorite trench and sweater are ideal',
+      TemperatureBand.mild:
+          'mild weather - grab a blazer and wander the old courtyards',
+      TemperatureBand.warm:
+          'sun is hiding, yet warm - time for a t-shirt and friendly chats',
+      TemperatureBand.hot:
+          'humid under the clouds - light linen or cotton and lemonade',
+      TemperatureBand.veryHot:
+          'muggy before a storm - wear your lightest clothes and drink water',
+    },
+    AdviceCategory.snow: {
+      TemperatureBand.extremeCold:
+          'snow crunches, frost bites - puffer on and mulled wine at Rynok',
+      TemperatureBand.veryCold:
+          'christmas fairytale - hat, mittens, and a stroll with mulled wine',
+      TemperatureBand.cold:
+          'fluffy snow on cobblestones - warm jacket, lights, and mulled wine',
+      TemperatureBand.chilly:
+          'wet snow and slush - stay dry and warm up with mulled wine',
+    },
+    AdviceCategory.rain: {
+      TemperatureBand.chilly:
+          'freezing rain - bundle up, grab an umbrella, and hurry for tea',
+      TemperatureBand.cool:
+          'romantic drizzle - raincoat, umbrella, and tea with lemon',
+      TemperatureBand.mild:
+          'warm rain - light trench, cafe awning, and spiced tea',
+      TemperatureBand.warm:
+          'summer rain freshened the cobblestones - light shirt and umbrella',
+      TemperatureBand.hot:
+          'tropical downpour - light outfit, umbrella, then an iced latte',
+      TemperatureBand.veryHot:
+          'rain cooled the heat, still humid - light clothes, umbrella, coffee',
+    },
+  };
+
   static String? find(AdviceCategory category, int temperature) {
     final band = TemperatureBand.fromTemperature(temperature);
-    return _texts[category]?[band];
+    final table = LocaleController.instance.isEnglish ? _textsEn : _texts;
+    return table[category]?[band];
   }
 }
