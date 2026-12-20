@@ -87,7 +87,10 @@ class _SurveysScreenState extends State<SurveysScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return FormPageScaffold(title: AppStrings.surveysTitle, child: _buildBody());
+    return FormPageScaffold(
+      title: AppStrings.surveysTitle,
+      child: _buildBody(),
+    );
   }
 
   Widget _buildBody() {
