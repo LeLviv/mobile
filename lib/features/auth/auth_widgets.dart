@@ -80,20 +80,17 @@ class AuthScaffold extends StatelessWidget {
               Positioned(
                 top: media.padding.top + AppDimens.authLangTopOffset,
                 right: AppDimens.authLangRightOffset,
-                child: GestureDetector(
-                  onTap: () {},
-                  child: ListenableBuilder(
-                    listenable: LocaleController.instance,
-                    builder: (context, _) {
-                      final asset = LocaleController.instance.isEnglish
-                          ? 'assets/images/eng_button.svg'
-                          : 'assets/images/ua_button.svg';
-                      return GestureDetector(
-                        onTap: LocaleController.instance.toggle,
-                        child: SvgPicture.asset(asset, height: 32),
-                      );
-                    },
-                  ),
+                child: ListenableBuilder(
+                  listenable: LocaleController.instance,
+                  builder: (context, _) {
+                    final asset = LocaleController.instance.isEnglish
+                        ? 'assets/images/eng_button.svg'
+                        : 'assets/images/ua_button.svg';
+                    return GestureDetector(
+                      onTap: LocaleController.instance.toggle,
+                      child: SvgPicture.asset(asset, height: 50),
+                    );
+                  },
                 ),
               ),
               Padding(

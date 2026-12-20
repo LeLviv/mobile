@@ -482,6 +482,24 @@ class _UserSettingsScreenState extends State<UserSettingsScreen> {
                                   onChanged: (v) =>
                                       setState(() => _outages = v),
                                 ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.07)),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              AppStrings.settingsAppSettings,
+                              style: TextStyle(
+                                fontSize: s.font(0.065),
+                                color: AppColors.loginAccent,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: s.w(0.025)),
+                          _Card(
+                            child: Column(
+                              children: [
                                 _SwitchRow(
                                   label: AppStrings.settingsDisableSplash,
                                   value: _skipSplash,

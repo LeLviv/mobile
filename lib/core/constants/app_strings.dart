@@ -207,13 +207,15 @@ abstract final class AppStrings {
   static String get settingsOutageGroup =>
       _t('група відключення', 'outage group');
   static String get settingsNotifications => _t('Сповіщення', 'Notifications');
+  static String get settingsAppSettings =>
+      _t('Налаштування додатку', 'App settings');
   static String get settingsAirAlert =>
       _t('повітряна тривога', 'air raid alert');
   static String get settingsSiren => _t('звук сирени', 'siren sound');
   static String get settingsOutages =>
       _t('відключення світла', 'power outages');
   static String get settingsDisableSplash =>
-      _t('вимкнути екран завантаження', 'disable splash screen');
+      _t('екран завантаження', 'splash screen');
   static String get settingsLanguage => _t('мова', 'language');
   static String get settingsPrivacyPolicy =>
       _t('політика конфіденційності', 'privacy policy');
