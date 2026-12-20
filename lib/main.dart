@@ -26,6 +26,7 @@ import 'features/chatbot/chatbot_page.dart';
 import 'features/home/main_screen.dart';
 import 'features/settings/user_settings_screen.dart';
 import 'features/splash/splash_screen.dart';
+import 'features/vehicles/my_cars_page.dart';
 
 class AppScrollBehavior extends MaterialScrollBehavior {
   @override
@@ -79,6 +80,7 @@ Future<void> main() async {
         AppRoutes.usersettings: (_) => const UserSettingsScreen(),
         AppRoutes.map: (_) => const TransportPage(),
         AppRoutes.chatbot: (_) => const ChatbotPage(),
+        AppRoutes.myCars: (_) => const MyCarsPage(),
       },
     ),
   );

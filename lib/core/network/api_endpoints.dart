@@ -77,4 +77,69 @@ class ApiEndpoints {
   static Uri eventById(String id) => Uri.parse('$_baseUrl/events/$id');
 
   static Uri get outages => Uri.parse('$_baseUrl/outages');
+
+  static Uri get userVehicles => Uri.parse('$_baseUrl/vehicles');
+  static Uri userVehicleById(String vehicleId) =>
+      Uri.parse('$_baseUrl/vehicles/${Uri.encodeComponent(vehicleId)}');
+
+  static Uri get leocards => Uri.parse('$_baseUrl/leocards');
+  static Uri leocardById(String cardId) =>
+      Uri.parse('$_baseUrl/leocards/${Uri.encodeComponent(cardId)}');
+  static Uri leocardTopups(String cardId) =>
+      Uri.parse('$_baseUrl/leocards/${Uri.encodeComponent(cardId)}/topups');
+
+  static Uri finesMy({
+    String? status,
+    String? type,
+    String? licensePlate,
+  }) {
+    final queryParameters = <String, String>{
+      if (status != null && status.trim().isNotEmpty) 'status': status.trim(),
+      if (type != null && type.trim().isNotEmpty) 'type': type.trim(),
+      if (licensePlate != null && licensePlate.trim().isNotEmpty)
+        'licensePlate': licensePlate.trim(),
+    };
+    final uri = Uri.parse('$_baseUrl/fines/my');
+    return queryParameters.isEmpty
+        ? uri
+        : uri.replace(queryParameters: queryParameters);
+  }
+
+  static Uri finesLookup(String number) => Uri.parse(
+    '$_baseUrl/fines/lookup',
+  ).replace(queryParameters: {'number': number.trim()});
+
+  static Uri fineById(String fineId) =>
+      Uri.parse('$_baseUrl/fines/${Uri.encodeComponent(fineId)}');
+
+  static Uri finePay(String fineId) =>
+      Uri.parse('$_baseUrl/fines/${Uri.encodeComponent(fineId)}/pay');
+
+  static Uri parkingLots({String? search}) {
+    final trimmed = search?.trim();
+    final uri = Uri.parse('$_baseUrl/parking/lots');
+    return (trimmed != null && trimmed.isNotEmpty)
+        ? uri.replace(queryParameters: {'search': trimmed})
+        : uri;
+  }
+
+  static Uri parkingActiveSessions({String? vehicleId}) {
+    final trimmed = vehicleId?.trim();
+    final uri = Uri.parse('$_baseUrl/parking/sessions/active');
+    return (trimmed != null && trimmed.isNotEmpty)
+        ? uri.replace(queryParameters: {'vehicleId': trimmed})
+        : uri;
+  }
+
+  static Uri get parkingSessionHistory =>
+      Uri.parse('$_baseUrl/parking/sessions/history');
+
+  static Uri parkingSessionById(String sessionId) =>
+      Uri.parse('$_baseUrl/parking/sessions/${Uri.encodeComponent(sessionId)}');
+
+  static Uri get parkingSessions => Uri.parse('$_baseUrl/parking/sessions');
+
+  static Uri parkingSessionExtend(String sessionId) => Uri.parse(
+    '$_baseUrl/parking/sessions/${Uri.encodeComponent(sessionId)}/extend',
+  );
 }

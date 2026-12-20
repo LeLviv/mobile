@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/core/constants/app_routes.dart';
 import 'package:mobile/core/constants/feature_flags.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_dimens.dart';
+import 'package:mobile/features/leocard/widgets/leocard_section.dart';
 import 'package:mobile/features/map/controllers/transport_map_controller.dart';
 import 'package:mobile/features/map/expanded_map_screen.dart';
 import 'package:mobile/features/map/services/vehicle_service.dart';
@@ -58,10 +60,26 @@ class _TransportPageState extends State<TransportPage> {
       ),
       child: Column(
         children: [
-          if (FeatureFlags.showLeoCard) ...const [
-            // Reserved top section for LeoCard (implemented by another developer)
-            Expanded(flex: 11, child: SizedBox.expand()),
-            SizedBox(height: 12),
+          if (FeatureFlags.showLeoCard) ...[
+            Flexible(
+              flex: 11,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TransportMyCarsButton(
+                      onPressed: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.myCars),
+                    ),
+                    const SizedBox(height: 14),
+                    const LeocardSection(),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
           ],
           // Contracted live-updating map card
           Expanded(
